@@ -1,11 +1,15 @@
-const DEFAULT_TITLE = 'LightKPR - Secure Secret Sharing';
-const DEFAULT_DESCRIPTION = 'Split your sensitive information into secure shares, distribute them to trusted parties, and recover them only when needed.';
-const DEFAULT_KEYWORDS = ['secret sharing', 'encryption', 'security', 'cryptography', 'shamir secret sharing'];
+const DEFAULT_TITLE = 'LightKPR - Secure Secret Sharing Platform for Critical Data';
+const DEFAULT_DESCRIPTION = 'Split your sensitive information into secure shares using military-grade encryption. Perfect for digital assets, passwords, and legal documents. Distribute to trusted parties and recover only when needed.';
+const DEFAULT_KEYWORDS = ['secret sharing', 'encryption', 'security', 'cryptography', 'shamir secret sharing', 'digital assets', 'password management', 'secure storage'];
 
 // Get the full URL for assets
 const getAssetUrl = (path: string) => {
-  const baseUrl = import.meta.env.VITE_APP_URL || 'https://lightkpr.vercel.app';
-  return `${baseUrl}${path}`;
+  const baseUrl = import.meta.env.VITE_APP_URL || 
+    (typeof window !== 'undefined' ? window.location.origin : 'https://lightkpr.vercel.app');
+  
+  // Ensure path starts with a slash
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${baseUrl}${normalizedPath}`;
 };
 
 export const defaultMeta: PageMeta = {
