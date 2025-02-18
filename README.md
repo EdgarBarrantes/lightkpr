@@ -31,7 +31,7 @@ A secure, privacy-focused dead man's switch implementation using Shamir's Secret
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/yourusername/lightkpr.git
+   git clone https://github.com/edgarbarrantes/lightkpr.git
    cd lightkpr
    ```
 

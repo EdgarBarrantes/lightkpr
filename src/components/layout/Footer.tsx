@@ -49,7 +49,7 @@ export function Footer() {
             <ul className="mt-4 space-y-4">
               <li>
                 <a
-                  href="https://github.com/yourusername/lightkpr/issues"
+                  href="https://github.com/edgarbarrantes/lightkpr/issues"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-base text-gray-500 hover:text-gray-900"
@@ -59,7 +59,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://github.com/yourusername/lightkpr"
+                  href="https://github.com/edgarbarrantes/lightkpr"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-base text-gray-500 hover:text-gray-900"
@@ -99,7 +99,7 @@ export function Footer() {
         <div className="mt-8 border-t border-gray-200 pt-8 md:flex md:items-center md:justify-between">
           <div className="flex space-x-6 md:order-2">
             <a
-              href="https://github.com/yourusername/lightkpr"
+              href="https://github.com/edgar/lightkpr"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-gray-500"
@@ -114,7 +114,7 @@ export function Footer() {
               </svg>
             </a>
             <a
-              href="https://twitter.com/yourusername"
+              href="https://twitter.com/edgarbarrantes"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-gray-500"
