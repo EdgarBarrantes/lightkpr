@@ -6,6 +6,7 @@ import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { PDFService } from '../../services/PDFService';
 import { EncryptionService } from '../../services/EncryptionService';
 import { SharePair } from '../../types/index';
+import { SEO } from '../common/SEO';
 
 const secretSplittingService = new SecretSplittingService();
 const pdfService = new PDFService();
@@ -310,380 +311,396 @@ export function CreateSecret() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-4 space-y-8">
-      {step === 'input' && (
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label htmlFor="secret" className="block text-sm font-medium text-gray-700">
-              Secret
-            </label>
-            <textarea
-              id="secret"
-              rows={4}
-              className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-              value={secret}
-              onChange={(e) => setSecret(e.target.value)}
-              required
-            />
-          </div>
+    <>
+      <SEO
+        title="Create Secret - Secure Information Sharing"
+        description="Create and split your sensitive information into secure shares using Shamir's Secret Sharing. Protect your digital assets with military-grade encryption."
+        keywords={[
+          'create secret',
+          'secret sharing',
+          'secure storage',
+          'encryption',
+          'digital assets',
+          'shamir secret sharing',
+          'secure sharing'
+        ]}
+        type="article"
+      />
+      <div className="max-w-4xl mx-auto p-4 space-y-8">
+        {step === 'input' && (
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label htmlFor="secret" className="block text-sm font-medium text-gray-700">
+                Secret
+              </label>
+              <textarea
+                id="secret"
+                rows={4}
+                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                value={secret}
+                onChange={(e) => setSecret(e.target.value)}
+                required
+              />
+            </div>
 
-          {/* File Upload Section */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Files
-            </label>
-            <div className="mt-1 space-y-4">
-              <div className="flex items-center space-x-4">
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
-                    id="hasFiles"
-                    checked={files.length > 0 || hasExternalFiles}
-                    onChange={(e) => {
-                      if (!e.target.checked) {
-                        setFiles([]);
-                        setHasExternalFiles(false);
-                        setSelfStorageUrls(['']);
-                        setSelectedStorages([]);
-                      } else {
-                        setHasExternalFiles(true);
-                        setSelectedStorages([{ id: 'self', urls: [] }]);
-                      }
-                    }}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                  />
-                  <label htmlFor="hasFiles" className="text-sm text-gray-700">
-                    Include Files
-                  </label>
+            {/* File Upload Section */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Files
+              </label>
+              <div className="mt-1 space-y-4">
+                <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="hasFiles"
+                      checked={files.length > 0 || hasExternalFiles}
+                      onChange={(e) => {
+                        if (!e.target.checked) {
+                          setFiles([]);
+                          setHasExternalFiles(false);
+                          setSelfStorageUrls(['']);
+                          setSelectedStorages([]);
+                        } else {
+                          setHasExternalFiles(true);
+                          setSelectedStorages([{ id: 'self', urls: [] }]);
+                        }
+                      }}
+                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    />
+                    <label htmlFor="hasFiles" className="text-sm text-gray-700">
+                      Include Files
+                    </label>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Storage Options and File Upload */}
-          {(files.length > 0 || hasExternalFiles) && (
-            <div className="space-y-6">
-              {/* Storage Options */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Storage Options
-                </label>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  {storageOptions.map((option) => (
-                    <div
-                      key={option.id}
-                      className={`relative rounded-lg border p-4 cursor-pointer hover:border-indigo-500 ${
-                        selectedStorages.some(s => s.id === option.id) ? 'border-indigo-500 ring-2 ring-indigo-500' : 'border-gray-300'
-                      }`}
-                      onClick={() => handleStorageSelect(option.id)}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h3 className="text-sm font-medium text-gray-900">
-                            {option.name}
-                            {option.isPaid && (
-                              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-100 text-indigo-800">
-                                Premium
-                              </span>
-                            )}
-                          </h3>
-                          <p className="mt-1 text-sm text-gray-500">
-                            {option.description}
-                          </p>
-                        </div>
-                        {selectedStorages.some(s => s.id === option.id) && (
-                          <svg className="h-5 w-5 text-indigo-600" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                          </svg>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Self Storage URLs */}
-              {selectedStorages.some(s => s.id === 'self') && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Self Storage URLs
-                    </label>
-                    <button
-                      type="button"
-                      onClick={addSelfStorageUrl}
-                      className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-600 hover:text-indigo-900"
-                    >
-                      Add URL
-                    </button>
-                  </div>
-                  {selfStorageUrls.map((url, index) => (
-                    <div key={index} className="flex items-center space-x-2">
-                      <input
-                        type="url"
-                        value={url}
-                        onChange={(e) => handleSelfStorageUrlChange(index, e.target.value)}
-                        placeholder="Enter storage URL"
-                        className="flex-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      />
-                      {index > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => removeSelfStorageUrl(index)}
-                          className="text-red-600 hover:text-red-800"
-                        >
-                          Remove
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* File Upload for Arweave or Enterprise Cloud */}
-              {selectedStorages.some(s => s.id === 'arweave' || s.id === 'enterprise') && (
-                <div className="space-y-4">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    Upload Files
-                  </button>
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    className="hidden"
-                    multiple
-                  />
-                  {files.length > 0 && (
-                    <div className="space-y-2">
-                      {files.map((file, index) => (
-                        <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded-md">
-                          <div className="flex flex-col">
-                            <span className="text-sm text-gray-900">{file.name}</span>
-                            <span className="text-xs text-gray-500">{formatFileSize(file.size)}</span>
+            {/* Storage Options and File Upload */}
+            {(files.length > 0 || hasExternalFiles) && (
+              <div className="space-y-6">
+                {/* Storage Options */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Storage Options
+                  </label>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    {storageOptions.map((option) => (
+                      <div
+                        key={option.id}
+                        className={`relative rounded-lg border p-4 cursor-pointer hover:border-indigo-500 ${
+                          selectedStorages.some(s => s.id === option.id) ? 'border-indigo-500 ring-2 ring-indigo-500' : 'border-gray-300'
+                        }`}
+                        onClick={() => handleStorageSelect(option.id)}
+                      >
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <h3 className="text-sm font-medium text-gray-900">
+                              {option.name}
+                              {option.isPaid && (
+                                <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-100 text-indigo-800">
+                                  Premium
+                                </span>
+                              )}
+                            </h3>
+                            <p className="mt-1 text-sm text-gray-500">
+                              {option.description}
+                            </p>
                           </div>
+                          {selectedStorages.some(s => s.id === option.id) && (
+                            <svg className="h-5 w-5 text-indigo-600" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                            </svg>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Self Storage URLs */}
+                {selectedStorages.some(s => s.id === 'self') && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Self Storage URLs
+                      </label>
+                      <button
+                        type="button"
+                        onClick={addSelfStorageUrl}
+                        className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-600 hover:text-indigo-900"
+                      >
+                        Add URL
+                      </button>
+                    </div>
+                    {selfStorageUrls.map((url, index) => (
+                      <div key={index} className="flex items-center space-x-2">
+                        <input
+                          type="url"
+                          value={url}
+                          onChange={(e) => handleSelfStorageUrlChange(index, e.target.value)}
+                          placeholder="Enter storage URL"
+                          className="flex-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                        {index > 0 && (
                           <button
                             type="button"
-                            onClick={() => removeFile(index)}
+                            onClick={() => removeSelfStorageUrl(index)}
                             className="text-red-600 hover:text-red-800"
                           >
                             Remove
                           </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-          <div>
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-              Description
-            </label>
-            <input
-              type="text"
-              id="description"
-              className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              required
-            />
-          </div>
+                {/* File Upload for Arweave or Enterprise Cloud */}
+                {selectedStorages.some(s => s.id === 'arweave' || s.id === 'enterprise') && (
+                  <div className="space-y-4">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      Upload Files
+                    </button>
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileChange}
+                      className="hidden"
+                      multiple
+                    />
+                    {files.length > 0 && (
+                      <div className="space-y-2">
+                        {files.map((file, index) => (
+                          <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded-md">
+                            <div className="flex flex-col">
+                              <span className="text-sm text-gray-900">{file.name}</span>
+                              <span className="text-xs text-gray-500">{formatFileSize(file.size)}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeFile(index)}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
-          <div className="grid grid-cols-3 gap-4">
             <div>
-              <label htmlFor="totalShares" className="block text-sm font-medium text-gray-700">
-                Total Shares
+              <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+                Description
               </label>
               <input
-                type="number"
-                id="totalShares"
-                min="2"
-                max="10"
+                type="text"
+                id="description"
                 className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={totalShares}
-                onChange={(e) => setTotalShares(parseInt(e.target.value))}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                required
               />
             </div>
 
-            <div>
-              <label htmlFor="threshold" className="block text-sm font-medium text-gray-700">
-                Threshold
-              </label>
-              <input
-                type="number"
-                id="threshold"
-                min="2"
-                max={totalShares}
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={threshold}
-                onChange={(e) => setThreshold(parseInt(e.target.value))}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="checkInInterval" className="block text-sm font-medium text-gray-700">
-                Check-in Interval (days)
-              </label>
-              <input
-                type="number"
-                id="checkInInterval"
-                min="1"
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={checkInInterval}
-                onChange={(e) => setCheckInInterval(parseInt(e.target.value))}
-              />
-            </div>
-          </div>
-
-          {error && (
-            <div className="text-red-500 text-sm">{error}</div>
-          )}
-
-          <div>
-            <button
-              type="submit"
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Create Secret
-            </button>
-          </div>
-        </form>
-      )}
-
-      {step === 'review' && (
-        <div className="space-y-8">
-          {/* <div className="bg-lime-100 border border-lime-200 rounded-md p-4">
-            <h3 className="text-lg font-medium text-black-800 mb-2">Important: Save Your Encryption Key</h3>
-            <p className="text-sm text-black-700 mb-4">
-              This is your encryption key. You will need it to recover your secret. Store it in a safe place.
-            </p>
-            <div className="bg-white p-3 rounded-md font-mono text-sm break-all">
-              {encryptionKey}
-            </div>
-          </div> */}
-
-          <div className="bg-lime-100 border border-lime-200 rounded-md p-4">
-            <h3 className="text-lg font-medium text-black-800 mb-2">Process Complete</h3>
-            <p className="text-sm text-black-700 mb-4">
-              The process is complete. You can download the shares now.
-            </p>
-          </div>
-
-          {/* All Shares Summary Card */}
-          <div className="border rounded-lg p-6 space-y-6">
-            <div className="flex justify-between items-start">
+            <div className="grid grid-cols-3 gap-4">
               <div>
-                <h3 className="text-xl font-medium text-gray-900">Shares</h3>
-                <p className="mt-2 text-sm text-gray-600">
-                  These shares are used to recover your secret. You need at least {threshold} shares to recover the secret.
-                  Each share contains both a secret share and a key share. Distribute them to trusted individuals and keep them secure.
-                </p>
+                <label htmlFor="totalShares" className="block text-sm font-medium text-gray-700">
+                  Total Shares
+                </label>
+                <input
+                  type="number"
+                  id="totalShares"
+                  min="2"
+                  max="10"
+                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  value={totalShares}
+                  onChange={(e) => setTotalShares(parseInt(e.target.value))}
+                />
               </div>
-              <div className="flex space-x-4">
-                <button
-                  onClick={copyAllShares}
-                  className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-                >
-                  Copy All
-                </button>
-                <button
-                  onClick={handleDownloadAll}
-                  className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
-                >
-                  Download All
-                </button>
+
+              <div>
+                <label htmlFor="threshold" className="block text-sm font-medium text-gray-700">
+                  Threshold
+                </label>
+                <input
+                  type="number"
+                  id="threshold"
+                  min="2"
+                  max={totalShares}
+                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  value={threshold}
+                  onChange={(e) => setThreshold(parseInt(e.target.value))}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="checkInInterval" className="block text-sm font-medium text-gray-700">
+                  Check-in Interval (days)
+                </label>
+                <input
+                  type="number"
+                  id="checkInInterval"
+                  min="1"
+                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  value={checkInInterval}
+                  onChange={(e) => setCheckInInterval(parseInt(e.target.value))}
+                />
               </div>
             </div>
 
-            <div className="space-y-4">
-              {shares.map((share, index) => (
-                <div key={index} className="flex items-center justify-between py-2">
-                  <span className="text-sm font-medium text-gray-900">Share #{share.index + 1}</span>
+            {error && (
+              <div className="text-red-500 text-sm">{error}</div>
+            )}
+
+            <div>
+              <button
+                type="submit"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                Create Secret
+              </button>
+            </div>
+          </form>
+        )}
+
+        {step === 'review' && (
+          <div className="space-y-8">
+            {/* <div className="bg-lime-100 border border-lime-200 rounded-md p-4">
+              <h3 className="text-lg font-medium text-black-800 mb-2">Important: Save Your Encryption Key</h3>
+              <p className="text-sm text-black-700 mb-4">
+                This is your encryption key. You will need it to recover your secret. Store it in a safe place.
+              </p>
+              <div className="bg-white p-3 rounded-md font-mono text-sm break-all">
+                {encryptionKey}
+              </div>
+            </div> */}
+
+            <div className="bg-lime-100 border border-lime-200 rounded-md p-4">
+              <h3 className="text-lg font-medium text-black-800 mb-2">Process Complete</h3>
+              <p className="text-sm text-black-700 mb-4">
+                The process is complete. You can download the shares now.
+              </p>
+            </div>
+
+            {/* All Shares Summary Card */}
+            <div className="border rounded-lg p-6 space-y-6">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="text-xl font-medium text-gray-900">Shares</h3>
+                  <p className="mt-2 text-sm text-gray-600">
+                    These shares are used to recover your secret. You need at least {threshold} shares to recover the secret.
+                    Each share contains both a secret share and a key share. Distribute them to trusted individuals and keep them secure.
+                  </p>
+                </div>
+                <div className="flex space-x-4">
                   <button
-                    onClick={() => copyToClipboard(share.combinedShare)}
-                    className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                    onClick={copyAllShares}
+                    className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
                   >
-                    Copy
+                    Copy All
                   </button>
+                  <button
+                    onClick={handleDownloadAll}
+                    className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    Download All
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {shares.map((share, index) => (
+                  <div key={index} className="flex items-center justify-between py-2">
+                    <span className="text-sm font-medium text-gray-900">Share #{share.index + 1}</span>
+                    <button
+                      onClick={() => copyToClipboard(share.combinedShare)}
+                      className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Individual Share Cards */}
+            <div className="space-y-6">
+              {shares.map((share, index) => (
+                <div key={index} className="border rounded-lg p-6 space-y-6">
+                  <div className="flex justify-between items-center">
+                    <h3 className="text-lg font-medium text-gray-900">Share #{share.index + 1}</h3>
+                    <div className="flex space-x-4">
+                      <button
+                        onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
+                        className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                      >
+                        Copy JSON
+                      </button>
+                      <button
+                        onClick={() => handleDownload(index)}
+                        className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200"
+                      >
+                        Download PDF
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-center">
+                    <img
+                      src={share.qrCode}
+                      alt={`QR Code for share ${share.index + 1}`}
+                      className="w-64 h-64"
+                    />
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <label className="block text-sm font-medium text-gray-700">
+                          Share JSON
+                        </label>
+                        <button
+                          onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
+                          className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                      <div className="bg-gray-50 p-3 rounded-md">
+                        <pre className="text-sm font-mono whitespace-pre-wrap overflow-x-auto">
+                          {JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2)}
+                        </pre>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
+
+            {error && (
+              <div className="text-red-500 text-sm">{error}</div>
+            )}
+
+            <div className="flex justify-end space-x-4">
+              <button
+                onClick={() => navigate('/secrets')}
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+              >
+                Done
+              </button>
+            </div>
           </div>
-
-          {/* Individual Share Cards */}
-          <div className="space-y-6">
-            {shares.map((share, index) => (
-              <div key={index} className="border rounded-lg p-6 space-y-6">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-lg font-medium text-gray-900">Share #{share.index + 1}</h3>
-                  <div className="flex space-x-4">
-                    <button
-                      onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
-                      className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-                    >
-                      Copy JSON
-                    </button>
-                    <button
-                      onClick={() => handleDownload(index)}
-                      className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200"
-                    >
-                      Download PDF
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex justify-center">
-                  <img
-                    src={share.qrCode}
-                    alt={`QR Code for share ${share.index + 1}`}
-                    className="w-64 h-64"
-                  />
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Share JSON
-                      </label>
-                      <button
-                        onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
-                        className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
-                      >
-                        Copy
-                      </button>
-                    </div>
-                    <div className="bg-gray-50 p-3 rounded-md">
-                      <pre className="text-sm font-mono whitespace-pre-wrap overflow-x-auto">
-                        {JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2)}
-                      </pre>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {error && (
-            <div className="text-red-500 text-sm">{error}</div>
-          )}
-
-          <div className="flex justify-end space-x-4">
-            <button
-              onClick={() => navigate('/secrets')}
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
-            >
-              Done
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 } 
