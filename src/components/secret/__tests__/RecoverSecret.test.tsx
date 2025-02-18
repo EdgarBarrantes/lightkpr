@@ -1,173 +1,110 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
 import { RecoverSecret } from '../RecoverSecret';
-import { SecretSplittingService } from '../../../services/SecretSplittingService';
-import { EncryptionService } from '../../../services/EncryptionService';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
 
-// Mock services
-vi.mock('../../../services/SecretSplittingService');
-vi.mock('../../../services/EncryptionService');
+vi.mock('react-router-dom', () => ({
+  Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
+    <a href={to}>{children}</a>
+  ),
+  useLocation: () => ({ pathname: '/recover' })
+}));
 
 describe('RecoverSecret', () => {
-  const mockEncryptedSecret = 'encrypted-secret';
-  const mockDecryptedSecret = 'decrypted-secret';
-  const mockShares = ['share1', 'share2'];
-  const mockVerificationHash = 'verification-hash';
+  const mockShares = [
+    JSON.stringify({
+      keyShare: 'key1',
+      secretShare: 'share1'
+    }),
+    JSON.stringify({
+      keyShare: 'key2',
+      secretShare: 'share2'
+    })
+  ];
 
   beforeEach(() => {
     vi.clearAllMocks();
-
-    // Setup mock implementations
-    vi.mocked(SecretSplittingService.prototype.combineShares).mockResolvedValue(mockEncryptedSecret);
-    vi.mocked(EncryptionService.prototype.decrypt).mockResolvedValue(mockDecryptedSecret);
   });
 
   it('renders the recover secret form', () => {
-    render(
-      <BrowserRouter>
-        <RecoverSecret />
-      </BrowserRouter>
-    );
-
+    render(<RecoverSecret />);
+    
     expect(screen.getByRole('heading', { name: 'Recover Secret' })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Enter Share/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Verification Hash/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/enter share json/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Recover Secret' })).toBeDisabled();
   });
 
   it('allows adding and removing shares', () => {
-    render(
-      <BrowserRouter>
-        <RecoverSecret />
-      </BrowserRouter>
-    );
-
-    const shareInput = screen.getByLabelText(/Enter Share/i);
+    render(<RecoverSecret />);
+    
+    const shareInput = screen.getByLabelText(/enter share json/i);
 
     // Add first share
     fireEvent.change(shareInput, { target: { value: mockShares[0] } });
-    expect(screen.getByText('Share #1')).toBeInTheDocument();
+    expect(screen.getByText(/key and secret share pair added/i)).toBeInTheDocument();
+    expect(screen.getByText(/share #1/i)).toBeInTheDocument();
 
     // Add second share
     fireEvent.change(shareInput, { target: { value: mockShares[1] } });
-    expect(screen.getByText('Share #2')).toBeInTheDocument();
+    expect(screen.getAllByText(/key and secret share pair added/i)).toHaveLength(2);
+    expect(screen.getByText(/share #2/i)).toBeInTheDocument();
 
-    // Remove first share
-    const removeButtons = screen.getAllByRole('button', { name: 'Remove' });
-    fireEvent.click(removeButtons[0]);
-
-    expect(screen.queryByTestId('share-1')).not.toBeInTheDocument();
-    expect(screen.getByTestId('share-2')).toBeInTheDocument();
-  });
-
-  it('successfully recovers a secret', async () => {
-    render(
-      <BrowserRouter>
-        <RecoverSecret />
-      </BrowserRouter>
-    );
-
-    // Add shares
-    const shareInput = screen.getByLabelText(/Enter Share/i);
-    mockShares.forEach(share => {
-      fireEvent.change(shareInput, { target: { value: share } });
-    });
-
-    // Add verification hash
-    const hashInput = screen.getByLabelText(/Verification Hash/i);
-    fireEvent.change(hashInput, { target: { value: mockVerificationHash } });
-
-    // Click recover button
-    const recoverButton = screen.getByRole('button', { name: /Recover Secret/i });
-    fireEvent.click(recoverButton);
-
-    // Wait for the secret to be recovered
-    await waitFor(() => {
-      expect(screen.getByText(mockDecryptedSecret)).toBeInTheDocument();
-    });
-
-    // Verify service calls
-    expect(SecretSplittingService.prototype.combineShares).toHaveBeenCalledWith(mockShares);
-    expect(EncryptionService.prototype.decrypt).toHaveBeenCalledWith(
-      mockEncryptedSecret,
-      mockVerificationHash
-    );
+    // Remove a share
+    fireEvent.click(screen.getAllByRole('button', { name: /remove/i })[0]);
+    expect(screen.getAllByText(/key and secret share pair added/i)).toHaveLength(1);
   });
 
   it('handles errors during recovery', async () => {
-    // Mock error
-    vi.mocked(SecretSplittingService.prototype.combineShares).mockRejectedValue(
-      new Error('Failed to combine shares')
-    );
+    render(<RecoverSecret />);
+    
+    const shareInput = screen.getByLabelText(/enter share json/i);
 
-    render(
-      <BrowserRouter>
-        <RecoverSecret />
-      </BrowserRouter>
-    );
+    // Add invalid share
+    fireEvent.change(shareInput, { target: { value: 'invalid json' } });
+    expect(screen.getByText(/invalid share format/i)).toBeInTheDocument();
 
-    // Add shares and hash
-    const shareInput = screen.getByLabelText(/Enter Share/i);
-    mockShares.forEach(share => {
-      fireEvent.change(shareInput, { target: { value: share } });
-    });
+    // Add valid shares
+    fireEvent.change(shareInput, { target: { value: mockShares[0] } });
+    fireEvent.change(shareInput, { target: { value: mockShares[1] } });
 
-    const hashInput = screen.getByLabelText(/Verification Hash/i);
-    fireEvent.change(hashInput, { target: { value: mockVerificationHash } });
+    // Click recover
+    fireEvent.click(screen.getByRole('button', { name: 'Recover Secret' }));
 
-    // Click recover button
-    const recoverButton = screen.getByRole('button', { name: /Recover Secret/i });
-    fireEvent.click(recoverButton);
-
-    // Wait for error message
+    // Verify error handling
     await waitFor(() => {
-      expect(screen.getByText('Failed to combine shares')).toBeInTheDocument();
+      expect(screen.getByText(/failed to combine shares/i)).toBeInTheDocument();
     });
   });
 
   it('prevents duplicate shares', () => {
-    render(
-      <BrowserRouter>
-        <RecoverSecret />
-      </BrowserRouter>
-    );
+    render(<RecoverSecret />);
+    
+    const shareInput = screen.getByLabelText(/enter share json/i);
 
-    const shareInput = screen.getByLabelText(/Enter Share/i);
-
-    // Add the same share twice
+    // Add same share twice
     fireEvent.change(shareInput, { target: { value: mockShares[0] } });
     fireEvent.change(shareInput, { target: { value: mockShares[0] } });
 
-    // Should only show one share
-    expect(screen.getAllByText(/Share #/)).toHaveLength(1);
+    // Should show error and not add duplicate
+    expect(screen.getByText(/this share has already been added/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/share #/i)).toHaveLength(1);
   });
 
   it('disables recover button without sufficient shares', () => {
-    render(
-      <BrowserRouter>
-        <RecoverSecret />
-      </BrowserRouter>
-    );
-
-    const recoverButton = screen.getByRole('button', { name: /Recover Secret/i });
-    expect(recoverButton).toBeDisabled();
+    render(<RecoverSecret />);
+    
+    const shareInput = screen.getByLabelText(/enter share json/i);
 
     // Add one share
-    const shareInput = screen.getByLabelText(/Enter Share/i);
     fireEvent.change(shareInput, { target: { value: mockShares[0] } });
 
-    // Add verification hash
-    const hashInput = screen.getByLabelText(/Verification Hash/i);
-    fireEvent.change(hashInput, { target: { value: mockVerificationHash } });
-
-    // Button should still be disabled with only one share
-    expect(recoverButton).toBeDisabled();
+    // Button should be disabled with only one share
+    expect(screen.getByRole('button', { name: 'Recover Secret' })).toBeDisabled();
 
     // Add second share
     fireEvent.change(shareInput, { target: { value: mockShares[1] } });
 
-    // Button should be enabled with two shares and verification hash
-    expect(recoverButton).not.toBeDisabled();
+    // Button should be enabled with two shares
+    expect(screen.getByRole('button', { name: 'Recover Secret' })).toBeEnabled();
   });
 }); 

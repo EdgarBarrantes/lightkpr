@@ -24,7 +24,7 @@ const storageOptions: StorageOption[] = [
     ],
     requiredPlan: 'free',
     icon: (
-      <svg className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg data-testid="storage-option-icon" className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2" />
       </svg>
     )
@@ -41,7 +41,7 @@ const storageOptions: StorageOption[] = [
     ],
     requiredPlan: 'basic',
     icon: (
-      <svg className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg data-testid="storage-option-icon" className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
       </svg>
     )
@@ -58,7 +58,7 @@ const storageOptions: StorageOption[] = [
     ],
     requiredPlan: 'premium',
     icon: (
-      <svg className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg data-testid="storage-option-icon" className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
       </svg>
     )
@@ -67,7 +67,21 @@ const storageOptions: StorageOption[] = [
 
 export function StorageOptions() {
   const { user } = useAuth();
-  const currentPlan = user?.user_metadata?.plan || 'free';
+
+  if (!user) {
+    return (
+      <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <div className="px-4 py-6 sm:px-0">
+          <div className="text-center">
+            <h2 className="text-lg font-medium text-gray-900">Sign in to access storage options</h2>
+            <p className="mt-2 text-sm text-gray-500">
+              Please <Link to="/signin" className="text-indigo-600 hover:text-indigo-500">sign in</Link> to view and manage your storage options.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const planRank = {
     'free': 0,
@@ -76,6 +90,7 @@ export function StorageOptions() {
     'premium': 3
   };
 
+  const currentPlan = user.user_metadata?.plan || 'free';
   const isOptionAvailable = (requiredPlan: string) => {
     return planRank[currentPlan as keyof typeof planRank] >= planRank[requiredPlan as keyof typeof planRank];
   };
@@ -134,7 +149,7 @@ export function StorageOptions() {
               {!isOptionAvailable(option.requiredPlan) && (
                 <div className="mt-4">
                   <Link
-                    to={`/pricing`}
+                    to="/pricing"
                     className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 w-full justify-center"
                   >
                     Upgrade to {option.requiredPlan} Plan
