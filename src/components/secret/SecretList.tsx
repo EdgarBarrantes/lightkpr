@@ -1,0 +1,212 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { supabase } from '../../config/supabase';
+import { Secret } from '../../types';
+import { useAuth } from '../../hooks/useAuth';
+
+interface SecretDetailsModalProps {
+  secret: Secret;
+  onClose: () => void;
+}
+
+function SecretDetailsModal({ secret, onClose }: SecretDetailsModalProps) {
+  const nextCheckIn = new Date(secret.last_check_in);
+  nextCheckIn.setDate(nextCheckIn.getDate() + secret.check_in_interval);
+
+  return (
+    <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4">
+      <div className="bg-white rounded-lg max-w-lg w-full p-6">
+        <div className="flex justify-between items-start mb-4">
+          <h3 className="text-lg font-medium text-gray-900">Secret Details</h3>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-500"
+            aria-label="Close modal"
+          >
+            <span className="sr-only">Close</span>
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <h4 className="text-sm font-medium text-gray-500">Description</h4>
+            <p className="mt-1 text-sm text-gray-900">{secret.description}</p>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-medium text-gray-500">Shares Configuration</h4>
+            <p className="mt-1 text-sm text-gray-900">
+              Total Shares: {secret.total_shares} (Threshold: {secret.threshold})
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-medium text-gray-500">Check-in Schedule</h4>
+            <div className="mt-1 text-sm text-gray-900">
+              <p>Interval: Every {secret.check_in_interval} days</p>
+              <p>Last Check-in: {new Date(secret.last_check_in).toLocaleString()}</p>
+              <p>Next Check-in: {nextCheckIn.toLocaleString()}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <button
+            onClick={onClose}
+            className="w-full inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SecretList() {
+  const { user } = useAuth();
+  const [secrets, setSecrets] = useState<Secret[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedSecret, setSelectedSecret] = useState<Secret | null>(null);
+  const [checkingIn, setCheckingIn] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchSecrets();
+  }, []);
+
+  const fetchSecrets = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('secrets')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      setSecrets(data || []);
+    } catch (err) {
+      setError('Failed to fetch secrets');
+      console.error('Error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCheckIn = async (secretId: string) => {
+    try {
+      setCheckingIn(secretId);
+      const { error } = await supabase
+        .from('secrets')
+        .update({ last_check_in: new Date().toISOString() })
+        .eq('id', secretId);
+
+      if (error) throw error;
+
+      // Refresh the secrets list
+      await fetchSecrets();
+    } catch (err) {
+      setError('Failed to check in');
+    } finally {
+      setCheckingIn(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div 
+          data-testid="loading-spinner"
+          className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"
+        ></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-12">
+        <div className="text-red-500 mb-4">{error}</div>
+        <button
+          onClick={() => window.location.reload()}
+          className="text-indigo-600 hover:text-indigo-800"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  if (secrets.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <h3 className="text-lg font-medium text-gray-900 mb-4">
+          No secrets found
+        </h3>
+        <Link
+          to="/secrets/new"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+        >
+          Create your first secret
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white shadow overflow-hidden sm:rounded-md">
+      <ul className="divide-y divide-gray-200">
+        {secrets.map((secret) => (
+          <li key={secret.id}>
+            <div className="px-4 py-4 sm:px-6">
+              <div className="flex items-center justify-between">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-indigo-600 truncate">
+                    {secret.description}
+                  </p>
+                  <div className="mt-2 flex">
+                    <div className="flex items-center text-sm text-gray-500 mr-6">
+                      <span>
+                        Shares: {secret.total_shares} (Threshold: {secret.threshold})
+                      </span>
+                    </div>
+                    <div className="flex items-center text-sm text-gray-500">
+                      <span>
+                        Last check-in: {new Date(secret.last_check_in).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex space-x-4">
+                  <button
+                    onClick={() => handleCheckIn(secret.id)}
+                    disabled={checkingIn === secret.id}
+                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {checkingIn === secret.id ? 'Checking In...' : 'Check In'}
+                  </button>
+                  <button
+                    onClick={() => setSelectedSecret(secret)}
+                    className="inline-flex items-center px-3 py-1 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                  >
+                    Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {selectedSecret && (
+        <SecretDetailsModal
+          secret={selectedSecret}
+          onClose={() => setSelectedSecret(null)}
+        />
+      )}
+    </div>
+  );
+} 

@@ -1,0 +1,119 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Layout } from './components/layout/Layout';
+import { SignIn } from './components/auth/SignIn';
+import { SignUp } from './components/auth/SignUp';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { SecretList } from './components/secret/SecretList';
+import { CreateSecret } from './components/secret/CreateSecret';
+import { RecoverSecret } from './components/secret/RecoverSecret';
+import { useAuth } from './hooks/useAuth';
+import { Instructions } from './components/Instructions';
+import { Welcome } from './components/Welcome';
+import { Pricing } from './components/Pricing';
+import { PrivacyPolicy } from './components/legal/PrivacyPolicy';
+import { TermsOfService } from './components/legal/TermsOfService';
+import { RefundPolicy } from './components/legal/RefundPolicy';
+import { Checkout } from './components/payment/Checkout';
+import { Billing } from './components/billing/Billing';
+import { StorageOptions } from './components/storage/StorageOptions';
+
+function App() {
+  const { user } = useAuth();
+
+  return (
+    <Router>
+      <Layout>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              user ? (
+                <Navigate to="/secrets" replace />
+              ) : (
+                <Navigate to="/welcome" replace />
+              )
+            }
+          />
+          <Route
+            path="/signin"
+            element={user ? <Navigate to="/secrets" replace /> : <SignIn />}
+          />
+          <Route
+            path="/signup"
+            element={user ? <Navigate to="/secrets" replace /> : <SignUp />}
+          />
+          <Route
+            path="/secrets"
+            element={
+              <ProtectedRoute>
+                <SecretList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/secrets/new"
+            element={
+              <ProtectedRoute>
+                <CreateSecret />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/recover"
+            element={<RecoverSecret />}
+          />
+          <Route
+            path="/instructions"
+            element={<Instructions />}
+          />
+          <Route
+            path="/welcome"
+            element={<Welcome />}
+          />
+          <Route
+            path="/pricing"
+            element={<Pricing />}
+          />
+          <Route
+            path="/privacy"
+            element={<PrivacyPolicy />}
+          />
+          <Route
+            path="/terms"
+            element={<TermsOfService />}
+          />
+          <Route
+            path="/refund-policy"
+            element={<RefundPolicy />}
+          />
+          <Route
+            path="/checkout/:planId"
+            element={
+              <ProtectedRoute>
+                <Checkout />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/account/billing"
+            element={
+              <ProtectedRoute>
+                <Billing />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/account/storage"
+            element={
+              <ProtectedRoute>
+                <StorageOptions />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </Layout>
+    </Router>
+  );
+}
+
+export default App;

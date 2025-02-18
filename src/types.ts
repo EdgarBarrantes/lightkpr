@@ -1,0 +1,8 @@
+export interface Secret {
+  id: string;
+  description: string;
+  total_shares: number;
+  threshold: number;
+  last_check_in: string;
+  check_in_interval: number;
+} 
