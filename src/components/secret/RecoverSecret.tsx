@@ -233,8 +233,7 @@ export function RecoverSecret() {
             <Scanner
               onScan={handleScan}
               onError={handleScanError}
-              components={{ audio: false, torch: true}}
-              formats={["qr_code"]}
+              components={{ audio: false, torch: true, }}
               constraints={{
                 facingMode: "environment",
                 aspectRatio: 1

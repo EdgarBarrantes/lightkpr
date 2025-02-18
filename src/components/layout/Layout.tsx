@@ -102,7 +102,7 @@ export function Layout({ children }: LayoutProps) {
                 </Link>
               </div>
               <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
-                {user && (
+                {user ? (
                   <>
                     <Link
                       to="/secrets"
@@ -117,17 +117,22 @@ export function Layout({ children }: LayoutProps) {
                       Create Secret
                     </Link>
                   </>
-                )}
-                {user && (
+                ) : (
                   <>
                     <Link
-                      to="/recover"
+                      to="/create"
                       className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
                     >
-                      Recover Secret
+                      Create Secret
                     </Link>
                   </>
                 )}
+                <Link
+                  to="/recover"
+                  className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
+                >
+                  Recover Secret
+                </Link>
                 <Link
                   to="/instructions"
                   className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
@@ -135,20 +140,12 @@ export function Layout({ children }: LayoutProps) {
                   How it works
                 </Link>
                 {!user && (
-                  <>
-                    <Link
-                      to="/pricing"
-                      className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
-                    >
-                      Pricing
-                    </Link>
-                    <Link
-                      to="/recover"
-                      className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
-                    >
-                      Recover Secret
-                    </Link>
-                  </>
+                  <Link
+                    to="/pricing"
+                    className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
+                  >
+                    Pricing
+                  </Link>
                 )}
               </div>
             </div>
@@ -259,13 +256,6 @@ export function Layout({ children }: LayoutProps) {
               >
                 How it works
               </Link>
-              <Link
-                to="/recover"
-                className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                Recover Secret
-              </Link>
               {user ? (
                 <>
                   <Link
@@ -282,25 +272,51 @@ export function Layout({ children }: LayoutProps) {
                   >
                     Create Secret
                   </Link>
-                  <div className="border-t border-gray-200 pt-4">
-                    <Link
-                      to="/account"
-                      className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      Settings
-                    </Link>
-                    <button
-                      onClick={() => {
-                        handleSignOut();
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className="block w-full text-left pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
-                    >
-                      Sign Out
-                    </button>
-                  </div>
                 </>
+              ) : (
+                <>
+                  <Link
+                    to="/pricing"
+                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Pricing
+                  </Link>
+                  <Link
+                    to="/create"
+                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Create Secret
+                  </Link>
+                </>
+              )}
+              <Link
+                to="/recover"
+                className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Recover Secret
+              </Link>
+              {user ? (
+                <div className="border-t border-gray-200 pt-4">
+                  <Link
+                    to="/account"
+                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Settings
+                  </Link>
+                  <button
+                    onClick={() => {
+                      handleSignOut();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="block w-full text-left pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                  >
+                    Sign Out
+                  </button>
+                </div>
               ) : (
                 <div className="border-t border-gray-200 pt-4">
                   <Link
@@ -331,4 +347,4 @@ export function Layout({ children }: LayoutProps) {
       <Footer />
     </div>
   );
-} 
+}

@@ -5,6 +5,7 @@ import { SignUp } from './components/auth/SignUp';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { SecretList } from './components/secret/SecretList';
 import { CreateSecret } from './components/secret/CreateSecret';
+import { PublicCreateSecret } from './components/secret/PublicCreateSecret';
 import { RecoverSecret } from './components/secret/RecoverSecret';
 import { useAuth } from './hooks/useAuth';
 import { Instructions } from './components/Instructions';
@@ -16,6 +17,7 @@ import { RefundPolicy } from './components/legal/RefundPolicy';
 import { Checkout } from './components/payment/Checkout';
 import { Billing } from './components/billing/Billing';
 import { StorageOptions } from './components/storage/StorageOptions';
+import { NotFound } from './components/NotFound';
 
 function App() {
   const { user } = useAuth();
@@ -57,6 +59,10 @@ function App() {
                 <CreateSecret />
               </ProtectedRoute>
             }
+          />
+          <Route
+            path="/create"
+            element={user ? <Navigate to="/secrets/new" replace /> : <PublicCreateSecret />}
           />
           <Route
             path="/recover"
@@ -110,6 +116,8 @@ function App() {
               </ProtectedRoute>
             }
           />
+          {/* 404 route */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Layout>
     </Router>

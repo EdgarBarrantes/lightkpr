@@ -558,14 +558,21 @@ export function CreateSecret() {
 
       {step === 'review' && (
         <div className="space-y-8">
-          <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4">
-            <h3 className="text-lg font-medium text-yellow-800 mb-2">Important: Save Your Encryption Key</h3>
-            <p className="text-sm text-yellow-700 mb-4">
+          {/* <div className="bg-lime-100 border border-lime-200 rounded-md p-4">
+            <h3 className="text-lg font-medium text-black-800 mb-2">Important: Save Your Encryption Key</h3>
+            <p className="text-sm text-black-700 mb-4">
               This is your encryption key. You will need it to recover your secret. Store it in a safe place.
             </p>
             <div className="bg-white p-3 rounded-md font-mono text-sm break-all">
               {encryptionKey}
             </div>
+          </div> */}
+
+          <div className="bg-lime-100 border border-lime-200 rounded-md p-4">
+            <h3 className="text-lg font-medium text-black-800 mb-2">Process Complete</h3>
+            <p className="text-sm text-black-700 mb-4">
+              The process is complete. You can download the shares now.
+            </p>
           </div>
 
           {/* All Shares Summary Card */}
