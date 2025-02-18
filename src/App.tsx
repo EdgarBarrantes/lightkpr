@@ -1,5 +1,4 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 import { Layout } from './components/layout/Layout';
 import { SignIn } from './components/auth/SignIn';
 import { SignUp } from './components/auth/SignUp';
@@ -24,106 +23,104 @@ function App() {
   const { user } = useAuth();
 
   return (
-    <HelmetProvider>
-      <Router>
-        <Layout>
-          <Routes>
-            <Route
-              path="/"
-              element={
-                user ? (
-                  <Navigate to="/secrets" replace />
-                ) : (
-                  <Navigate to="/welcome" replace />
-                )
-              }
-            />
-            <Route
-              path="/signin"
-              element={user ? <Navigate to="/secrets" replace /> : <SignIn />}
-            />
-            <Route
-              path="/signup"
-              element={user ? <Navigate to="/secrets" replace /> : <SignUp />}
-            />
-            <Route
-              path="/secrets"
-              element={
-                <ProtectedRoute>
-                  <SecretList />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/secrets/new"
-              element={
-                <ProtectedRoute>
-                  <CreateSecret />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/create"
-              element={user ? <Navigate to="/secrets/new" replace /> : <PublicCreateSecret />}
-            />
-            <Route
-              path="/recover"
-              element={<RecoverSecret />}
-            />
-            <Route
-              path="/instructions"
-              element={<Instructions />}
-            />
-            <Route
-              path="/welcome"
-              element={<Welcome />}
-            />
-            <Route
-              path="/pricing"
-              element={<Pricing />}
-            />
-            <Route
-              path="/privacy"
-              element={<PrivacyPolicy />}
-            />
-            <Route
-              path="/terms"
-              element={<TermsOfService />}
-            />
-            <Route
-              path="/refund-policy"
-              element={<RefundPolicy />}
-            />
-            <Route
-              path="/checkout/:planId"
-              element={
-                <ProtectedRoute>
-                  <Checkout />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/account/billing"
-              element={
-                <ProtectedRoute>
-                  <Billing />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/account/storage"
-              element={
-                <ProtectedRoute>
-                  <StorageOptions />
-                </ProtectedRoute>
-              }
-            />
-            {/* 404 route */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Layout>
-      </Router>
-    </HelmetProvider>
+    <Router>
+      <Layout>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              user ? (
+                <Navigate to="/secrets" replace />
+              ) : (
+                <Navigate to="/welcome" replace />
+              )
+            }
+          />
+          <Route
+            path="/signin"
+            element={user ? <Navigate to="/secrets" replace /> : <SignIn />}
+          />
+          <Route
+            path="/signup"
+            element={user ? <Navigate to="/secrets" replace /> : <SignUp />}
+          />
+          <Route
+            path="/secrets"
+            element={
+              <ProtectedRoute>
+                <SecretList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/secrets/new"
+            element={
+              <ProtectedRoute>
+                <CreateSecret />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/create"
+            element={user ? <Navigate to="/secrets/new" replace /> : <PublicCreateSecret />}
+          />
+          <Route
+            path="/recover"
+            element={<RecoverSecret />}
+          />
+          <Route
+            path="/instructions"
+            element={<Instructions />}
+          />
+          <Route
+            path="/welcome"
+            element={<Welcome />}
+          />
+          <Route
+            path="/pricing"
+            element={<Pricing />}
+          />
+          <Route
+            path="/privacy"
+            element={<PrivacyPolicy />}
+          />
+          <Route
+            path="/terms"
+            element={<TermsOfService />}
+          />
+          <Route
+            path="/refund-policy"
+            element={<RefundPolicy />}
+          />
+          <Route
+            path="/checkout/:planId"
+            element={
+              <ProtectedRoute>
+                <Checkout />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/account/billing"
+            element={
+              <ProtectedRoute>
+                <Billing />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/account/storage"
+            element={
+              <ProtectedRoute>
+                <StorageOptions />
+              </ProtectedRoute>
+            }
+          />
+          {/* 404 route */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Layout>
+    </Router>
   );
 }
 
