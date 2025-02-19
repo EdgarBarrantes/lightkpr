@@ -16,7 +16,7 @@ export const defaultMeta: PageMeta = {
   title: DEFAULT_TITLE,
   description: DEFAULT_DESCRIPTION,
   keywords: DEFAULT_KEYWORDS,
-  image: getAssetUrl('/android-chrome-512x512.png'),
+  image: getAssetUrl('/og-image.png'),
   type: 'website',
   meta: [
     {
@@ -62,11 +62,13 @@ export const generateMeta = (pageMeta: Partial<PageMeta>): PageMeta => {
     { property: 'og:title', content: meta.title },
     { property: 'og:description', content: meta.description },
     { property: 'og:type', content: meta.type || 'website' },
-    { property: 'og:image', content: meta.image || defaultMeta.image || '' },
+    { property: 'og:image', content: meta.image || defaultMeta.image || getAssetUrl('/og-image.png') },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: meta.title },
     { name: 'twitter:description', content: meta.description },
-    { name: 'twitter:image', content: meta.image || defaultMeta.image || '' }
+    { name: 'twitter:image', content: meta.image || defaultMeta.image || getAssetUrl('/og-image.png') }
   ];
 
   // Add keywords if provided
