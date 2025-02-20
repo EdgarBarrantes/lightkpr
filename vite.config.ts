@@ -19,7 +19,10 @@ export default defineConfig({
           '/terms',
           '/refund-policy',
           '/faq',
-          '/404'
+          '/404',
+          '/signin',
+          '/signup',
+          '/restore'
         ]
       }
     })

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from './common/SEO';
+import { keywordCategories } from '../config/seo';
 
 interface FAQItem {
   question: string;
@@ -167,16 +168,25 @@ export function FAQ() {
   return (
     <>
       <SEO
-        title="FAQ - LightKPR Secure Secret Sharing"
-        description="Frequently asked questions about LightKPR's secure secret sharing service, including technical details, security measures, and usage guidelines."
+        title="Frequently Asked Questions - Lightkpr"
+        description="Get answers to common questions about Lightkpr's secure secret sharing service. Learn about our security measures, encryption standards, and how to protect your digital legacy."
         keywords={[
+          ...keywordCategories.security,
+          ...keywordCategories.features,
           'FAQ',
-          'secret sharing',
-          'security',
-          'Shamir Secret Sharing',
-          'encryption',
-          'data security',
-          'digital assets'
+          'help',
+          'support',
+          'questions',
+          'how it works',
+          'secure sharing guide',
+          'digital legacy planning',
+          'secret recovery'
+        ]}
+        type="article"
+        additionalMetaTags={[
+          { name: 'og:locale', content: 'en_US' },
+          { name: 'article:section', content: 'Help' },
+          { name: 'article:tag', content: 'Security' }
         ]}
       />
       <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from './common/SEO';
 import { useAuth } from '../hooks/useAuth';
+import { keywordCategories } from '../config/seo';
 
 export function Welcome() {
   const { user } = useAuth();
@@ -12,22 +13,21 @@ export function Welcome() {
         title="Welcome to Lightkpr - Secure Information Beacons"
         description="Light Beacons to protect your sensitive information, secure their Light with trusted parties, and ensure your digital legacy is preserved. Perfect for digital assets, passwords, and legal documents."
         keywords={[
-          "secret sharing",
-          "encryption",
-          "security",
-          "cryptography",
-          "shamir secret sharing",
-          "digital assets",
-          "password management",
-          "secure storage",
-          "digital beacon",
-          "legacy protection",
-          "digital estate",
-          "digital assets",
-          "secure sharing",
-          "permanent storage",
-          "inheritance planning",
-          "trusted storage",
+          ...keywordCategories.security,
+          ...keywordCategories.sharing,
+          ...keywordCategories.storage,
+          'digital beacon',
+          'legacy protection',
+          'digital estate',
+          'inheritance planning',
+          'trusted storage',
+          'password vault',
+          'secure document storage'
+        ]}
+        type="website"
+        additionalMetaTags={[
+          { name: 'og:locale', content: 'en_US' },
+          { name: 'author', content: 'Lightkpr' }
         ]}
       />
       <div className="space-y-16 py-8">

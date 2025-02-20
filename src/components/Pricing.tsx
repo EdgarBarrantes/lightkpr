@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import Tippy from '@tippyjs/react';
 import 'tippy.js/dist/tippy.css';
+import { SEO } from './common/SEO';
+import { keywordCategories } from '../config/seo';
 
 interface PricingTier {
   name: string;
@@ -223,6 +225,29 @@ export function Pricing() {
 
   return (
     <div className="bg-gray-50">
+      <SEO
+        title="Pricing Plans - Secure Information Storage"
+        description="Choose the perfect plan for your secure information storage needs. From free personal use to enterprise-grade storage with permanent Arweave backup."
+        keywords={[
+          ...keywordCategories.storage,
+          'pricing',
+          'subscription plans',
+          'free plan',
+          'lite plan',
+          'unlimited plan',
+          'arweave storage',
+          'enterprise storage',
+          'permanent storage',
+          'secure backup',
+          'digital legacy pricing'
+        ]}
+        type="product"
+        additionalMetaTags={[
+          { name: 'og:locale', content: 'en_US' },
+          { name: 'product:price:currency', content: 'USD' },
+          { name: 'product:availability', content: 'in stock' }
+        ]}
+      />
       <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center">

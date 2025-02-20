@@ -4,6 +4,8 @@ import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { PDFService } from '../../services/PDFService';
 import { EncryptionService } from '../../services/EncryptionService';
 import { SharePair } from '../../types/index';
+import { SEO } from '../common/SEO';
+import { keywordCategories } from '../../config/seo';
 
 const secretSplittingService = new SecretSplittingService();
 const pdfService = new PDFService();
@@ -174,291 +176,308 @@ export function PublicCreateSecret() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-4 space-y-8">
-      {/* Premium Features Notice */}
-      <div className="bg-indigo-50 border border-indigo-200 rounded-md p-4">
-        <h3 className="text-lg font-medium text-indigo-800 mb-2">Premium Features Available</h3>
-        <p className="text-sm text-indigo-700 mb-4">
-          Create an account to access premium features:
-        </p>
-        <ul className="list-disc list-inside text-sm text-indigo-700 space-y-1">
-          <li>Automated check-in system</li>
-          <li>Email notifications</li>
-          <li>Permanent decentralized storage (Arweave)</li>
-          <li>Enterprise cloud storage</li>
-          <li>Secret management dashboard</li>
-        </ul>
-        <div className="mt-4">
-          <Link
-            to="/signup"
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
-          >
-            Sign Up Now
-          </Link>
-        </div>
-      </div>
-
-      {step === 'input' && (
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label htmlFor="secret" className="block text-sm font-medium text-gray-700">
-              Secret
-            </label>
-            <textarea
-              id="secret"
-              rows={4}
-              className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-              value={secret}
-              onChange={(e) => setSecret(e.target.value)}
-              required
-            />
-          </div>
-
-          {/* File Upload Section */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Files (Self-hosted Only)
-            </label>
-            <div className="mt-1 space-y-4">
-              <div className="flex items-center space-x-4">
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
-                    id="hasFiles"
-                    checked={hasExternalFiles}
-                    onChange={(e) => {
-                      setHasExternalFiles(e.target.checked);
-                      if (!e.target.checked) {
-                        setSelfStorageUrls(['']);
-                      }
-                    }}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                  />
-                  <label htmlFor="hasFiles" className="text-sm text-gray-700">
-                    Include Self-hosted Files
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Self Storage URLs */}
-          {hasExternalFiles && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <label className="block text-sm font-medium text-gray-700">
-                  Self Storage URLs
-                </label>
-                <button
-                  type="button"
-                  onClick={addSelfStorageUrl}
-                  className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-600 hover:text-indigo-900"
-                >
-                  Add URL
-                </button>
-              </div>
-              {selfStorageUrls.map((url, index) => (
-                <div key={index} className="flex items-center space-x-2">
-                  <input
-                    type="url"
-                    value={url}
-                    onChange={(e) => handleSelfStorageUrlChange(index, e.target.value)}
-                    placeholder="Enter storage URL"
-                    className="flex-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                  />
-                  {index > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => removeSelfStorageUrl(index)}
-                      className="text-red-600 hover:text-red-800"
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div>
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-              Description
-            </label>
-            <input
-              type="text"
-              id="description"
-              className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="totalShares" className="block text-sm font-medium text-gray-700">
-                Total Shares
-              </label>
-              <input
-                type="number"
-                id="totalShares"
-                min="2"
-                max="10"
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={totalShares}
-                onChange={(e) => setTotalShares(parseInt(e.target.value))}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="threshold" className="block text-sm font-medium text-gray-700">
-                Threshold
-              </label>
-              <input
-                type="number"
-                id="threshold"
-                min="2"
-                max={totalShares}
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={threshold}
-                onChange={(e) => setThreshold(parseInt(e.target.value))}
-              />
-            </div>
-          </div>
-
-          {error && (
-            <div className="text-red-500 text-sm">{error}</div>
-          )}
-
-          <div>
-            <button
-              type="submit"
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Light a Beacon
-            </button>
-          </div>
-        </form>
-      )}
-
-      {step === 'review' && (
-        <div className="space-y-8">
-          <div className="bg-lime-100 border border-lime-200 rounded-md p-4">
-            <h3 className="text-lg font-medium text-black-800 mb-2">Process Complete</h3>
-            <p className="text-sm text-black-700 mb-4">
-              The process is complete. You can download the shares now.
-            </p>
-          </div>
-
-          {/* All Shares Summary Card */}
-          <div className="border rounded-lg p-6 space-y-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <h3 className="text-xl font-medium text-gray-900">Shares</h3>
-                <p className="mt-2 text-sm text-gray-600">
-                  These shares are used to restore your secret. You need at least {threshold} shares to restore the secret.
-                  Each share contains both a beacon share and a key share. Distribute them to trusted individuals and keep them secure.
-                </p>
-              </div>
-              <div className="flex space-x-4">
-                <button
-                  onClick={copyAllShares}
-                  className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-                >
-                  Copy All
-                </button>
-                <button
-                  onClick={handleDownloadAll}
-                  className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
-                >
-                  Download All
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {shares.map((share, index) => (
-                <div key={index} className="flex items-center justify-between py-2">
-                  <span className="text-sm font-medium text-gray-900">Share #{share.index + 1}</span>
-                  <button
-                    onClick={() => copyToClipboard(share.combinedShare)}
-                    className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
-                  >
-                    Copy
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Individual Share Cards */}
-          <div className="space-y-6">
-            {shares.map((share, index) => (
-              <div key={index} className="border rounded-lg p-6 space-y-6">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-lg font-medium text-gray-900">Share #{share.index + 1}</h3>
-                  <div className="flex space-x-4">
-                    <button
-                      onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
-                      className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-                    >
-                      Copy JSON
-                    </button>
-                    <button
-                      onClick={() => handleDownload(index)}
-                      className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200"
-                    >
-                      Download PDF
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex justify-center">
-                  <img
-                    src={share.qrCode}
-                    alt={`QR Code for share ${share.index + 1}`}
-                    className="w-64 h-64"
-                  />
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Share JSON
-                      </label>
-                      <button
-                        onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
-                        className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
-                      >
-                        Copy
-                      </button>
-                    </div>
-                    <div className="bg-gray-50 p-3 rounded-md">
-                      <pre className="text-sm font-mono whitespace-pre-wrap overflow-x-auto">
-                        {JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2)}
-                      </pre>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {error && (
-            <div className="text-red-500 text-sm">{error}</div>
-          )}
-
-          <div className="flex justify-end space-x-4">
+    <>
+      <SEO
+        title="Create Secure Beacon - Free Secret Sharing"
+        description="Create a secure beacon to protect and share your sensitive information. Split your secret into multiple shares and distribute them to trusted parties."
+        keywords={[
+          ...keywordCategories.security,
+          ...keywordCategories.sharing,
+          'create beacon',
+          'free secret sharing',
+          'secure sharing',
+          'split secret',
+          'trusted sharing',
+          'secure storage'
+        ]}
+        type="website"
+      />
+      <div className="max-w-4xl mx-auto p-4 space-y-8">
+        {/* Premium Features Notice */}
+        <div className="bg-indigo-50 border border-indigo-200 rounded-md p-4">
+          <h3 className="text-lg font-medium text-indigo-800 mb-2">Premium Features Available</h3>
+          <p className="text-sm text-indigo-700 mb-4">
+            Create an account to access premium features:
+          </p>
+          <ul className="list-disc list-inside text-sm text-indigo-700 space-y-1">
+            <li>Automated check-in system</li>
+            <li>Email notifications</li>
+            <li>Permanent decentralized storage (Arweave)</li>
+            <li>Enterprise cloud storage</li>
+            <li>Secret management dashboard</li>
+          </ul>
+          <div className="mt-4">
             <Link
-              to="/"
+              to="/signup"
               className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
             >
-              Done
+              Sign Up Now
             </Link>
           </div>
         </div>
-      )}
-    </div>
+
+        {step === 'input' && (
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label htmlFor="secret" className="block text-sm font-medium text-gray-700">
+                Secret
+              </label>
+              <textarea
+                id="secret"
+                rows={4}
+                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                value={secret}
+                onChange={(e) => setSecret(e.target.value)}
+                required
+              />
+            </div>
+
+            {/* File Upload Section */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Files (Self-hosted Only)
+              </label>
+              <div className="mt-1 space-y-4">
+                <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="hasFiles"
+                      checked={hasExternalFiles}
+                      onChange={(e) => {
+                        setHasExternalFiles(e.target.checked);
+                        if (!e.target.checked) {
+                          setSelfStorageUrls(['']);
+                        }
+                      }}
+                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    />
+                    <label htmlFor="hasFiles" className="text-sm text-gray-700">
+                      Include Self-hosted Files
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Self Storage URLs */}
+            {hasExternalFiles && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Self Storage URLs
+                  </label>
+                  <button
+                    type="button"
+                    onClick={addSelfStorageUrl}
+                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-600 hover:text-indigo-900"
+                  >
+                    Add URL
+                  </button>
+                </div>
+                {selfStorageUrls.map((url, index) => (
+                  <div key={index} className="flex items-center space-x-2">
+                    <input
+                      type="url"
+                      value={url}
+                      onChange={(e) => handleSelfStorageUrlChange(index, e.target.value)}
+                      placeholder="Enter storage URL"
+                      className="flex-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    />
+                    {index > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => removeSelfStorageUrl(index)}
+                        className="text-red-600 hover:text-red-800"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+                Description
+              </label>
+              <input
+                type="text"
+                id="description"
+                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="totalShares" className="block text-sm font-medium text-gray-700">
+                  Total Shares
+                </label>
+                <input
+                  type="number"
+                  id="totalShares"
+                  min="2"
+                  max="10"
+                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  value={totalShares}
+                  onChange={(e) => setTotalShares(parseInt(e.target.value))}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="threshold" className="block text-sm font-medium text-gray-700">
+                  Threshold
+                </label>
+                <input
+                  type="number"
+                  id="threshold"
+                  min="2"
+                  max={totalShares}
+                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  value={threshold}
+                  onChange={(e) => setThreshold(parseInt(e.target.value))}
+                />
+              </div>
+            </div>
+
+            {error && (
+              <div className="text-red-500 text-sm">{error}</div>
+            )}
+
+            <div>
+              <button
+                type="submit"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                Light a Beacon
+              </button>
+            </div>
+          </form>
+        )}
+
+        {step === 'review' && (
+          <div className="space-y-8">
+            <div className="bg-lime-100 border border-lime-200 rounded-md p-4">
+              <h3 className="text-lg font-medium text-black-800 mb-2">Process Complete</h3>
+              <p className="text-sm text-black-700 mb-4">
+                The process is complete. You can download the shares now.
+              </p>
+            </div>
+
+            {/* All Shares Summary Card */}
+            <div className="border rounded-lg p-6 space-y-6">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="text-xl font-medium text-gray-900">Shares</h3>
+                  <p className="mt-2 text-sm text-gray-600">
+                    These shares are used to restore your secret. You need at least {threshold} shares to restore the secret.
+                    Each share contains both a beacon share and a key share. Distribute them to trusted individuals and keep them secure.
+                  </p>
+                </div>
+                <div className="flex space-x-4">
+                  <button
+                    onClick={copyAllShares}
+                    className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                  >
+                    Copy All
+                  </button>
+                  <button
+                    onClick={handleDownloadAll}
+                    className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    Download All
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {shares.map((share, index) => (
+                  <div key={index} className="flex items-center justify-between py-2">
+                    <span className="text-sm font-medium text-gray-900">Share #{share.index + 1}</span>
+                    <button
+                      onClick={() => copyToClipboard(share.combinedShare)}
+                      className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Individual Share Cards */}
+            <div className="space-y-6">
+              {shares.map((share, index) => (
+                <div key={index} className="border rounded-lg p-6 space-y-6">
+                  <div className="flex justify-between items-center">
+                    <h3 className="text-lg font-medium text-gray-900">Share #{share.index + 1}</h3>
+                    <div className="flex space-x-4">
+                      <button
+                        onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
+                        className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                      >
+                        Copy JSON
+                      </button>
+                      <button
+                        onClick={() => handleDownload(index)}
+                        className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200"
+                      >
+                        Download PDF
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-center">
+                    <img
+                      src={share.qrCode}
+                      alt={`QR Code for share ${share.index + 1}`}
+                      className="w-64 h-64"
+                    />
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <label className="block text-sm font-medium text-gray-700">
+                          Share JSON
+                        </label>
+                        <button
+                          onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
+                          className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                      <div className="bg-gray-50 p-3 rounded-md">
+                        <pre className="text-sm font-mono whitespace-pre-wrap overflow-x-auto">
+                          {JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2)}
+                        </pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {error && (
+              <div className="text-red-500 text-sm">{error}</div>
+            )}
+
+            <div className="flex justify-end space-x-4">
+              <Link
+                to="/"
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+              >
+                Done
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   );
 } 

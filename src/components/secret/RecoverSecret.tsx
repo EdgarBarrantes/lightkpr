@@ -4,6 +4,7 @@ import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { EncryptionService } from '../../services/EncryptionService';
 import { useLocation } from 'react-router-dom';
 import { SEO } from '../common/SEO';
+import { keywordCategories } from '../../config/seo';
 
 interface SharePair {
   keyShare: string;
@@ -217,17 +218,19 @@ export function RecoverSecret() {
   return (
     <>
       <SEO
-        title="Restore Beacon - Secure Information Recovery"
-        description="Securely restore your shared secrets using Shamir's Secret Sharing. Combine your beacon shares to access your protected information."
+        title="Recover Secret - Restore Your Beacon"
+        description="Recover your secret by combining the required number of shares. Securely restore your sensitive information using our advanced secret sharing system."
         keywords={[
+          ...keywordCategories.security,
+          ...keywordCategories.sharing,
           'recover secret',
+          'restore beacon',
+          'combine shares',
           'secret recovery',
-          'secure recovery',
-          'secret sharing',
-          'QR code scanner',
-          'share combination'
+          'secure restoration',
+          'trusted recovery'
         ]}
-        type="article"
+        type="website"
       />
       <div className="max-w-4xl mx-auto p-4 space-y-8">
         <div className="space-y-4">

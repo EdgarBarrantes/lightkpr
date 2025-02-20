@@ -16,9 +16,14 @@ export function NotFound() {
   return (
     <>
       <SEO
-        title="404 - Page Not Found"
-        description="The page you're looking for doesn't exist or has been moved."
+        title="Page Not Found - 404 Error"
+        description="The page you're looking for doesn't exist or has been moved. Return to Lightkpr's homepage or try our help section."
         noindex={true}
+        type="website"
+        additionalMetaTags={[
+          { name: 'robots', content: 'noindex, nofollow' },
+          { name: 'googlebot', content: 'noindex, nofollow' }
+        ]}
       />
       <div className="min-h-[calc(100vh-200px)] flex items-center justify-center">
         <div className="text-center">
