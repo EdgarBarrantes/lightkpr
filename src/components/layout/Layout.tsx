@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { Footer } from './Footer';
@@ -21,7 +21,7 @@ function AccountPreview({ onClose }: AccountPreviewProps) {
   };
 
   return (
-    <div className="absolute right-0 mt-2 w-72 bg-white rounded-md shadow-lg py-1 ring-1 ring-black ring-opacity-5">
+    <div className="absolute right-0 mt-2 w-72 bg-white rounded-md shadow-lg py-1 ring-1 ring-black ring-opacity-5 z-50">
       <div className="px-4 py-3 border-b">
         <p className="text-sm font-medium text-gray-900">Account</p>
         <p className="text-sm text-gray-500 truncate">{user?.email || user?.user_metadata?.username}</p>
@@ -77,6 +77,12 @@ export function Layout({ children }: LayoutProps) {
   const [isAccountPreviewOpen, setIsAccountPreviewOpen] = useState(false);
   const location = useLocation();
 
+  // Close menus on location change
+  useEffect(() => {
+    setIsAccountPreviewOpen(false);
+    setIsMobileMenuOpen(false);
+  }, [location]);
+
   const handleSignOut = async () => {
     await signOut();
     navigate('/signin');
@@ -84,7 +90,7 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col">
-      <nav className="bg-white shadow-sm">
+      <nav className="bg-white shadow-sm relative z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex">
