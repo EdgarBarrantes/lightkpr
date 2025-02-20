@@ -17,7 +17,7 @@ export function RefundPolicy() {
           <ul className="list-disc list-inside space-y-1">
             <li>Our service provides immediate access to secret sharing and storage capabilities</li>
             <li>The service involves permanent storage of encrypted data on decentralized networks</li>
-            <li>Resources are allocated and consumed upon secret creation</li>
+            <li>Resources are allocated and consumed upon beacon creation</li>
             <li>The service is provided on an "as-is" basis</li>
           </ul>
         </div>

@@ -223,12 +223,12 @@ export class PDFService {
 
     const instructions = [
       'Keep this document in a safe place.',
-      'This share contains both a secret share and a key share. You need both types to recover the secret.',
-      'To recover the secret:',
+      'This share contains both a beacon share and a key share. You need both types to restore the secret.',
+      'To restore the secret:',
       '1. Gather the required number of shares',
       '2. Visit the recovery page on our website',
       '3. Scan the QR code or enter the share text manually',
-      '4. Repeat for each share until the secret is recovered',
+      '4. Repeat for each share until the beacon is restored ',
       '',
       'Security Tips:',
       '• Store shares in different physical locations',

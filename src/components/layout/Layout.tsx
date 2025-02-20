@@ -132,33 +132,33 @@ export function Layout({ children }: LayoutProps) {
                 {user ? (
                   <>
                     <Link
-                      to="/secrets"
+                      to="/beacons"
                       className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
                     >
-                      My Secrets
+                      My Beacons
                     </Link>
                     <Link
-                      to="/secrets/new"
+                      to="/beacons/new"
                       className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
                     >
-                      Create Secret
+                      Light a Beacon
                     </Link>
                   </>
                 ) : (
                   <>
                     <Link
-                      to="/create"
+                      to="/light"
                       className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
                     >
-                      Create Secret
+                      Light a Beacon
                     </Link>
                   </>
                 )}
                 <Link
-                  to="/recover"
+                  to="/restore"
                   className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
                 >
-                  Recover Secret
+                  Restore Beacon
                 </Link>
                 <Link
                   to="/how-it-works"
@@ -289,18 +289,18 @@ export function Layout({ children }: LayoutProps) {
               {user ? (
                 <>
                   <Link
-                    to="/secrets"
+                    to="/beacons"
                     className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    My Secrets
+                    My Beacons
                   </Link>
                   <Link
-                    to="/secrets/new"
+                    to="/beacons/new"
                     className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Create Secret
+                    Light a Beacon
                   </Link>
                 </>
               ) : (
@@ -313,20 +313,20 @@ export function Layout({ children }: LayoutProps) {
                     Pricing
                   </Link>
                   <Link
-                    to="/create"
+                    to="/light"
                     className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Create Secret
+                    Light a Beacon
                   </Link>
                 </>
               )}
               <Link
-                to="/recover"
+                to="/restore"
                 className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                Recover Secret
+                Restore Beacon
               </Link>
               {user ? (
                 <div className="border-t border-gray-200 pt-4">

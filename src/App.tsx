@@ -33,7 +33,7 @@ function App() {
             path="/"
             element={
               user ? (
-                <Navigate to="/secrets" replace />
+                <Navigate to="/beacons" replace />
               ) : (
                 <Navigate to="/welcome" replace />
               )
@@ -41,14 +41,14 @@ function App() {
           />
           <Route
             path="/signin"
-            element={user ? <Navigate to="/secrets" replace /> : <SignIn />}
+            element={user ? <Navigate to="/beacons" replace /> : <SignIn />}
           />
           <Route
             path="/signup"
-            element={user ? <Navigate to="/secrets" replace /> : <SignUp />}
+            element={user ? <Navigate to="/beacons" replace /> : <SignUp />}
           />
           <Route
-            path="/secrets"
+            path="/beacons"
             element={
               <ProtectedRoute>
                 <SecretList />
@@ -56,7 +56,7 @@ function App() {
             }
           />
           <Route
-            path="/secrets/new"
+            path="/beacons/new"
             element={
               <ProtectedRoute>
                 <CreateSecret />
@@ -64,11 +64,11 @@ function App() {
             }
           />
           <Route
-            path="/create"
-            element={user ? <Navigate to="/secrets/new" replace /> : <PublicCreateSecret />}
+            path="/light"
+            element={user ? <Navigate to="/beacons/new" replace /> : <PublicCreateSecret />}
           />
           <Route
-            path="/recover"
+            path="/restore"
             element={<RecoverSecret />}
           />
           <Route

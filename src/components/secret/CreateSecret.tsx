@@ -34,14 +34,14 @@ const storageOptions: StorageOption[] = [
     name: 'Arweave',
     description: 'Permanent decentralized storage',
     isPaid: true,
-    requiredPlan: 'basic'
+    requiredPlan: 'lite'
   },
   {
     id: 'enterprise',
     name: 'Enterprise Cloud',
     description: 'Enterprise-grade secure cloud storage powered by AWS',
     isPaid: true,
-    requiredPlan: 'premium'
+    requiredPlan: 'unlimited'
   }
 ];
 
@@ -63,7 +63,6 @@ export function CreateSecret() {
   const [threshold, setThreshold] = useState(2);
   const [checkInInterval, setCheckInInterval] = useState(30);
   const [shares, setShares] = useState<SharePair[]>([]);
-  const [encryptionKey, setEncryptionKey] = useState<string>('');
   
   // Updated state for file upload
   const [files, setFiles] = useState<File[]>([]);
@@ -198,7 +197,7 @@ export function CreateSecret() {
         fileURLs.push(...selfStorageUrls.filter(url => url.trim() !== ''));
       }
 
-      // Create the secret object
+      // Create the beacon object
       const secretObject = {
         secret,
         fileURLs
@@ -209,7 +208,7 @@ export function CreateSecret() {
         JSON.stringify(secretObject)
       );
 
-      // Split both the encrypted secret and the key
+      // Split both the encrypted beacon and the key
       const sharePairs = await secretSplittingService.splitSecretAndKey(
         encrypted,
         key,
@@ -218,9 +217,8 @@ export function CreateSecret() {
       );
       
       setShares(sharePairs);
-      setEncryptionKey(key);
 
-      // Store the secret metadata in Supabase
+      // Store the beacon metadata in Supabase
       const { error: dbError } = await supabase.from('secrets').insert({
         user_id: user?.id,
         description,
@@ -237,8 +235,8 @@ export function CreateSecret() {
 
       setStep('review');
     } catch (error) {
-      console.error('Create secret error:', error);
-      setError(error instanceof Error ? error.message : 'Failed to create secret');
+      console.error('Light beacon error:', error);
+      setError(error instanceof Error ? error.message : 'Failed to light beacon');
     } finally {
       setLoading(false);
     }
@@ -313,12 +311,14 @@ export function CreateSecret() {
   return (
     <>
       <SEO
-        title="Create Secret - Secure Information Sharing"
+        title="Light a Beacon - Secure Information Sharing"
         description="Create and split your sensitive information into secure shares using Shamir's Secret Sharing. Protect your digital assets with military-grade encryption."
         keywords={[
           'create secret',
           'secret sharing',
           'secure storage',
+          'create beacon',
+          'light beacon',
           'encryption',
           'digital assets',
           'shamir secret sharing',
@@ -566,7 +566,7 @@ export function CreateSecret() {
                 type="submit"
                 className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
-                Create Secret
+                Light a Beacon
               </button>
             </div>
           </form>
@@ -577,7 +577,7 @@ export function CreateSecret() {
             {/* <div className="bg-lime-100 border border-lime-200 rounded-md p-4">
               <h3 className="text-lg font-medium text-black-800 mb-2">Important: Save Your Encryption Key</h3>
               <p className="text-sm text-black-700 mb-4">
-                This is your encryption key. You will need it to recover your secret. Store it in a safe place.
+                This is your encryption key. You will need it to restore your secret. Store it in a safe place.
               </p>
               <div className="bg-white p-3 rounded-md font-mono text-sm break-all">
                 {encryptionKey}
@@ -597,7 +597,7 @@ export function CreateSecret() {
                 <div>
                   <h3 className="text-xl font-medium text-gray-900">Shares</h3>
                   <p className="mt-2 text-sm text-gray-600">
-                    These shares are used to recover your secret. You need at least {threshold} shares to recover the secret.
+                    These shares are used to restore your secret. You need at least {threshold} shares to restore the secret.
                     Each share contains both a secret share and a key share. Distribute them to trusted individuals and keep them secure.
                   </p>
                 </div>
@@ -692,7 +692,7 @@ export function CreateSecret() {
 
             <div className="flex justify-end space-x-4">
               <button
-                onClick={() => navigate('/secrets')}
+                onClick={() => navigate('/beacons')}
                 className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
               >
                 Done

@@ -37,7 +37,7 @@ export function TermsOfService() {
           <ul>
             <li>No method of electronic storage or transmission is 100% secure</li>
             <li>You are responsible for maintaining the security of your shares</li>
-            <li>We cannot recover your secret if you lose the required number of shares</li>
+            <li>We cannot restore your secret if you lose the required number of shares</li>
             <li>We do not store or have access to your unencrypted secrets</li>
           </ul>
         </div>
@@ -59,7 +59,7 @@ export function TermsOfService() {
           <h2 className="text-lg font-semibold text-gray-800">5. Service Limitations</h2>
           <p>You acknowledge that:</p>
           <ul>
-            <li>The Service cannot recover secrets without the required number of shares</li>
+            <li>The Service cannot restore secrets without the required number of shares</li>
             <li>Lost or corrupted shares cannot be regenerated</li>
             <li>The Service may have scheduled maintenance or unexpected downtime</li>
             <li>Storage options may have limitations based on your subscription plan</li>

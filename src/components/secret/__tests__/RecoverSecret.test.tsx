@@ -7,7 +7,7 @@ vi.mock('react-router-dom', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to}>{children}</a>
   ),
-  useLocation: () => ({ pathname: '/recover' })
+  useLocation: () => ({ pathname: '/restore' })
 }));
 
 describe('RecoverSecret', () => {
@@ -26,12 +26,12 @@ describe('RecoverSecret', () => {
     vi.clearAllMocks();
   });
 
-  it('renders the recover secret form', () => {
+  it('renders the restore beacon form', () => {
     render(<RecoverSecret />);
     
-    expect(screen.getByRole('heading', { name: 'Recover Secret' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Restore Beacon' })).toBeInTheDocument();
     expect(screen.getByLabelText(/enter share json/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Recover Secret' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Restore Beacon' })).toBeDisabled();
   });
 
   it('allows adding and removing shares', () => {
@@ -41,17 +41,17 @@ describe('RecoverSecret', () => {
 
     // Add first share
     fireEvent.change(shareInput, { target: { value: mockShares[0] } });
-    expect(screen.getByText(/key and secret share pair added/i)).toBeInTheDocument();
+    expect(screen.getByText(/key and beacon share pair added/i)).toBeInTheDocument();
     expect(screen.getByText(/share #1/i)).toBeInTheDocument();
 
     // Add second share
     fireEvent.change(shareInput, { target: { value: mockShares[1] } });
-    expect(screen.getAllByText(/key and secret share pair added/i)).toHaveLength(2);
+    expect(screen.getAllByText(/key and beacon share pair added/i)).toHaveLength(2);
     expect(screen.getByText(/share #2/i)).toBeInTheDocument();
 
     // Remove a share
     fireEvent.click(screen.getAllByRole('button', { name: /remove/i })[0]);
-    expect(screen.getAllByText(/key and secret share pair added/i)).toHaveLength(1);
+    expect(screen.getAllByText(/key and beacon share pair added/i)).toHaveLength(1);
   });
 
   it('handles errors during recovery', async () => {
@@ -68,7 +68,7 @@ describe('RecoverSecret', () => {
     fireEvent.change(shareInput, { target: { value: mockShares[1] } });
 
     // Click recover
-    fireEvent.click(screen.getByRole('button', { name: 'Recover Secret' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Restore Beacon' }));
 
     // Verify error handling
     await waitFor(() => {
@@ -90,7 +90,7 @@ describe('RecoverSecret', () => {
     expect(screen.getAllByText(/share #/i)).toHaveLength(1);
   });
 
-  it('disables recover button without sufficient shares', () => {
+  it('disables restore button without sufficient shares', () => {
     render(<RecoverSecret />);
     
     const shareInput = screen.getByLabelText(/enter share json/i);
@@ -99,12 +99,12 @@ describe('RecoverSecret', () => {
     fireEvent.change(shareInput, { target: { value: mockShares[0] } });
 
     // Button should be disabled with only one share
-    expect(screen.getByRole('button', { name: 'Recover Secret' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Restore Beacon' })).toBeDisabled();
 
     // Add second share
     fireEvent.change(shareInput, { target: { value: mockShares[1] } });
 
     // Button should be enabled with two shares
-    expect(screen.getByRole('button', { name: 'Recover Secret' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Restore Beacon' })).toBeEnabled();
   });
 }); 

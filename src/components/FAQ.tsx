@@ -21,7 +21,7 @@ export function FAQ() {
         <div>
           LightKPR uses enterprise-grade security measures including:
           <ul className="mt-2 list-disc pl-6 space-y-1">
-            <li>Military-grade encryption for all secrets</li>
+            <li>Military-grade encryption for all beacons</li>
             <li>
               An independently audited implementation of Shamir's Secret Sharing
               (audited by Cure53 and Zellic)
@@ -38,17 +38,37 @@ export function FAQ() {
     {
       question: "What is Shamir's Secret Sharing and how does it work?",
       answer:
-        "Shamir's Secret Sharing is a cryptographic algorithm that splits a secret into multiple parts (shares), requiring a minimum number of shares to reconstruct it. For example, you can split a secret into 5 shares and require any 3 of them to recover the original secret. This provides both security and redundancy - even if some shares are lost, you can still recover your secret as long as you have the minimum required number.",
+        "Shamir's Secret Sharing is a cryptographic algorithm that splits information into multiple parts (shares), requiring a minimum number of shares to reconstruct it. For example, you can split a beacon into 5 shares and require any 3 of them to restore the original secret. This provides both security and redundancy - even if some shares are lost, you can still restore your beacon as long as you have the minimum required number.",
     },
     {
       question: "What happens if I lose some of my shares?",
       answer:
-        "As long as you have the minimum required number of shares (which you specify when creating the secret), you can still recover your secret. For example, if you created 5 shares with a minimum of 3 required, losing 2 shares won't prevent you from recovering your secret. However, if you lose more than the allowed number of shares, the secret cannot be recovered - this is a security feature of the mathematical algorithm.",
+        "As long as you have the minimum required number of shares (which you specify when creating the beacon), you can still restore your beacon. For example, if you created 5 shares with a minimum of 3 required, losing 2 shares won't prevent you fromrestoring your beacon. However, if you lose more than the allowed number of shares, the beacon cannot be restored  - this is a security feature of the mathematical algorithm.",
     },
     {
       question: "How does the check-in system work?",
       answer:
-        "The check-in system helps ensure your secrets remain secure and accessible. You set a check-in interval (e.g., 7 or 30 days), and LightKPR will notify you when it's time to check in. If you fail to check in, the system can notify your designated contacts. This is particularly useful for estate planning or business continuity scenarios.",
+        "The check-in system helps ensure your beacons remain secure and accessible. You set a check-in interval (e.g., 7 or 30 days), and LightKPR will notify you when it's time to check in. If you fail to check in, the system can notify your designated contacts. This is particularly useful for estate planning or business continuity scenarios.",
+    },
+    {
+      question: "Can I store files along with my beacons?",
+      answer: (
+        <div>
+          Yes! Storage options vary by plan:
+          <ul className="mt-2 list-disc pl-6 space-y-1">
+            <li>
+              <strong>Free plan:</strong> Self-hosted storage only
+            </li>
+            <li>
+              <strong>Fixed plan:</strong> 10MB per beacon with Arweave storage
+            </li>
+            <li>
+              <strong>Unlimited plan:</strong> 5GB total storage with support
+              for encrypted videos
+            </li>
+          </ul>
+        </div>
+      ),
     },
     {
       question:
@@ -78,26 +98,6 @@ export function FAQ() {
       ),
     },
     {
-      question: "Can I store files along with my secrets?",
-      answer: (
-        <div>
-          Yes! Storage options vary by plan:
-          <ul className="mt-2 list-disc pl-6 space-y-1">
-            <li>
-              <strong>Free plan:</strong> Self-hosted storage only
-            </li>
-            <li>
-              <strong>Fixed plan:</strong> 10MB per secret with Arweave storage
-            </li>
-            <li>
-              <strong>Unlimited plan:</strong> 5GB total storage with support
-              for encrypted videos
-            </li>
-          </ul>
-        </div>
-      ),
-    },
-    {
       question: "How do notification contacts work?",
       answer: (
         <div>
@@ -112,7 +112,7 @@ export function FAQ() {
           </ul>
           <p className="mt-2">
             Contacts can receive email notifications but never have access to
-            your secrets unless you explicitly share a secret part with them.
+            your beacons unless you explicitly share a beacon part with them.
           </p>
         </div>
       ),
@@ -121,7 +121,7 @@ export function FAQ() {
       question: "What happens if LightKPR becomes unavailable?",
       answer: (
         <div>
-          Your secrets are always safe and recoverable even if LightKPR becomes
+          Your beacons are always safe and recoverable even if LightKPR becomes
           unavailable. This is because:
           <ol className="mt-2 list-decimal pl-6 space-y-1">
             <li>All encryption happens on your device</li>
@@ -160,7 +160,7 @@ export function FAQ() {
       question:
         "Can I change the number of shares or threshold after creation?",
       answer:
-        "No, the number of shares and threshold are set when you first create the secret and cannot be changed afterward. This is a security feature of Shamir's Secret Sharing. If you need different share settings, you'll need to create a new secret and distribute new shares to your trusted parties.",
+        "No, the number of shares and threshold are set when you first create the beacon and cannot be changed afterward. This is a security feature of Shamir's Secret Sharing. If you need different share settings, you'll need to create a new beacon and distribute new shares to your trusted parties.",
     },
   ];
 

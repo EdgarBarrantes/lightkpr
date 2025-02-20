@@ -24,7 +24,7 @@ export class SecretSplittingService {
     const keyShares = await split(keyUint8Array, numShares, threshold);
 
     if (!secretShares || !keyShares || secretShares.length === 0 || keyShares.length === 0) {
-      throw new Error('Failed to split secret and key into shares');
+      throw new Error('Failed to split beacon and key into shares');
     }
 
     // Generate QR codes for share pairs
@@ -52,7 +52,7 @@ export class SecretSplittingService {
   }
 
   /**
-   * Combines shares to reconstruct the original secret and key
+   * Combines shares to reconstruct the original beacon and key
    */
   public async combineShares(shares: string[]): Promise<{ secret: string; key: string }> {
     if (!shares || shares.length === 0) {
@@ -60,7 +60,7 @@ export class SecretSplittingService {
     }
 
     try {
-      // Parse combined shares and separate them into secret and key shares
+      // Parse combined shares and separate them into beacon and key shares
       const secretShares: Uint8Array[] = [];
       const keyShares: Uint8Array[] = [];
 
@@ -110,7 +110,7 @@ export class SecretSplittingService {
   }
 
   /**
-   * Validates the inputs for secret splitting
+   * Validates the inputs for beacon splitting
    */
   public validateInputs(
     secret: string,

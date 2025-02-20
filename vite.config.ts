@@ -13,11 +13,13 @@ export default defineConfig({
         routes: [
           '/',
           '/welcome',
-          '/instructions',
+          '/how-it-works',
           '/pricing',
           '/privacy',
           '/terms',
-          '/refund-policy'
+          '/refund-policy',
+          '/faq',
+          '/404'
         ]
       }
     })

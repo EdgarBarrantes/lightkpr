@@ -131,7 +131,7 @@ export function RecoverSecret() {
       // Combine the shares
       const { secret: encryptedSecret, key } = await secretSplittingService.combineShares(shares);
       
-      // Decrypt the secret using the recovered key
+      // Decrypt the secret using the restored  key
       const decryptedSecret = await encryptionService.decrypt(encryptedSecret, key);
       
       try {
@@ -167,7 +167,7 @@ export function RecoverSecret() {
       }
     } catch (err) {
       console.error('Recovery error:', err);
-      setError(err instanceof Error ? err.message : 'Failed to recover secret');
+      setError(err instanceof Error ? err.message : 'Failed to restore secret');
     } finally {
       setLoading(false);
     }
@@ -217,8 +217,8 @@ export function RecoverSecret() {
   return (
     <>
       <SEO
-        title="Recover Secret - Secure Information Recovery"
-        description="Securely recover your shared secrets using Shamir's Secret Sharing. Combine your secret shares to access your protected information."
+        title="Restore Beacon - Secure Information Recovery"
+        description="Securely restore your shared secrets using Shamir's Secret Sharing. Combine your beacon shares to access your protected information."
         keywords={[
           'recover secret',
           'secret recovery',
@@ -233,7 +233,7 @@ export function RecoverSecret() {
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <h2 className="text-xl font-semibold text-gray-900">
-              Recover Secret
+              Restore Beacon
             </h2>
             <button
               onClick={toggleScanning}
@@ -333,7 +333,7 @@ export function RecoverSecret() {
             disabled={shares.length < 2 || loading}
             className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            {loading ? "Recovering..." : "Recover Secret"}
+            {loading ? "Recovering..." : "Restore Beacon"}
           </button>
         </div>
 

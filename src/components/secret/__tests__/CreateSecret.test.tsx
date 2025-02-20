@@ -43,7 +43,7 @@ describe('CreateSecret', () => {
     vi.clearAllMocks();
   });
 
-  it('renders the create secret form with all required fields', () => {
+  it('renders the light a beacon form with all required fields', () => {
     render(<CreateSecret />);
     
     expect(screen.getByLabelText(/secret/i)).toBeInTheDocument();

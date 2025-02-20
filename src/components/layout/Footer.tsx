@@ -48,10 +48,10 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to="/recover"
+                  to="/restore"
                   className="text-base text-gray-500 hover:text-gray-900"
                 >
-                  Recover Secret
+                  Restore Beacon
                 </Link>
               </li>
             </ul>

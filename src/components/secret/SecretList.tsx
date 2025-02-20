@@ -17,7 +17,7 @@ function SecretDetailsModal({ secret, onClose }: SecretDetailsModalProps) {
     <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4">
       <div className="bg-white rounded-lg max-w-lg w-full p-6">
         <div className="flex justify-between items-start mb-4">
-          <h3 className="text-lg font-medium text-gray-900">Secret Details</h3>
+          <h3 className="text-lg font-medium text-gray-900">Beacon Details</h3>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-500"
@@ -147,7 +147,7 @@ export function SecretList() {
           No secrets found
         </h3>
         <Link
-          to="/secrets/new"
+          to="/beacons/new"
           className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
         >
           Create your first secret

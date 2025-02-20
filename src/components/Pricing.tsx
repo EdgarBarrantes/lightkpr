@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import Tippy from '@tippyjs/react';
+import 'tippy.js/dist/tippy.css';
 
 interface PricingTier {
   name: string;
@@ -80,31 +82,35 @@ export function Pricing() {
       free: boolean | string;
       lite: boolean | string;
       premium: boolean | string;
+      tooltip: string;
     }[];
   }
 
   const comparisonFeatures: ComparisonFeature[] = [
     {
-      category: "Secret Management",
+      category: "Beacon Management",
       features: [
         {
-          name: "Number of Secrets",
+          name: "Number of Beacons",
           free: "5",
           lite: "10",
           premium: "Unlimited",
+          tooltip: "The maximum number of different beacons you can store and manage in your account. Each beacon can have multiple shares and recipients."
         },
         {
-          name: "Storage per Secret",
+          name: "Storage capacity",
           free: "Self-hosted",
-          lite: "10MB",
+          lite: "10MB per beacon",
           premium: "5GB total",
-        },
-        {
-          name: "Encrypted Video Support",
-          free: false,
-          lite: false,
-          premium: true,
-        },
+          tooltip: "Maximum storage space allocated for each secret. Self-hosted means you manage storage, while paid plans include secure cloud storage."
+        }
+        // {
+        //   name: "Encrypted Video Support",
+        //   free: false,
+        //   lite: false,
+        //   premium: true,
+        //   tooltip: "Ability to securely store and manage encrypted video files, perfect for video wills or important recorded messages."
+        // },
       ],
     },
     {
@@ -115,18 +121,21 @@ export function Pricing() {
           free: true,
           lite: true,
           premium: true,
+          tooltip: "Store secrets on your own infrastructure or preferred storage solution. You maintain full control over where your data is stored."
         },
         {
           name: "Permanent Arweave Storage",
           free: false,
           lite: true,
           premium: true,
+          tooltip: "Store secrets permanently on the Arweave blockchain. Once stored, your data cannot be deleted or modified, ensuring long-term preservation."
         },
         {
           name: "Enterprise Cloud Storage",
           free: false,
           lite: false,
           premium: true,
+          tooltip: "AWS-powered enterprise-grade storage with automatic backups, high availability, and enhanced security measures."
         },
       ],
     },
@@ -138,30 +147,35 @@ export function Pricing() {
           free: "7 or 30 days",
           lite: "7, 15 or 30 days",
           premium: "Custom intervals & times",
-        },
+          tooltip: "How often you need to check in to confirm you're still managing your secrets. Premium allows for fully customizable intervals and specific check-in times."
+        },	
         {
           name: "Instant contact notification available (1 day cooldown)",
           free: false,
           lite: true,
           premium: true,
+          tooltip: "Ability to instantly notify contacts in case of emergency, with a 24-hour cooldown period to prevent accidental triggers."
         },
         {
           name: "Notification Contacts",
           free: "10",
-          lite: "10",
-          premium: "100",
+          lite: "20",
+          premium: "200",
+          tooltip: "Maximum number of different contacts that can be notified when check-ins are missed or when secrets are ready to be shared."
         },
         {
           name: "Email Notifications",
           free: true,
           lite: true,
           premium: true,
+          tooltip: "Automated email notifications for missed check-ins, successful check-ins, and when secrets are ready to be shared."
         },
         {
           name: "Custom Check-in Times",
           free: false,
           lite: false,
           premium: true,
+          tooltip: "Set specific times of day for check-ins, allowing you to align them with your daily routine or business hours."
         },
       ],
     },
@@ -169,28 +183,39 @@ export function Pricing() {
       category: "Support & Security",
       features: [
         {
-          name: "Enterpise level encryption",
+          name: "Enterprise level encryption",
           free: true,
           lite: true,
           premium: true,
+          tooltip: "AES-256 encryption with secure key management. All secrets are encrypted before being stored, ensuring maximum security across all plans."
         },
         {
           name: "Audited cryptographic implementation",
           free: true,
           lite: true,
           premium: true,
+          tooltip: "Our Shamir's Secret Sharing implementation has been independently audited for security, ensuring reliable and secure beacon management."
+        },
+        {
+          name: "QR Code Generation and Scanning",
+          free: true,
+          lite: true,
+          premium: true,
+          tooltip: "Generate and scan QR codes for easy beacon sharing and verification. Available across all plans for convenient beacon management."
+        },
+        {
+          name: "Beacon Encryption Key Storage",
+          free: false,
+          lite: false,
+          premium: "Coming soon",
+          tooltip: "Secure storage of encryption keys separate from the secrets themselves, allowing for secure key management without compromising beacon content. Ideal when you want to make sure the people you leave your beacon can only restore it if Lightkpr sends them the key or they get it from you."
         },
         {
           name: "Support Level",
           free: "Community",
           lite: "Email",
           premium: "Priority email",
-        },
-        {
-          name: "QR Code Generation",
-          free: true,
-          lite: true,
-          premium: true,
+          tooltip: "Different levels of support access. Community support through forums, basic email support, or priority email support with guaranteed response times."
         },
       ],
     },
@@ -304,7 +329,24 @@ export function Pricing() {
                     {section.features.map((feature) => (
                       <tr key={feature.name}>
                         <td className="py-3 px-6 text-sm text-gray-900">
-                          {feature.name}
+                          <Tippy content={feature.tooltip} placement="right" >
+                            <div className="cursor-help flex items-center">
+                              {feature.name}
+                              <svg
+                                className="ml-1 h-4 w-4 text-gray-400"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                              </svg>
+                            </div>
+                          </Tippy>
                         </td>
                         <td className="py-3 px-6 text-center text-sm text-gray-500">
                           {typeof feature.free === 'boolean' ? (

@@ -100,8 +100,8 @@ export function PublicCreateSecret() {
       setEncryptionKey(key);
       setStep('review');
     } catch (error) {
-      console.error('Create secret error:', error);
-      setError(error instanceof Error ? error.message : 'Failed to create secret');
+      console.error('Light a beacon error:', error);
+      setError(error instanceof Error ? error.message : 'Failed to light a beacon');
     } finally {
       setLoading(false);
     }
@@ -335,7 +335,7 @@ export function PublicCreateSecret() {
               type="submit"
               className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
-              Create Secret
+              Light a Beacon
             </button>
           </div>
         </form>
@@ -356,8 +356,8 @@ export function PublicCreateSecret() {
               <div>
                 <h3 className="text-xl font-medium text-gray-900">Shares</h3>
                 <p className="mt-2 text-sm text-gray-600">
-                  These shares are used to recover your secret. You need at least {threshold} shares to recover the secret.
-                  Each share contains both a secret share and a key share. Distribute them to trusted individuals and keep them secure.
+                  These shares are used to restore your secret. You need at least {threshold} shares to restore the secret.
+                  Each share contains both a beacon share and a key share. Distribute them to trusted individuals and keep them secure.
                 </p>
               </div>
               <div className="flex space-x-4">

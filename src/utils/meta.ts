@@ -1,5 +1,5 @@
 const DEFAULT_TITLE = 'LightKPR - Secure Secret Sharing Platform for Critical Data';
-const DEFAULT_DESCRIPTION = 'Split your sensitive information into secure shares using military-grade encryption. Perfect for digital assets, passwords, and legal documents. Distribute to trusted parties and recover only when needed.';
+const DEFAULT_DESCRIPTION = 'Split your sensitive information into secure shares using military-grade encryption. Perfect for digital assets, passwords, and legal documents. Distribute to trusted parties and restore only when needed.';
 const DEFAULT_KEYWORDS = ['secret sharing', 'encryption', 'security', 'cryptography', 'shamir secret sharing', 'digital assets', 'password management', 'secure storage'];
 
 // Get the full URL for assets
