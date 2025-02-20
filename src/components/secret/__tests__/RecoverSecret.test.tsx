@@ -41,17 +41,17 @@ describe('RecoverSecret', () => {
 
     // Add first share
     fireEvent.change(shareInput, { target: { value: mockShares[0] } });
-    expect(screen.getByText(/key and beacon share pair added/i)).toBeInTheDocument();
+    expect(screen.getByText(/key and secret share pair added/i)).toBeInTheDocument();
     expect(screen.getByText(/share #1/i)).toBeInTheDocument();
 
     // Add second share
     fireEvent.change(shareInput, { target: { value: mockShares[1] } });
-    expect(screen.getAllByText(/key and beacon share pair added/i)).toHaveLength(2);
+    expect(screen.getAllByText(/key and secret share pair added/i)).toHaveLength(2);
     expect(screen.getByText(/share #2/i)).toBeInTheDocument();
 
     // Remove a share
     fireEvent.click(screen.getAllByRole('button', { name: /remove/i })[0]);
-    expect(screen.getAllByText(/key and beacon share pair added/i)).toHaveLength(1);
+    expect(screen.getAllByText(/key and secret share pair added/i)).toHaveLength(1);
   });
 
   it('handles errors during recovery', async () => {
