@@ -2,13 +2,21 @@ name: Run Tests
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
   pull_request:
-    branches: [ main ]
+    branches: [ master ]
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      VITE_VITE_PAYPAL_CLIENT_ID: ${{ secrets.VITE_PAYPAL_CLIENT_ID }}
+      # VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
+      # VITE_ARWEAVE_HOST: ${{ secrets.VITE_ARWEAVE_HOST }}
+      # VITE_ARWEAVE_PORT: ${{ secrets.VITE_ARWEAVE_PORT }}
+      # VITE_ARWEAVE_PROTOCOL: ${{ secrets.VITE_ARWEAVE_PROTOCOL }}
 
     steps:
       - uses: actions/checkout@v3

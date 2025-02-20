@@ -19,12 +19,14 @@ import { Checkout } from './components/payment/Checkout';
 import { Billing } from './components/billing/Billing';
 import { StorageOptions } from './components/storage/StorageOptions';
 import { NotFound } from './components/NotFound';
+import { ScrollToTop } from './components/common/ScrollToTop';
 
 function App() {
   const { user } = useAuth();
 
   return (
     <Router>
+      <ScrollToTop />
       <Layout>
         <Routes>
           <Route
