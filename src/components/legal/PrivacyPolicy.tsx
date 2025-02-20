@@ -37,7 +37,7 @@ export function PrivacyPolicy() {
           <div className="space-y-4">
             <h2 className="text-lg font-semibold text-gray-800">1. Introduction</h2>
             <p>
-              At LightKPR, we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our secret sharing service.
+              We take your privacy seriously. This Privacy Policy explains how we collect, use  your information when you use our secret sharing service.
             </p>
           </div>
 
@@ -51,7 +51,6 @@ export function PrivacyPolicy() {
                   <li>Email address</li>
                   <li>Username</li>
                   <li>Password (encrypted)</li>
-                  <li>Billing information (if applicable)</li>
                 </ul>
               </div>
 
@@ -59,10 +58,7 @@ export function PrivacyPolicy() {
                 <h3 className="text-base font-medium text-gray-800">2.2 Service Usage Information</h3>
                 <ul className="mt-2 list-disc list-inside space-y-1">
                   <li>Metadata about secrets (creation time, expiration, number of shares)</li>
-                  <li>IP addresses</li>
-                  <li>Browser type and version</li>
-                  <li>Device information</li>
-                  <li>Usage patterns and preferences</li>
+                  <li>Contacts (if you add them, in order to send notifications)</li>
                 </ul>
               </div>
 
@@ -86,9 +82,7 @@ export function PrivacyPolicy() {
             <p>We use the collected information for:</p>
             <ul className="list-disc list-inside space-y-1">
               <li>Providing and maintaining the Service</li>
-              <li>Processing your transactions</li>
               <li>Sending service notifications</li>
-              <li>Improving our services</li>
               <li>Detecting and preventing fraud</li>
               <li>Complying with legal obligations</li>
             </ul>
@@ -100,7 +94,6 @@ export function PrivacyPolicy() {
             <ul className="list-disc list-inside space-y-1">
               <li>End-to-end encryption for secret data</li>
               <li>Secure secret sharing algorithms</li>
-              <li>Regular security audits</li>
               <li>Secure data transmission using TLS</li>
               <li>Access controls and authentication</li>
             </ul>
