@@ -69,7 +69,7 @@ function App() {
             element={<RecoverSecret />}
           />
           <Route
-            path="/instructions"
+            path="/how-it-works"
             element={<Instructions />}
           />
           <Route

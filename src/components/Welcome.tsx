@@ -44,7 +44,7 @@ export function Welcome() {
                     </div>
                     <div className="mt-3 rounded-md shadow sm:mt-0 sm:ml-3">
                       <Link
-                        to="/instructions"
+                        to="/how-it-works"
                         className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-indigo-600 bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10"
                       >
                         Learn More
@@ -78,7 +78,7 @@ export function Welcome() {
                   <div className="ml-16">
                     <h3 className="text-lg leading-6 font-medium text-gray-900">Military-Grade Encryption</h3>
                     <p className="mt-2 text-base text-gray-500">
-                      Your secrets are protected with state-of-the-art encryption before being split into shares.
+                      Your secrets are protected with state-of-the-art encryption before being split into shares, using industry-standard cryptographic algorithms.
                     </p>
                   </div>
                 </div>
@@ -90,9 +90,9 @@ export function Welcome() {
                     </svg>
                   </div>
                   <div className="ml-16">
-                    <h3 className="text-lg leading-6 font-medium text-gray-900">Shamir's Secret Sharing</h3>
+                    <h3 className="text-lg leading-6 font-medium text-gray-900">Audited Secret Sharing</h3>
                     <p className="mt-2 text-base text-gray-500">
-                      Split your secrets into multiple shares, requiring a minimum number to recover the original data.
+                      Built on Privy's battle-tested and independently audited Shamir Secret Sharing library, ensuring mathematical security in the secret splitting process.
                     </p>
                   </div>
                 </div>
@@ -106,7 +106,7 @@ export function Welcome() {
                   <div className="ml-16">
                     <h3 className="text-lg leading-6 font-medium text-gray-900">Secure Recovery</h3>
                     <p className="mt-2 text-base text-gray-500">
-                      Recover your secrets using QR codes or text-based shares, with built-in verification.
+                      Recover your secrets using QR codes or text-based shares, with built-in verification and zero-knowledge architecture.
                     </p>
                   </div>
                 </div>
@@ -123,6 +123,77 @@ export function Welcome() {
                       Optional periodic check-ins ensure your secrets remain secure and accessible only when needed.
                     </p>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Security Trust Section */}
+        <div className="bg-gray-50 py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="lg:text-center mb-10">
+              <h2 className="text-base text-indigo-600 font-semibold tracking-wide uppercase">Security You Can Trust</h2>
+              <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                Built on Audited Foundations
+              </p>
+            </div>
+            
+            <div className="bg-white rounded-lg shadow-sm p-8">
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+                <div className="border-b md:border-b-0 md:border-r border-gray-200 pb-8 md:pb-0 md:pr-8">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Independent Security Audits</h3>
+                  <p className="text-gray-600 mb-4">
+                    Our core cryptographic functionality is built on Privy's Shamir Secret Sharing library, which has undergone rigorous security audits by leading firms:
+                  </p>
+                  <ul className="space-y-3">
+                    <li className="flex items-start">
+                      <svg className="h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>
+                        <a href="https://cure53.de/audit-report_privy-sss-library.pdf" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:text-indigo-800">
+                          Cure53 Security Audit
+                        </a>
+                        {" "}— Leading web security firm
+                      </span>
+                    </li>
+                    <li className="flex items-start">
+                      <svg className="h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>
+                        <a href="https://github.com/Zellic/publications/blob/master/Privy_Shamir_Secret_Sharing_-_Zellic_Audit_Report.pdf" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:text-indigo-800">
+                          Zellic Audit Report
+                        </a>
+                        {" "}— Blockchain security experts
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+                
+                <div className="md:pl-8">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Enterprise-Grade Security</h3>
+                  <ul className="space-y-3">
+                    <li className="flex items-start">
+                      <svg className="h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                      </svg>
+                      <span>Zero-knowledge architecture - we never see your unencrypted data</span>
+                    </li>
+                    <li className="flex items-start">
+                      <svg className="h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                      </svg>
+                      <span>Client-side encryption using industry-standard AES-GCM</span>
+                    </li>
+                    <li className="flex items-start">
+                      <svg className="h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                      </svg>
+                      <span>Regular security assessments and penetration testing</span>
+                    </li>
+                  </ul>
                 </div>
               </div>
             </div>

@@ -21,66 +21,55 @@ export function Pricing() {
       name: 'Free',
       price: '$0',
       period: 'forever',
-      description: 'Perfect for trying out Lightkpr or managing personal secrets.',
+      description: 'Perfect for personal use with basic check-in requirements.',
       features: [
-        'Create and split secrets using Shamir\'s Secret Sharing',
+        'Up to 5 secrets',
         'Use your own storage solution',
-        'Basic QR code generation and scanning',
-        'Manual check-in only',
+        'Email notifications for check-ins',
+        'Up to 10 notification contacts',
+        'Fixed check-in intervals (7 or 30 days)',
+        'QR code generation and scanning',
         'Community support'
       ],
       buttonText: 'Get Started',
       buttonLink: '/signup'
     },
     {
-      name: 'Basic',
+      name: 'Lite',
       price: '$29',
-      period: 'one-time per secret',
-      description: 'Great for securing individual critical secrets with permanent storage.',
+      period: 'one-time',
+      description: 'Great for securing critical secrets with permanent storage.',
       features: [
         'Everything in Free, plus:',
-        'Permanent Arweave storage for one secret',
-        'Up to 100MB storage per secret',
-        'Email notifications for proof of life',
-        'Basic email support',
-        'Basic check-in reminders'
-      ],
-      buttonText: user ? 'Choose Basic' : 'Sign up',
-      buttonLink: user ? '/checkout/basic' : '/signup'
-    },
-    {
-      name: 'Lite',
-      price: '$49',
-      period: 'per year',
-      description: 'Our most popular plan for individuals and small teams.',
-      features: [
-        'Everything in Basic, plus:',
-        'Up to 10 secrets',
-        '1GB total storage across all secrets',
-        'Email support',
-        'Customizable check-in intervals',
-        'Automated reminders and notifications'
+        'Up to 10 secrets (10MB each)',
+        'Permanent Arweave storage',
+        'Self-hosted storage option',
+        'More check-in options (7, 15 or 30 days)',
+        'Up to 10 notification contacts',
+        'Basic email support'
       ],
       buttonText: user ? 'Choose Lite' : 'Sign up',
       buttonLink: user ? '/checkout/lite' : '/signup',
       isPopular: true
     },
     {
-      name: 'Premium',
+      name: 'Unlimited',
       price: '$99',
       period: 'per year',
       description: 'Advanced features for businesses and power users.',
       features: [
         'Everything in Lite, plus:',
         'Unlimited secrets',
-        '5GB total storage',
+        'Up to 5GB total storage',
+        'Support for encrypted videos',
+        'Custom check-in intervals and times',
+        'Up to 100 notification contacts',
         'Enterprise cloud backup',
-        'Advanced trigger conditions',
         'Priority support',
         'Detailed audit logs'
       ],
-      buttonText: user ? 'Choose Premium' : 'Sign up',
-      buttonLink: user ? '/checkout/premium' : '/signup'
+      buttonText: user ? 'Choose Unlimited' : 'Sign up',
+      buttonLink: user ? '/checkout/unlimited' : '/signup'
     }
   ];
 
@@ -89,7 +78,6 @@ export function Pricing() {
     features: {
       name: string;
       free: boolean | string;
-      basic: boolean | string;
       lite: boolean | string;
       premium: boolean | string;
     }[];
@@ -97,109 +85,115 @@ export function Pricing() {
 
   const comparisonFeatures: ComparisonFeature[] = [
     {
-      category: 'Secret Management',
+      category: "Secret Management",
       features: [
         {
-          name: 'Number of Secrets',
-          free: 'Unlimited',
-          basic: '1',
-          lite: '10',
-          premium: 'Unlimited'
+          name: "Number of Secrets",
+          free: "5",
+          lite: "10",
+          premium: "Unlimited",
         },
         {
-          name: 'Shamir\'s Secret Sharing',
+          name: "Storage per Secret",
+          free: "Self-hosted",
+          lite: "10MB",
+          premium: "5GB total",
+        },
+        {
+          name: "Encrypted Video Support",
+          free: false,
+          lite: false,
+          premium: true,
+        },
+      ],
+    },
+    {
+      category: "Storage & Backup",
+      features: [
+        {
+          name: "Self-hosted Storage",
           free: true,
-          basic: true,
           lite: true,
-          premium: true
+          premium: true,
         },
         {
-          name: 'QR Code Generation',
-          free: 'Basic',
-          basic: 'Enhanced',
-          lite: 'Enhanced',
-          premium: 'Advanced'
-        }
-      ]
-    },
-    {
-      category: 'Storage & Backup',
-      features: [
-        {
-          name: 'Storage Limit',
-          free: 'Self-hosted',
-          basic: '100MB',
-          lite: '1GB',
-          premium: '5GB'
-        },
-        {
-          name: 'Arweave Storage',
+          name: "Permanent Arweave Storage",
           free: false,
-          basic: true,
           lite: true,
-          premium: true
+          premium: true,
         },
         {
-          name: 'Enterprise Cloud Backup',
+          name: "Enterprise Cloud Storage",
           free: false,
-          basic: false,
           lite: false,
-          premium: true
-        }
-      ]
+          premium: true,
+        },
+      ],
     },
     {
-      category: 'Notifications & Check-ins',
+      category: "Notifications & Check-ins",
       features: [
         {
-          name: 'Check-in System',
-          free: 'Manual',
-          basic: 'Basic',
-          lite: 'Advanced',
-          premium: 'Custom'
+          name: "Check-in Intervals",
+          free: "7 or 30 days",
+          lite: "7, 15 or 30 days",
+          premium: "Custom intervals & times",
         },
         {
-          name: 'Email Notifications',
+          name: "Instant contact notification available (1 day cooldown)",
           free: false,
-          basic: true,
           lite: true,
-          premium: true
+          premium: true,
         },
         {
-          name: 'Custom Notification Schedule',
-          free: false,
-          basic: false,
+          name: "Notification Contacts",
+          free: "10",
+          lite: "10",
+          premium: "100",
+        },
+        {
+          name: "Email Notifications",
+          free: true,
           lite: true,
-          premium: true
-        }
-      ]
-    },
-    {
-      category: 'Support & Security',
-      features: [
-        {
-          name: 'Support Level',
-          free: 'Community',
-          basic: 'Email',
-          lite: 'Priority Email',
-          premium: '24/7 Priority'
+          premium: true,
         },
         {
-          name: 'Audit Logs',
+          name: "Custom Check-in Times",
           free: false,
-          basic: false,
-          lite: 'Basic',
-          premium: 'Detailed'
-        },
-        {
-          name: 'Multi-factor Authentication',
-          free: false,
-          basic: false,
           lite: false,
-          premium: true
-        }
-      ]
-    }
+          premium: true,
+        },
+      ],
+    },
+    {
+      category: "Support & Security",
+      features: [
+        {
+          name: "Enterpise level encryption",
+          free: true,
+          lite: true,
+          premium: true,
+        },
+        {
+          name: "Audited cryptographic implementation",
+          free: true,
+          lite: true,
+          premium: true,
+        },
+        {
+          name: "Support Level",
+          free: "Community",
+          lite: "Email",
+          premium: "Priority email",
+        },
+        {
+          name: "QR Code Generation",
+          free: true,
+          lite: true,
+          premium: true,
+        },
+      ],
+    },
   ];
 
   return (
@@ -216,7 +210,7 @@ export function Pricing() {
         </div>
 
         {/* Pricing Cards */}
-        <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {tiers.map((tier) => (
             <div
               key={tier.name}
@@ -289,13 +283,10 @@ export function Pricing() {
                     Free
                   </th>
                   <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 bg-gray-50">
-                    Basic
-                  </th>
-                  <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 bg-gray-50">
                     <span className="text-indigo-600">★</span> Lite
                   </th>
                   <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 bg-gray-50">
-                    Premium
+                    Unlimited
                   </th>
                 </tr>
               </thead>
@@ -304,7 +295,7 @@ export function Pricing() {
                   <React.Fragment key={section.category}>
                     <tr className="bg-gray-50">
                       <td
-                        colSpan={5}
+                        colSpan={4}
                         className="py-3 px-6 text-sm font-semibold text-gray-900"
                       >
                         {section.category}
@@ -324,17 +315,6 @@ export function Pricing() {
                             )
                           ) : (
                             feature.free
-                          )}
-                        </td>
-                        <td className="py-3 px-6 text-center text-sm text-gray-500">
-                          {typeof feature.basic === 'boolean' ? (
-                            feature.basic ? (
-                              <span className="text-green-500">✓</span>
-                            ) : (
-                              <span className="text-red-500">✕</span>
-                            )
-                          ) : (
-                            feature.basic
                           )}
                         </td>
                         <td className="py-3 px-6 text-center text-sm text-gray-500">
@@ -389,7 +369,7 @@ export function Pricing() {
               <div className="ml-4">
                 <h4 className="text-lg font-medium text-gray-900">Digital Assets</h4>
                 <p className="mt-2 text-sm text-gray-500">
-                  Securely store cryptocurrency keys and digital asset credentials
+                  Securely save cryptocurrency keys and digital asset credentials
                 </p>
               </div>
             </div>
@@ -410,7 +390,7 @@ export function Pricing() {
               <div className="ml-4">
                 <h4 className="text-lg font-medium text-gray-900">Password Management</h4>
                 <p className="mt-2 text-sm text-gray-500">
-                  Ideal for KeePassXC backups and team password management
+                  Ideal for KeePassXC backups and team password handoffs
                 </p>
               </div>
             </div>

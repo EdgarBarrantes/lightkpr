@@ -17,23 +17,16 @@ interface Plan {
 }
 
 const plans: Record<string, Plan> = {
-  basic: {
-    id: 'basic',
-    name: 'Basic',
+  lite: {
+    id: 'lite',
+    name: 'Lite',
     price: 29,
     period: 'one-time',
     isSubscription: false
   },
-  lite: {
-    id: 'lite',
-    name: 'Lite',
-    price: 49,
-    period: 'year',
-    isSubscription: true
-  },
-  premium: {
-    id: 'premium',
-    name: 'Premium',
+  unlimited: {
+    id: 'unlimited',
+    name: 'Unlimited',
     price: 99,
     period: 'year',
     isSubscription: true

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Scanner, TrackFunction } from '@yudiel/react-qr-scanner';
+import { Scanner } from '@yudiel/react-qr-scanner';
 import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { EncryptionService } from '../../services/EncryptionService';
 import { useLocation } from 'react-router-dom';

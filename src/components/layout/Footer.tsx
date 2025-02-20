@@ -24,7 +24,7 @@ export function Footer() {
             </h3>
             <ul className="mt-4 space-y-4">
               <li>
-                <Link to="/instructions" className="text-base text-gray-500 hover:text-gray-900">
+                <Link to="/how-it-works" className="text-base text-gray-500 hover:text-gray-900">
                   How it works
                 </Link>
               </li>
