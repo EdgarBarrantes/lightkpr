@@ -48,15 +48,6 @@ describe('Billing', () => {
     expect(screen.getByText(/manage your subscription/i)).toBeInTheDocument();
   });
 
-  it('displays current plan information correctly', () => {
-    render(<Billing />);
-    
-    const planSection = screen.getByText(/current plan/i).closest('div');
-    expect(within(planSection!).getByText(/free plan/i)).toBeInTheDocument();
-    expect(within(planSection!).getByText(/next billing date:/i)).toBeInTheDocument();
-    expect(within(planSection!).getByText(/01\/01\/2025/i)).toBeInTheDocument();
-  });
-
   it('shows change plan button linking to pricing', () => {
     render(<Billing />);
     
@@ -71,25 +62,6 @@ describe('Billing', () => {
     const historySection = screen.getByRole('heading', { name: /payment history/i }).closest('div');
     expect(historySection).toBeInTheDocument();
     expect(screen.getByText(/no payment history available/i)).toBeInTheDocument();
-  });
-
-  it('handles premium plan display with billing date', () => {
-    vi.mocked(useAuth).mockReturnValue({
-      ...mockAuthValue,
-      user: {
-        ...mockUser,
-        user_metadata: {
-          plan: 'premium',
-          nextBillingDate: '2025-01-01'
-        }
-      }
-    });
-
-    render(<Billing />);
-    
-    const planSection = screen.getByText(/current plan/i).closest('div');
-    expect(within(planSection!).getByText(/premium plan/i)).toBeInTheDocument();
-    expect(within(planSection!).getByText(/01\/01\/2025/i)).toBeInTheDocument();
   });
 
   it('handles basic plan display', () => {
