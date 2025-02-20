@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { Footer } from './Footer';
@@ -76,12 +76,33 @@ export function Layout({ children }: LayoutProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAccountPreviewOpen, setIsAccountPreviewOpen] = useState(false);
   const location = useLocation();
+  const accountDropdownRef = useRef<HTMLDivElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
 
   // Close menus on location change
   useEffect(() => {
     setIsAccountPreviewOpen(false);
     setIsMobileMenuOpen(false);
   }, [location]);
+
+  // Handle click outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        accountDropdownRef.current &&
+        accountButtonRef.current &&
+        !accountDropdownRef.current.contains(event.target as Node) &&
+        !accountButtonRef.current.contains(event.target as Node)
+      ) {
+        setIsAccountPreviewOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const handleSignOut = async () => {
     await signOut();
@@ -96,7 +117,7 @@ export function Layout({ children }: LayoutProps) {
             <div className="flex">
               <div className="flex-shrink-0 flex items-center">
                 <Link
-                  to="/"
+                  to="/welcome"
                   className="flex items-center text-xl font-bold text-indigo-600"
                 >
                   <img
@@ -161,6 +182,7 @@ export function Layout({ children }: LayoutProps) {
                   <div className="hidden sm:flex sm:items-center sm:ml-6">
                     <div className="relative">
                       <button
+                        ref={accountButtonRef}
                         onClick={() =>
                           setIsAccountPreviewOpen(!isAccountPreviewOpen)
                         }
@@ -181,11 +203,13 @@ export function Layout({ children }: LayoutProps) {
                           />
                         </svg>
                       </button>
-                      {isAccountPreviewOpen && (
-                        <AccountPreview
-                          onClose={() => setIsAccountPreviewOpen(false)}
-                        />
-                      )}
+                      <div ref={accountDropdownRef}>
+                        {isAccountPreviewOpen && (
+                          <AccountPreview
+                            onClose={() => setIsAccountPreviewOpen(false)}
+                          />
+                        )}
+                      </div>
                     </div>
                   </div>
                 </>
@@ -312,6 +336,27 @@ export function Layout({ children }: LayoutProps) {
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Settings
+                  </Link>
+                  <Link
+                    to="/account/security"
+                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Security
+                  </Link>
+                  <Link
+                    to="/account/storage"
+                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Storage Options
+                  </Link>
+                  <Link
+                    to="/account/billing"
+                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Billing
                   </Link>
                   <button
                     onClick={() => {
