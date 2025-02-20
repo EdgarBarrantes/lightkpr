@@ -14,6 +14,7 @@ import { Pricing } from './components/Pricing';
 import { PrivacyPolicy } from './components/legal/PrivacyPolicy';
 import { TermsOfService } from './components/legal/TermsOfService';
 import { RefundPolicy } from './components/legal/RefundPolicy';
+import { FAQ } from './components/FAQ';
 import { Checkout } from './components/payment/Checkout';
 import { Billing } from './components/billing/Billing';
 import { StorageOptions } from './components/storage/StorageOptions';
@@ -79,6 +80,10 @@ function App() {
           <Route
             path="/pricing"
             element={<Pricing />}
+          />
+          <Route
+            path="/faq"
+            element={<FAQ />}
           />
           <Route
             path="/privacy"

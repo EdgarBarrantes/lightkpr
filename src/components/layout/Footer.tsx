@@ -9,11 +9,18 @@ export function Footer() {
           {/* Product Info */}
           <div className="col-span-1">
             <Link to="/" className="flex items-center">
-              <img src="/favicon.ico" alt="LightKPR Logo" className="h-8 w-8 mr-2" />
-              <span className="text-xl font-bold text-indigo-600">LightKPR</span>
+              <img
+                src="/favicon.ico"
+                alt="LightKPR Logo"
+                className="h-8 w-8 mr-2"
+              />
+              <span className="text-xl font-bold text-indigo-600">
+                LightKPR
+              </span>
             </Link>
             <p className="mt-4 text-sm text-gray-500">
-              Secure secret sharing for critical data using state of the art cryptography .
+              Secure secret sharing for critical data using state of the art
+              cryptography .
             </p>
           </div>
 
@@ -24,17 +31,26 @@ export function Footer() {
             </h3>
             <ul className="mt-4 space-y-4">
               <li>
-                <Link to="/how-it-works" className="text-base text-gray-500 hover:text-gray-900">
+                <Link
+                  to="/how-it-works"
+                  className="text-base text-gray-500 hover:text-gray-900"
+                >
                   How it works
                 </Link>
               </li>
               <li>
-                <Link to="/pricing" className="text-base text-gray-500 hover:text-gray-900">
+                <Link
+                  to="/pricing"
+                  className="text-base text-gray-500 hover:text-gray-900"
+                >
                   Pricing
                 </Link>
               </li>
               <li>
-                <Link to="/recover" className="text-base text-gray-500 hover:text-gray-900">
+                <Link
+                  to="/recover"
+                  className="text-base text-gray-500 hover:text-gray-900"
+                >
                   Recover Secret
                 </Link>
               </li>
@@ -67,6 +83,14 @@ export function Footer() {
                   Documentation
                 </a>
               </li>
+              <li>
+                <Link
+                  to="/faq"
+                  className="text-base text-gray-500 hover:text-gray-900"
+                >
+                  FAQ
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -77,17 +101,26 @@ export function Footer() {
             </h3>
             <ul className="mt-4 space-y-4">
               <li>
-                <Link to="/privacy" className="text-base text-gray-500 hover:text-gray-900">
+                <Link
+                  to="/privacy"
+                  className="text-base text-gray-500 hover:text-gray-900"
+                >
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms" className="text-base text-gray-500 hover:text-gray-900">
+                <Link
+                  to="/terms"
+                  className="text-base text-gray-500 hover:text-gray-900"
+                >
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link to="/refund-policy" className="text-base text-gray-500 hover:text-gray-900">
+                <Link
+                  to="/refund-policy"
+                  className="text-base text-gray-500 hover:text-gray-900"
+                >
                   Refund Policy
                 </Link>
               </li>
