@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { Layout } from './components/layout/Layout';
 import { SignIn } from './components/auth/SignIn';
 import { SignUp } from './components/auth/SignUp';
+import { EmailConfirmed } from './components/auth/EmailConfirmed';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { SecretList } from './components/secret/SecretList';
 import { CreateSecret } from './components/secret/CreateSecret';
@@ -46,6 +47,10 @@ function App() {
           <Route
             path="/signup"
             element={user ? <Navigate to="/beacons" replace /> : <SignUp />}
+          />
+          <Route
+            path="/auth/confirm"
+            element={<EmailConfirmed />}
           />
           <Route
             path="/beacons"
