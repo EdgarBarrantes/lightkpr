@@ -93,66 +93,72 @@ A secure, privacy-focused dead man's switch implementation using Shamir's Secret
 
 ### Arweave Integration Setup
 
-LightKPR supports permanent decentralized storage via Arweave for premium users. Files are encrypted client-side before upload.
+LightKPR uses **server-side Arweave uploads** where your backend wallet pays for storage while users pay you via subscriptions. Files are encrypted client-side before upload.
 
-#### Development/Testing Setup
+#### Architecture
 
-1. **Mock Mode (Default)**
-   - No configuration needed
-   - Files aren't actually uploaded
-   - Perfect for local development and testing
+```
+User → Upload File (encrypted) → Backend API → Arweave Network
+                                      ↓
+                                Your Wallet Pays
+```
 
-2. **Test Mode (Optional)**
-   - Generate an Arweave test wallet:
-     ```bash
-     npm install -g arweave
-     arweave key-create test-wallet.json
-     ```
-   - Get test AR tokens from the faucet: https://faucet.arweave.net/
-   - Add to your `.env` file:
-     ```
-     VITE_ARWEAVE_WALLET_KEY='{"your":"wallet","json":"here"}'
-     ```
+#### Environment Variables (Vercel Dashboard)
 
-#### Production Setup
+Add these in **Vercel Dashboard → Project Settings → Environment Variables**:
 
-**⚠️ IMPORTANT: Never expose your Arweave wallet key in client-side code!**
+**Required:**
+```bash
+# Production Arweave wallet (already configured in your Vercel)
+ARWEAVE_WALLET_KEY={"kty":"RSA","n":"...","e":"AQAB","d":"..."}
 
-For production, implement server-side upload handling:
+# Supabase Service Role Key (for user validation)
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
 
-1. **Option 1: Vercel Serverless Functions**
-   ```typescript
-   // api/upload-to-arweave.ts
-   import Arweave from 'arweave';
+**Optional (for testing):**
+```bash
+# Testing environment mode
+ARWEAVE_ENVIRONMENT=testing
 
-   export default async function handler(req, res) {
-     const arweave = Arweave.init({ /* config */ });
-     const wallet = JSON.parse(process.env.ARWEAVE_WALLET_KEY);
-
-     // Handle upload logic here
-     // Return transaction ID to client
-   }
-   ```
-
-2. **Option 2: Dedicated Backend Service**
-   - Create a separate Node.js backend
-   - Handle Arweave uploads server-side
-   - Expose a secure API endpoint
+# Testing wallet (if not set, uses mock mode)
+ARWEAVE_WALLET_KEY_TESTING={"kty":"RSA","n":"...","e":"AQAB","d":"..."}
+```
 
 #### How It Works
 
-1. **File Upload Flow**:
-   - User selects Arweave storage option (requires paid plan)
-   - File is encrypted client-side using AES-GCM
-   - Encrypted file is uploaded to Arweave
-   - Transaction ID is stored in the secret metadata
-   - File is permanently stored on Arweave network
+1. **Production Mode** (default)
+   - Uses `ARWEAVE_WALLET_KEY`
+   - Real uploads to Arweave network
+   - You pay ~$0.20/GB permanently
 
-2. **File Recovery Flow**:
-   - User combines threshold shares to recover secret
-   - Arweave transaction IDs are displayed
-   - Click "Download" to retrieve encrypted file
-   - File is automatically downloaded from Arweave
+2. **Testing Mode** (`ARWEAVE_ENVIRONMENT=testing`)
+   - Uses `ARWEAVE_WALLET_KEY_TESTING` if available
+   - Falls back to mock mode if not configured
+   - Perfect for staging/development
+
+3. **Mock Mode** (automatic fallback)
+   - No wallet configured
+   - Generates fake transaction IDs
+   - Files not actually uploaded
+   - Great for local development
+
+#### Upload Flow
+
+1. User selects Arweave storage (requires Lite/Unlimited plan)
+2. File encrypted client-side (AES-GCM)
+3. Frontend calls `/api/upload-to-arweave` with encrypted file + auth token
+4. Backend validates user's subscription plan and file size
+5. Backend uploads to Arweave using your wallet (you pay)
+6. Backend returns transaction ID to frontend
+7. Transaction ID stored in secret metadata
+
+#### Recovery Flow
+
+1. User recovers secret with threshold shares
+2. Arweave transaction IDs displayed with "Arweave" badge
+3. Click "Download" to retrieve file from Arweave (free, client-side)
+4. File automatically decrypted with recovered key
 
 #### Storage Options
 
@@ -169,24 +175,57 @@ Arweave charges are approximately:
 
 #### API Reference
 
-The `ArweaveService` provides:
-
+**Frontend (`ArweaveService`):**
 ```typescript
-// Upload file (requires wallet configuration)
+// Upload file via backend API (requires authentication)
 await arweaveService.uploadFile(file, metadata);
+// Returns: transaction ID
 
-// Download file (free, no auth required)
+// Download file (free, client-side)
 await arweaveService.downloadFile(transactionId);
+// Returns: Blob
 
 // Get transaction URL
 arweaveService.getTransactionUrl(transactionId);
+// Returns: https://arweave.net/{txId}
 
 // Check transaction status
 await arweaveService.getTransactionStatus(transactionId);
-
-// Estimate upload cost
-await arweaveService.estimateCost(bytes);
+// Returns: { confirmed, blockHeight }
 ```
+
+**Backend (`/api/upload-to-arweave`):**
+```typescript
+POST /api/upload-to-arweave
+Headers:
+  Authorization: Bearer {supabase-jwt-token}
+  Content-Type: application/json
+
+Body:
+  {
+    fileData: string (base64),
+    fileName: string,
+    fileType: string,
+    metadata?: { [key: string]: string }
+  }
+
+Response:
+  {
+    success: true,
+    transactionId: string,
+    url: string,
+    mock: boolean,
+    environment: string
+  }
+```
+
+#### Security & Validation
+
+- **Authentication**: Required via Supabase JWT
+- **Plan Validation**: Arweave requires Lite or Unlimited plan
+- **File Size Limits**: 10MB (Lite), 5GB (Unlimited)
+- **Zero-Knowledge**: Files encrypted client-side before upload
+- **Wallet Security**: Keys stored server-side only (Vercel env vars)
 
 ## Security Features
 

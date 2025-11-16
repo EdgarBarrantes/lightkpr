@@ -1,4 +1,5 @@
 import Arweave from 'arweave';
+import { supabase } from '../config/supabase';
 
 /**
  * Service for interacting with Arweave decentralized storage
@@ -22,9 +23,8 @@ export class ArweaveService {
   }
 
   /**
-   * Uploads a file to Arweave
-   * Note: In production, this should be called from a server-side function
-   * as it requires a wallet with AR tokens to pay for storage
+   * Uploads a file to Arweave via backend API
+   * The backend handles wallet signing and payment
    *
    * @param file - The file to upload (should already be encrypted)
    * @param metadata - Optional metadata to attach to the transaction
@@ -35,55 +35,53 @@ export class ArweaveService {
     metadata?: { [key: string]: string }
   ): Promise<string> {
     try {
-      // Read file as array buffer
+      // Get auth session
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+
+      if (sessionError || !session) {
+        throw new Error('User not authenticated. Please sign in to upload files.');
+      }
+
+      // Convert file to base64
       const fileBuffer = await file.arrayBuffer();
-      const data = new Uint8Array(fileBuffer);
+      const base64Data = btoa(
+        new Uint8Array(fileBuffer).reduce(
+          (data, byte) => data + String.fromCharCode(byte),
+          ''
+        )
+      );
 
-      // For production use, you would need:
-      // 1. A server-side API endpoint that handles this
-      // 2. A wallet with AR tokens loaded from secure environment variables
-      // 3. Proper transaction signing
+      // Call backend API
+      const response = await fetch('/api/upload-to-arweave', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          fileData: base64Data,
+          fileName: file.name,
+          fileType: file.type,
+          metadata,
+        }),
+      });
 
-      // This is a simplified client-side implementation for demonstration
-      // In a real app, you'd call a backend API here instead
-
-      const walletKey = this.getWalletKey();
-      if (!walletKey) {
-        throw new Error(
-          'Arweave wallet not configured. Please set up server-side upload handling.'
-        );
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || error.message || 'Upload failed');
       }
 
-      // Create transaction
-      const transaction = await this.getArweave().createTransaction({
-        data,
-      }, walletKey);
+      const result = await response.json();
 
-      // Add tags for metadata
-      transaction.addTag('Content-Type', file.type || 'application/octet-stream');
-      transaction.addTag('File-Name', file.name);
-      transaction.addTag('App-Name', 'LightKPR');
-      transaction.addTag('App-Version', '1.0');
-
-      // Add custom metadata tags
-      if (metadata) {
-        Object.entries(metadata).forEach(([key, value]) => {
-          transaction.addTag(key, value);
-        });
+      // Log if this was a mock upload
+      if (result.mock) {
+        console.warn(`[MOCK UPLOAD] File not actually uploaded to Arweave. Transaction ID: ${result.transactionId}`);
+      } else {
+        console.log(`Successfully uploaded to Arweave: ${result.transactionId}`);
       }
 
-      // Sign transaction
-      await this.getArweave().transactions.sign(transaction, walletKey);
+      return result.transactionId;
 
-      // Submit transaction
-      const response = await this.getArweave().transactions.post(transaction);
-
-      if (response.status !== 200) {
-        throw new Error(`Upload failed with status ${response.status}`);
-      }
-
-      // Return transaction ID
-      return transaction.id;
     } catch (error) {
       console.error('Arweave upload error:', error);
       throw new Error(
@@ -183,28 +181,6 @@ export class ArweaveService {
   }
 
   /**
-   * Gets wallet key from environment variables
-   * In production, this should be handled server-side
-   *
-   * @private
-   */
-  private getWalletKey(): any {
-    // Check for wallet key in environment variables
-    const walletKeyString = import.meta.env.VITE_ARWEAVE_WALLET_KEY;
-
-    if (!walletKeyString) {
-      return null;
-    }
-
-    try {
-      return JSON.parse(walletKeyString);
-    } catch {
-      console.error('Invalid wallet key format');
-      return null;
-    }
-  }
-
-  /**
    * Validates an Arweave transaction ID format
    *
    * @param transactionId - The transaction ID to validate
@@ -212,25 +188,7 @@ export class ArweaveService {
    */
   public isValidTransactionId(transactionId: string): boolean {
     // Arweave transaction IDs are 43 characters long and base64url encoded
-    return /^[a-zA-Z0-9_-]{43}$/.test(transactionId);
-  }
-
-  /**
-   * Creates a mock upload for development/testing
-   * Returns a simulated transaction ID
-   *
-   * @param file - The file to "upload"
-   * @returns A mock transaction ID
-   */
-  public async mockUpload(file: File): Promise<string> {
-    // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    // Generate a mock transaction ID (43 chars, base64url-like)
-    const mockId = 'MOCK_' + btoa(file.name + Date.now()).substring(0, 38).replace(/[+/=]/g, '_');
-
-    console.warn('Using mock Arweave upload. File not actually uploaded:', file.name);
-
-    return mockId;
+    // Also allow TEST_ prefix for mock uploads
+    return /^[a-zA-Z0-9_-]{43}$/.test(transactionId) || /^TEST_[a-zA-Z0-9_-]{38}$/.test(transactionId);
   }
 }

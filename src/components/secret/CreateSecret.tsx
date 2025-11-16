@@ -150,21 +150,13 @@ export function CreateSecret() {
         switch (storage.id) {
           case 'arweave':
             try {
-              // Check if wallet is configured, otherwise use mock upload for demo
-              const hasWallet = import.meta.env.VITE_ARWEAVE_WALLET_KEY;
-              let transactionId: string;
-
-              if (hasWallet) {
-                // Real upload to Arweave
-                transactionId = await arweaveService.uploadFile(file, {
-                  'App-Name': 'LightKPR',
-                  'Encrypted': 'true',
-                  'Upload-Date': new Date().toISOString(),
-                });
-              } else {
-                // Use mock upload for development/demo
-                transactionId = await arweaveService.mockUpload(file);
-              }
+              // Upload to Arweave via backend API
+              // Backend handles wallet, payment, and environment (production/testing)
+              const transactionId = await arweaveService.uploadFile(file, {
+                'App-Name': 'LightKPR',
+                'Encrypted': 'true',
+                'Upload-Date': new Date().toISOString(),
+              });
 
               url = `arweave://${transactionId}`;
             } catch (error) {
