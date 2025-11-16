@@ -232,13 +232,13 @@ export function Layout({ children }: LayoutProps) {
               <div className="sm:hidden">
                 <button
                   onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                  className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100"
-                  aria-expanded="false"
+                  className="inline-flex items-center justify-center p-2 rounded-lg text-navy-600 hover:text-navy-900 hover:bg-navy-50 transition-colors duration-200"
+                  aria-expanded={isMobileMenuOpen}
+                  aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
                 >
-                  <span className="sr-only">Open main menu</span>
                   {!isMobileMenuOpen ? (
                     <svg
-                      className="block h-6 w-6"
+                      className="block h-7 w-7"
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
                       viewBox="0 0 24 24"
@@ -254,7 +254,7 @@ export function Layout({ children }: LayoutProps) {
                     </svg>
                   ) : (
                     <svg
-                      className="block h-6 w-6"
+                      className="block h-7 w-7"
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
                       viewBox="0 0 24 24"
@@ -276,119 +276,148 @@ export function Layout({ children }: LayoutProps) {
         </div>
 
         {/* Mobile menu */}
-        {isMobileMenuOpen && (
-          <div className="sm:hidden">
-            <div className="pt-2 pb-3 space-y-1">
+        <div
+          className={`sm:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+            isMobileMenuOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+          }`}
+        >
+          <div className="px-4 pt-2 pb-6 space-y-2 bg-gradient-to-b from-white to-gray-50 border-t border-gray-100">
+            {/* Main Navigation */}
+            <div className="space-y-1">
               <Link
                 to="/how-it-works"
-                className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                className="flex items-center px-4 py-3 text-base font-medium text-gray-700 hover:text-navy-900 hover:bg-navy-50 rounded-lg transition-all duration-200 active:scale-95"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
+                <svg className="h-5 w-5 mr-3 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
                 How it works
               </Link>
+
               {user ? (
                 <>
                   <Link
                     to="/beacons"
-                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                    className="flex items-center px-4 py-3 text-base font-medium text-gray-700 hover:text-navy-900 hover:bg-navy-50 rounded-lg transition-all duration-200 active:scale-95"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
+                    <svg className="h-5 w-5 mr-3 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
                     My Beacons
                   </Link>
                   <Link
                     to="/beacons/new"
-                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                    className="flex items-center px-4 py-3 text-base font-semibold text-white bg-gradient-to-r from-navy-700 to-navy-900 hover:from-navy-800 hover:to-navy-950 rounded-lg shadow-md transition-all duration-200 active:scale-95"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Light a Beacon
+                    <svg className="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                    Protect Another Asset
                   </Link>
                 </>
               ) : (
                 <>
                   <Link
                     to="/pricing"
-                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                    className="flex items-center px-4 py-3 text-base font-medium text-gray-700 hover:text-navy-900 hover:bg-navy-50 rounded-lg transition-all duration-200 active:scale-95"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
+                    <svg className="h-5 w-5 mr-3 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                     Pricing
                   </Link>
                   <Link
                     to="/light"
-                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                    className="flex items-center px-4 py-3 text-base font-medium text-gray-700 hover:text-navy-900 hover:bg-navy-50 rounded-lg transition-all duration-200 active:scale-95"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Light a Beacon
+                    <svg className="h-5 w-5 mr-3 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    Protect Your Legacy
                   </Link>
                 </>
               )}
+
               <Link
                 to="/restore"
-                className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
+                className="flex items-center px-4 py-3 text-base font-medium text-gray-700 hover:text-navy-900 hover:bg-navy-50 rounded-lg transition-all duration-200 active:scale-95"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                Restore Beacon
+                <svg className="h-5 w-5 mr-3 text-navy-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Access Your Legacy
               </Link>
-              {user ? (
-                <div className="border-t border-gray-200 pt-4">
-                  <Link
-                    to="/account"
-                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Settings
-                  </Link>
-                  <Link
-                    to="/account/security"
-                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Security
-                  </Link>
-                  <Link
-                    to="/account/storage"
-                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Storage Options
-                  </Link>
-                  <Link
-                    to="/account/billing"
-                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Billing
-                  </Link>
-                  <button
-                    onClick={() => {
-                      handleSignOut();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="block w-full text-left pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
-                  >
-                    Sign Out
-                  </button>
-                </div>
-              ) : (
-                <div className="border-t border-gray-200 pt-4">
-                  <Link
-                    to="/signin"
-                    className="block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    to="/signup"
-                    className="block pl-3 pr-4 py-2 mr-1 border-l-4 text-base font-medium border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Sign Up
-                  </Link>
-                </div>
-              )}
             </div>
+
+            {/* Account Section */}
+            {user ? (
+              <div className="pt-4 border-t-2 border-gray-200 space-y-1">
+                <div className="px-4 py-2">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Account</p>
+                </div>
+                <Link
+                  to="/account"
+                  className="flex items-center px-4 py-3 text-sm font-medium text-gray-700 hover:text-navy-900 hover:bg-navy-50 rounded-lg transition-all duration-200"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <svg className="h-5 w-5 mr-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  Settings
+                </Link>
+                <Link
+                  to="/account/billing"
+                  className="flex items-center px-4 py-3 text-sm font-medium text-gray-700 hover:text-navy-900 hover:bg-navy-50 rounded-lg transition-all duration-200"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <svg className="h-5 w-5 mr-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                  Billing
+                </Link>
+                <button
+                  onClick={() => {
+                    handleSignOut();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="flex items-center w-full px-4 py-3 text-sm font-medium text-red-700 hover:text-red-900 hover:bg-red-50 rounded-lg transition-all duration-200"
+                >
+                  <svg className="h-5 w-5 mr-3 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <div className="pt-4 border-t-2 border-gray-200 space-y-2">
+                <Link
+                  to="/signin"
+                  className="flex items-center justify-center px-4 py-3 text-base font-medium text-navy-700 bg-white border-2 border-navy-700 hover:bg-navy-50 rounded-lg transition-all duration-200 active:scale-95"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/signup"
+                  className="flex items-center justify-center px-4 py-3 text-base font-semibold text-white bg-gradient-to-r from-navy-700 to-navy-900 hover:from-navy-800 hover:to-navy-950 rounded-lg shadow-md transition-all duration-200 active:scale-95"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                  Start Protecting Your Legacy
+                </Link>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </nav>
 
       <main className="py-10 flex-grow">
