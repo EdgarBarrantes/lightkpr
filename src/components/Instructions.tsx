@@ -45,8 +45,8 @@ export function Instructions() {
           </h2>
           <div className="bg-white rounded-lg shadow-sm p-6 space-y-4">
             <div className="flex items-start space-x-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                <span className="text-indigo-600 font-medium">1</span>
+              <div className="flex-shrink-0 w-8 h-8 bg-navy-100 rounded-full flex items-center justify-center">
+                <span className="text-navy-600 font-medium">1</span>
               </div>
               <div>
                 <h3 className="text-lg font-medium text-gray-900">
@@ -61,8 +61,8 @@ export function Instructions() {
             </div>
 
             <div className="flex items-start space-x-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                <span className="text-indigo-600 font-medium">2</span>
+              <div className="flex-shrink-0 w-8 h-8 bg-navy-100 rounded-full flex items-center justify-center">
+                <span className="text-navy-600 font-medium">2</span>
               </div>
               <div>
                 <h3 className="text-lg font-medium text-gray-900">
@@ -96,8 +96,8 @@ export function Instructions() {
             </div>
 
             <div className="flex items-start space-x-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                <span className="text-indigo-600 font-medium">3</span>
+              <div className="flex-shrink-0 w-8 h-8 bg-navy-100 rounded-full flex items-center justify-center">
+                <span className="text-navy-600 font-medium">3</span>
               </div>
               <div>
                 <h3 className="text-lg font-medium text-gray-900">
@@ -134,8 +134,8 @@ export function Instructions() {
               </div>
             </div>
             <div className="flex items-start space-x-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                <span className="text-indigo-600 font-medium">4</span>
+              <div className="flex-shrink-0 w-8 h-8 bg-navy-100 rounded-full flex items-center justify-center">
+                <span className="text-navy-600 font-medium">4</span>
               </div>
               <div>
                 <h3 className="text-lg font-medium text-gray-900">
@@ -148,8 +148,8 @@ export function Instructions() {
               </div>
             </div>
             <div className="flex items-start space-x-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                <span className="text-indigo-600 font-medium">4</span>
+              <div className="flex-shrink-0 w-8 h-8 bg-navy-100 rounded-full flex items-center justify-center">
+                <span className="text-navy-600 font-medium">4</span>
               </div>
               <div>
                 <h3 className="text-lg font-medium text-gray-900">
@@ -177,9 +177,9 @@ export function Instructions() {
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
               <div className="p-4 border border-gray-200 rounded-lg">
-                <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                <div className="w-12 h-12 bg-navy-100 rounded-lg flex items-center justify-center mb-4">
                   <svg
-                    className="w-6 h-6 text-indigo-600"
+                    className="w-6 h-6 text-navy-600"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -202,9 +202,9 @@ export function Instructions() {
               </div>
 
               <div className="p-4 border border-gray-200 rounded-lg">
-                <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                <div className="w-12 h-12 bg-navy-100 rounded-lg flex items-center justify-center mb-4">
                   <svg
-                    className="w-6 h-6 text-indigo-600"
+                    className="w-6 h-6 text-navy-600"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -230,9 +230,9 @@ export function Instructions() {
               </div>
 
               <div className="p-4 border border-gray-200 rounded-lg">
-                <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                <div className="w-12 h-12 bg-navy-100 rounded-lg flex items-center justify-center mb-4">
                   <svg
-                    className="w-6 h-6 text-indigo-600"
+                    className="w-6 h-6 text-navy-600"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"

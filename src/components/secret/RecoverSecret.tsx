@@ -240,7 +240,7 @@ export function RecoverSecret() {
             </h2>
             <button
               onClick={toggleScanning}
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-navy-600 hover:bg-navy-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-500"
             >
               {isScanning ? "Stop Scanning" : "Scan QR Code"}
             </button>
@@ -283,7 +283,7 @@ export function RecoverSecret() {
               </label>
               <textarea
                 id="shareInput"
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-navy-500 focus:border-navy-500 sm:text-sm"
                 rows={3}
                 onChange={handleShareInput}
                 placeholder='Paste a share JSON here (e.g., {"keyShare": "...", "secretShare": "..."})'
@@ -334,7 +334,7 @@ export function RecoverSecret() {
           <button
             onClick={handleRecover}
             disabled={shares.length < 2 || loading}
-            className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-gray-400 disabled:cursor-not-allowed"
+            className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-navy-600 hover:bg-navy-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-500 disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
             {loading ? "Recovering..." : "Restore Beacon"}
           </button>
@@ -370,7 +370,7 @@ export function RecoverSecret() {
                         <span className="text-sm text-gray-600 break-all mr-4">{url}</span>
                         <button
                           onClick={() => handleCopyURL(url)}
-                          className="shrink-0 text-sm text-indigo-600 hover:text-indigo-800"
+                          className="shrink-0 text-sm text-navy-600 hover:text-navy-800"
                         >
                           Copy URL
                         </button>

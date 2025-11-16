@@ -56,7 +56,7 @@ function SecretDetailsModal({ secret, onClose }: SecretDetailsModalProps) {
         <div className="mt-6">
           <button
             onClick={onClose}
-            className="w-full inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+            className="w-full inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-navy-600 hover:bg-navy-700"
           >
             Close
           </button>
@@ -120,7 +120,7 @@ export function SecretList() {
       <div className="flex justify-center items-center h-64">
         <div 
           data-testid="loading-spinner"
-          className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"
+          className="animate-spin rounded-full h-12 w-12 border-b-2 border-navy-600"
         ></div>
       </div>
     );
@@ -132,7 +132,7 @@ export function SecretList() {
         <div className="text-red-500 mb-4">{error}</div>
         <button
           onClick={() => window.location.reload()}
-          className="text-indigo-600 hover:text-indigo-800"
+          className="text-navy-600 hover:text-navy-800"
         >
           Try again
         </button>
@@ -148,7 +148,7 @@ export function SecretList() {
         </h3>
         <Link
           to="/beacons/new"
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-navy-600 hover:bg-navy-700"
         >
           Create your first secret
         </Link>
@@ -164,7 +164,7 @@ export function SecretList() {
             <div className="px-4 py-4 sm:px-6">
               <div className="flex items-center justify-between">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-indigo-600 truncate">
+                  <p className="text-sm font-medium text-navy-600 truncate">
                     {secret.description}
                   </p>
                   <div className="mt-2 flex">
@@ -184,7 +184,7 @@ export function SecretList() {
                   <button
                     onClick={() => handleCheckIn(secret.id)}
                     disabled={checkingIn === secret.id}
-                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-navy-700 bg-navy-100 hover:bg-navy-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {checkingIn === secret.id ? 'Checking In...' : 'Check In'}
                   </button>

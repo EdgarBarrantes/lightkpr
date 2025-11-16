@@ -75,7 +75,7 @@ export function StorageOptions() {
           <div className="text-center">
             <h2 className="text-lg font-medium text-gray-900">Sign in to access storage options</h2>
             <p className="mt-2 text-sm text-gray-500">
-              Please <Link to="/signin" className="text-indigo-600 hover:text-indigo-500">sign in</Link> to view and manage your storage options.
+              Please <Link to="/signin" className="text-navy-600 hover:text-navy-500">sign in</Link> to view and manage your storage options.
             </p>
           </div>
         </div>
@@ -150,7 +150,7 @@ export function StorageOptions() {
                 <div className="mt-4">
                   <Link
                     to="/pricing"
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 w-full justify-center"
+                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-navy-600 hover:bg-navy-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-500 w-full justify-center"
                   >
                     Upgrade to {option.requiredPlan} Plan
                   </Link>

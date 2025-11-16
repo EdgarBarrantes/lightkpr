@@ -170,7 +170,7 @@ export function PublicCreateSecret() {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-navy-600"></div>
       </div>
     );
   }
@@ -194,12 +194,12 @@ export function PublicCreateSecret() {
       />
       <div className="max-w-4xl mx-auto p-4 space-y-8">
         {/* Premium Features Notice */}
-        <div className="bg-indigo-50 border border-indigo-200 rounded-md p-4">
-          <h3 className="text-lg font-medium text-indigo-800 mb-2">Premium Features Available</h3>
-          <p className="text-sm text-indigo-700 mb-4">
+        <div className="bg-navy-50 border border-navy-200 rounded-md p-4">
+          <h3 className="text-lg font-medium text-navy-800 mb-2">Premium Features Available</h3>
+          <p className="text-sm text-navy-700 mb-4">
             Create an account to access premium features:
           </p>
-          <ul className="list-disc list-inside text-sm text-indigo-700 space-y-1">
+          <ul className="list-disc list-inside text-sm text-navy-700 space-y-1">
             <li>Automated check-in system</li>
             <li>Email notifications</li>
             <li>Permanent decentralized storage (Arweave)</li>
@@ -209,7 +209,7 @@ export function PublicCreateSecret() {
           <div className="mt-4">
             <Link
               to="/signup"
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-navy-600 hover:bg-navy-700"
             >
               Sign Up Now
             </Link>
@@ -225,7 +225,7 @@ export function PublicCreateSecret() {
               <textarea
                 id="secret"
                 rows={4}
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-navy-500 focus:border-navy-500 sm:text-sm"
                 value={secret}
                 onChange={(e) => setSecret(e.target.value)}
                 required
@@ -250,7 +250,7 @@ export function PublicCreateSecret() {
                           setSelfStorageUrls(['']);
                         }
                       }}
-                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-navy-600 focus:ring-navy-500 border-gray-300 rounded"
                     />
                     <label htmlFor="hasFiles" className="text-sm text-gray-700">
                       Include Self-hosted Files
@@ -270,7 +270,7 @@ export function PublicCreateSecret() {
                   <button
                     type="button"
                     onClick={addSelfStorageUrl}
-                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-600 hover:text-indigo-900"
+                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-navy-600 hover:text-navy-900"
                   >
                     Add URL
                   </button>
@@ -282,7 +282,7 @@ export function PublicCreateSecret() {
                       value={url}
                       onChange={(e) => handleSelfStorageUrlChange(index, e.target.value)}
                       placeholder="Enter storage URL"
-                      className="flex-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                      className="flex-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-navy-500 focus:border-navy-500 sm:text-sm"
                     />
                     {index > 0 && (
                       <button
@@ -305,7 +305,7 @@ export function PublicCreateSecret() {
               <input
                 type="text"
                 id="description"
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-navy-500 focus:border-navy-500 sm:text-sm"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 required
@@ -322,7 +322,7 @@ export function PublicCreateSecret() {
                   id="totalShares"
                   min="2"
                   max="10"
-                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-navy-500 focus:border-navy-500 sm:text-sm"
                   value={totalShares}
                   onChange={(e) => setTotalShares(parseInt(e.target.value))}
                 />
@@ -337,7 +337,7 @@ export function PublicCreateSecret() {
                   id="threshold"
                   min="2"
                   max={totalShares}
-                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-navy-500 focus:border-navy-500 sm:text-sm"
                   value={threshold}
                   onChange={(e) => setThreshold(parseInt(e.target.value))}
                 />
@@ -351,7 +351,7 @@ export function PublicCreateSecret() {
             <div>
               <button
                 type="submit"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-navy-600 hover:bg-navy-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-500"
               >
                 Light a Beacon
               </button>
@@ -387,7 +387,7 @@ export function PublicCreateSecret() {
                   </button>
                   <button
                     onClick={handleDownloadAll}
-                    className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+                    className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-navy-600 hover:bg-navy-700"
                   >
                     Download All
                   </button>
@@ -400,7 +400,7 @@ export function PublicCreateSecret() {
                     <span className="text-sm font-medium text-gray-900">Share #{share.index + 1}</span>
                     <button
                       onClick={() => copyToClipboard(share.combinedShare)}
-                      className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                      className="text-navy-600 hover:text-navy-800 text-sm font-medium"
                     >
                       Copy
                     </button>
@@ -424,7 +424,7 @@ export function PublicCreateSecret() {
                       </button>
                       <button
                         onClick={() => handleDownload(index)}
-                        className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200"
+                        className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-navy-700 bg-navy-100 hover:bg-navy-200"
                       >
                         Download PDF
                       </button>
@@ -447,7 +447,7 @@ export function PublicCreateSecret() {
                         </label>
                         <button
                           onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
-                          className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                          className="text-navy-600 hover:text-navy-800 text-sm font-medium"
                         >
                           Copy
                         </button>
@@ -470,7 +470,7 @@ export function PublicCreateSecret() {
             <div className="flex justify-end space-x-4">
               <Link
                 to="/"
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-navy-600 hover:bg-navy-700"
               >
                 Done
               </Link>

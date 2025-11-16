@@ -95,7 +95,7 @@ export function Checkout() {
                 </div>
                 <button
                   onClick={() => navigate('/account')}
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-navy-600 hover:bg-navy-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-500"
                 >
                   Go to Account
                 </button>
@@ -136,11 +136,11 @@ export function Checkout() {
                 <div className="mt-4 text-center">
                   <p className="text-sm text-gray-500">
                     By proceeding with the payment, you agree to our{' '}
-                    <a href="/terms" className="text-indigo-600 hover:text-indigo-500">
+                    <a href="/terms" className="text-navy-600 hover:text-navy-500">
                       Terms of Service
                     </a>{' '}
                     and{' '}
-                    <a href="/refund-policy" className="text-indigo-600 hover:text-indigo-500">
+                    <a href="/refund-policy" className="text-navy-600 hover:text-navy-500">
                       Refund Policy
                     </a>
                   </p>
