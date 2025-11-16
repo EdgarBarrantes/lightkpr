@@ -9,7 +9,7 @@ A secure, privacy-focused dead man's switch implementation using Shamir's Secret
 - Create printable PDF documents for shares
 - Client-side encryption using Web Crypto API
 - Automated check-in system
-- Supabase integration for secure data storage
+- Supabase integration for secure and efficient data storage
 
 ## Technology Stack
 
