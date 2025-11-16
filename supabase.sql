@@ -16,7 +16,9 @@ create table secrets (
   created_at timestamp with time zone default now(),
   check_in_interval interval not null,
   last_check_in timestamp with time zone default now(),
-  is_revealed boolean default false
+  is_revealed boolean default false,
+  encryption_algorithm varchar(50) default 'AES-GCM' not null,
+  mlkem_ciphertext text -- Stores ML-KEM ciphertext for quantum-resistant decryption
 );
 
 -- Enable RLS

@@ -5,10 +5,13 @@ import { EncryptionService } from '../../services/EncryptionService';
 import { useLocation } from 'react-router-dom';
 import { SEO } from '../common/SEO';
 import { keywordCategories } from '../../config/seo';
+import type { EncryptionAlgorithm } from '../../types';
 
 interface SharePair {
   keyShare: string;
   secretShare: string;
+  algorithm?: EncryptionAlgorithm;
+  mlkemCiphertext?: string;
 }
 
 interface FormattedSecret {
@@ -129,11 +132,31 @@ export function RecoverSecret() {
     setLoading(true);
 
     try {
+      // Extract algorithm and mlkemCiphertext from the first share
+      let algorithm: EncryptionAlgorithm = 'AES-GCM';
+      let mlkemCiphertext: string | undefined;
+
+      if (shares.length > 0) {
+        try {
+          const firstShare = JSON.parse(shares[0]);
+          algorithm = firstShare.algorithm || 'AES-GCM';
+          mlkemCiphertext = firstShare.mlkemCiphertext;
+        } catch (e) {
+          // If parsing fails, use defaults
+          console.warn('Could not parse share metadata, using default algorithm');
+        }
+      }
+
       // Combine the shares
       const { secret: encryptedSecret, key } = await secretSplittingService.combineShares(shares);
-      
-      // Decrypt the secret using the restored  key
-      const decryptedSecret = await encryptionService.decrypt(encryptedSecret, key);
+
+      // Decrypt the secret using the restored key and algorithm
+      const decryptedSecret = await encryptionService.decrypt(
+        encryptedSecret,
+        key,
+        algorithm,
+        mlkemCiphertext
+      );
       
       try {
         // Attempt to parse the decrypted secret as JSON

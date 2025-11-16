@@ -5,7 +5,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { PDFService } from '../../services/PDFService';
 import { EncryptionService } from '../../services/EncryptionService';
-import { SharePair } from '../../types/index';
+import { SharePair, EncryptionAlgorithm } from '../../types/index';
 import { SEO } from '../common/SEO';
 
 const secretSplittingService = new SecretSplittingService();
@@ -63,6 +63,7 @@ export function CreateSecret() {
   const [threshold, setThreshold] = useState(2);
   const [checkInInterval, setCheckInInterval] = useState(30);
   const [shares, setShares] = useState<SharePair[]>([]);
+  const [encryptionAlgorithm, setEncryptionAlgorithm] = useState<EncryptionAlgorithm>('AES-GCM');
   
   // Updated state for file upload
   const [files, setFiles] = useState<File[]>([]);
@@ -203,9 +204,10 @@ export function CreateSecret() {
         fileURLs
       };
 
-      // Encrypt the secret
-      const { encrypted, key } = await encryptionService.encrypt(
-        JSON.stringify(secretObject)
+      // Encrypt the secret with selected algorithm
+      const { encrypted, key, algorithm, mlkemCiphertext } = await encryptionService.encrypt(
+        JSON.stringify(secretObject),
+        encryptionAlgorithm
       );
 
       // Split both the encrypted beacon and the key
@@ -215,8 +217,15 @@ export function CreateSecret() {
         totalShares,
         threshold
       );
-      
-      setShares(sharePairs);
+
+      // Add algorithm and mlkemCiphertext to each share for recovery
+      const sharePairsWithAlgorithm = sharePairs.map(share => ({
+        ...share,
+        algorithm,
+        mlkemCiphertext
+      }));
+
+      setShares(sharePairsWithAlgorithm);
 
       // Store the beacon metadata in Supabase
       const { error: dbError } = await supabase.from('secrets').insert({
@@ -228,7 +237,9 @@ export function CreateSecret() {
         check_in_interval: checkInInterval,
         last_check_in: new Date().toISOString(),
         storage_types: selectedStorages.map(s => s.id),
-        has_files: fileURLs.length > 0
+        has_files: fileURLs.length > 0,
+        encryption_algorithm: algorithm,
+        mlkem_ciphertext: mlkemCiphertext
       });
 
       if (dbError) throw dbError;
@@ -509,6 +520,27 @@ export function CreateSecret() {
                 onChange={(e) => setDescription(e.target.value)}
                 required
               />
+            </div>
+
+            <div>
+              <label htmlFor="encryptionAlgorithm" className="block text-sm font-medium text-gray-700">
+                Encryption Algorithm
+              </label>
+              <select
+                id="encryptionAlgorithm"
+                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                value={encryptionAlgorithm}
+                onChange={(e) => setEncryptionAlgorithm(e.target.value as EncryptionAlgorithm)}
+              >
+                <option value="AES-GCM">AES-256-GCM (Standard)</option>
+                <option value="ML-KEM-768">ML-KEM-768 (Quantum-Resistant)</option>
+                <option value="ML-KEM-1024">ML-KEM-1024 (Quantum-Resistant - High Security)</option>
+              </select>
+              <p className="mt-2 text-sm text-gray-500">
+                {encryptionAlgorithm === 'AES-GCM' && 'Standard AES-256-GCM encryption with 256-bit keys. Fast and secure for classical computers.'}
+                {encryptionAlgorithm === 'ML-KEM-768' && 'Post-quantum encryption using ML-KEM-768 (NIST FIPS 203). Resistant to quantum computer attacks. Security level equivalent to AES-192.'}
+                {encryptionAlgorithm === 'ML-KEM-1024' && 'Post-quantum encryption using ML-KEM-1024 (NIST FIPS 203). Maximum quantum resistance. Security level equivalent to AES-256.'}
+              </p>
             </div>
 
             <div className="grid grid-cols-3 gap-4">
