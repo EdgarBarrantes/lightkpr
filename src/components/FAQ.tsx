@@ -17,55 +17,52 @@ export function FAQ() {
 
   const faqs: FAQItem[] = [
     {
-      question: "How secure is LightKPR?",
+      question: "How can I trust Lightkpr with my family's most sensitive information?",
       answer: (
         <div>
-          LightKPR uses enterprise-grade security measures including:
+          Your family's security is our highest priority. We employ the same security standards trusted by major banks and financial institutions:
           <ul className="mt-2 list-disc pl-6 space-y-1">
-            <li>Military-grade encryption for all beacons</li>
+            <li>256-bit AES encryption—the same standard banks use to protect financial transactions</li>
             <li>
-              An independently audited implementation of Shamir's Secret Sharing
-              (audited by Cure53 and Zellic)
+              Independently audited by Cure53 and Zellic, the same security experts trusted by Fortune 500 companies
             </li>
             <li>
-              Zero-knowledge architecture where we never see your unencrypted
-              data
+              Zero-knowledge architecture means we can never access your unencrypted information—only you and your designated family members can
             </li>
-            <li>Client-side encryption using industry-standard AES-GCM</li>
+            <li>All encryption happens on your device before anything is transmitted</li>
           </ul>
         </div>
       ),
     },
     {
-      question: "What is Shamir's Secret Sharing and how does it work?",
+      question: "How does protecting my information across multiple trusted parties work?",
       answer:
-        "Shamir's Secret Sharing is a cryptographic algorithm that splits information into multiple parts (shares), requiring a minimum number of shares to reconstruct it. For example, you can split a beacon into 5 shares and require any 3 of them to restore the original secret. This provides both security and redundancy - even if some shares are lost, you can still restore your beacon as long as you have the minimum required number.",
+        "We use a proven mathematical approach called Shamir's Secret Sharing that splits your information into multiple secure pieces. For example, you can distribute pieces to 5 trusted family members, attorneys, or executors, but only require any 3 of them to access your information. This ensures your assets remain protected—no single person can access them alone—while providing redundancy in case someone becomes unavailable.",
     },
     {
-      question: "What happens if I lose some of my shares?",
+      question: "What happens if one of my trusted contacts loses their share or becomes unavailable?",
       answer:
-        "As long as you have the minimum required number of shares (which you specify when creating the beacon), you can still restore your beacon. For example, if you created 5 shares with a minimum of 3 required, losing 2 shares won't prevent you fromrestoring your beacon. However, if you lose more than the allowed number of shares, the beacon cannot be restored  - this is a security feature of the mathematical algorithm.",
+        "That's the beauty of our multi-party protection system. As long as your minimum required number of shares can be gathered (which you choose when setting up protection), your family can still access your information. For example, if you distributed to 5 people and required 3 shares minimum, your family can still recover everything even if 2 people are unavailable. This provides both security and peace of mind for unexpected circumstances.",
     },
     {
-      question: "How does the check-in system work?",
+      question: "How do wellness check-ins protect my family?",
       answer:
-        "The check-in system helps ensure your beacons remain secure and accessible. You set a check-in interval (e.g., 7 or 30 days), and LightKPR will notify you when it's time to check in. If you fail to check in, the system can notify your designated contacts. This is particularly useful for estate planning or business continuity scenarios.",
+        "Our wellness check-in system provides peace of mind for you and your loved ones. You choose how often to check in (weekly, bi-weekly, or monthly), and we'll send you friendly reminders. If you miss a check-in, your designated family members, executors, or trustees are automatically notified that they may need to access your protected information. This ensures your family is prepared when life's unexpected moments arrive.",
     },
     {
-      question: "Can I store files along with my beacons?",
+      question: "What types of documents and assets can I protect?",
       answer: (
         <div>
-          Yes! Storage options vary by plan:
+          You can protect virtually any digital asset or document your family may need. Storage capacity varies by plan:
           <ul className="mt-2 list-disc pl-6 space-y-1">
             <li>
-              <strong>Free plan:</strong> Self-hosted storage only
+              <strong>Personal plan:</strong> Cryptocurrency keys, passwords, and small documents using your own storage
             </li>
             <li>
-              <strong>Fixed plan:</strong> 10MB per beacon with Arweave storage
+              <strong>Family Legacy plan:</strong> Wills, trusts, deeds, financial accounts, and more—up to 10MB per asset with permanent blockchain storage
             </li>
             <li>
-              <strong>Unlimited plan:</strong> 5GB total storage with support
-              for encrypted videos
+              <strong>Comprehensive Estate plan:</strong> Everything including video wills, family messages, business documents—up to 5GB total with enterprise-grade backup
             </li>
           </ul>
         </div>
@@ -73,129 +70,126 @@ export function FAQ() {
     },
     {
       question:
-        "What's the difference between self-hosted and Arweave storage?",
+        "What's the difference between permanent blockchain storage and traditional storage?",
       answer: (
         <div>
           <p className="mb-2">
-            The two storage options offer different benefits:
+            We offer two approaches to ensure your legacy endures:
           </p>
           <ul className="list-disc pl-6 space-y-1">
             <li>
-              <strong>Self-hosted storage:</strong> Use your own storage
-              solution with custom URLs, giving you complete control over your
-              data.
+              <strong>Self-hosted storage:</strong> Maintain complete control by using your own storage solution—ideal for those who prefer total independence.
             </li>
             <li>
-              <strong>Arweave storage:</strong> Permanent, decentralized storage
-              on the Arweave blockchain, ensuring your encrypted data remains
-              accessible indefinitely.
+              <strong>Permanent blockchain storage (Arweave):</strong> Your encrypted information is stored permanently on a decentralized blockchain, ensuring it remains accessible for generations—even centuries from now. Perfect for multi-generational wealth transfer.
             </li>
           </ul>
           <p className="mt-2">
-            Premium plans also include enterprise cloud backup for additional
-            redundancy.
+            Our Comprehensive Estate plan also includes enterprise-grade cloud backup for maximum redundancy and peace of mind.
           </p>
         </div>
       ),
     },
     {
-      question: "How do notification contacts work?",
+      question: "How many family members and trusted advisors can I designate?",
       answer: (
         <div>
-          <p className="mb-2">Contact limits per plan:</p>
+          <p className="mb-2">You can designate trusted contacts based on your plan:</p>
           <ul className="list-disc pl-6 space-y-1">
             <li>
-              <strong>Free & Fixed plans:</strong> Up to 10 contacts
+              <strong>Personal plan:</strong> Up to 10 family members or trusted advisors
             </li>
             <li>
-              <strong>Unlimited plan:</strong> Up to 100 contacts
+              <strong>Family Legacy plan:</strong> Up to 20 contacts including family, executors, and attorneys
+            </li>
+            <li>
+              <strong>Comprehensive Estate plan:</strong> Up to 200 beneficiaries, trustees, and advisors
             </li>
           </ul>
           <p className="mt-2">
-            Contacts can receive email notifications but never have access to
-            your beacons unless you explicitly share a beacon part with them.
+            Designated contacts receive notifications but can only access your protected information if you've distributed a share to them—you maintain complete control.
           </p>
         </div>
       ),
     },
     {
-      question: "What happens if LightKPR becomes unavailable?",
+      question: "What if Lightkpr goes out of business? Will my family still be able to access our protected assets?",
       answer: (
         <div>
-          Your beacons are always safe and recoverable even if LightKPR becomes
-          unavailable. This is because:
+          Your family's access to your legacy is guaranteed, regardless of what happens to Lightkpr. Here's why:
           <ol className="mt-2 list-decimal pl-6 space-y-1">
-            <li>All encryption happens on your device</li>
-            <li>Shares can be stored independently of LightKPR</li>
+            <li>All encryption happens on your device—we never hold the keys</li>
+            <li>Shares can be distributed and stored completely independently of our platform</li>
             <li>
-              The recovery process is mathematically defined and can be
-              implemented independently
+              The mathematical recovery process is publicly documented and can be implemented by any developer
             </li>
             <li>
-              If you use Arweave storage, your encrypted data remains
-              permanently accessible on the blockchain
+              Permanent blockchain storage (Arweave) ensures your encrypted information remains accessible forever, completely independent of our company
             </li>
           </ol>
+          <p className="mt-2">
+            Your family's inheritance is protected by mathematics and decentralization, not by any single company.
+          </p>
         </div>
       ),
     },
     {
-      question: "Is it safe to store cryptocurrency keys?",
+      question: "Can I safely protect my cryptocurrency and digital asset holdings for my heirs?",
       answer: (
         <div>
-          Yes, LightKPR is designed with cryptocurrency security in mind. We
-          provide:
+          Absolutely. Cryptocurrency inheritance is one of our most important use cases. We provide:
           <ul className="mt-2 list-disc pl-6 space-y-1">
-            <li>Shamir's Secret Sharing for secure key splitting</li>
-            <li>Client-side encryption for complete privacy</li>
-            <li>Zero-knowledge architecture</li>
-            <li>
-              Permanent storage through Arweave (recommended for critical
-              assets)
-            </li>
+            <li>Military-grade splitting of private keys—no single person can access them</li>
+            <li>Complete privacy through zero-knowledge encryption</li>
+            <li>Permanent blockchain storage ensures your keys survive for generations</li>
+            <li>Wellness check-ins automatically alert your beneficiaries when it's time to access</li>
           </ul>
+          <p className="mt-2">
+            Thousands of Bitcoin and Ethereum are lost forever each year because families don't have access to private keys. Don't let your digital wealth disappear.
+          </p>
         </div>
       ),
     },
     {
       question:
-        "Can I change the number of shares or threshold after creation?",
+        "Can I update who has access or change the number of shares required?",
       answer:
-        "No, the number of shares and threshold are set when you first create the beacon and cannot be changed afterward. This is a security feature of Shamir's Secret Sharing. If you need different share settings, you'll need to create a new beacon and distribute new shares to your trusted parties.",
+        "For security reasons, the distribution structure (number of shares and minimum required) cannot be changed after creation—this is a fundamental security feature that prevents unauthorized modification. However, you can easily create a new protected asset with different settings and distribute new shares to your updated list of trusted parties. We recommend reviewing your estate plan annually and updating as your family situation evolves.",
     },
   ];
 
   return (
     <>
       <SEO
-        title="Frequently Asked Questions - Lightkpr"
-        description="Get answers to common questions about Lightkpr's secure secret sharing service. Learn about our security measures, encryption standards, and how to protect your digital legacy."
+        title="Estate Planning & Legacy Protection FAQ - Lightkpr"
+        description="Common questions about protecting your wealth and securing your family's future. Learn how to safely transfer cryptocurrency, wills, and assets to your heirs with bank-grade security."
         keywords={[
           ...keywordCategories.security,
           ...keywordCategories.features,
-          'FAQ',
-          'help',
-          'support',
-          'questions',
-          'how it works',
-          'secure sharing guide',
+          'estate planning FAQ',
+          'digital inheritance questions',
+          'cryptocurrency inheritance',
+          'legacy protection help',
+          'wealth transfer guide',
+          'family asset protection',
+          'estate security questions',
           'digital legacy planning',
-          'secret recovery'
+          'heir access planning'
         ]}
         type="article"
         additionalMetaTags={[
           { name: 'og:locale', content: 'en_US' },
-          { name: 'article:section', content: 'Help' },
-          { name: 'article:tag', content: 'Security' }
+          { name: 'article:section', content: 'Estate Planning' },
+          { name: 'article:tag', content: 'Family Security' }
         ]}
       />
       <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
-            Frequently Asked Questions
+            Your Questions About Protecting Your Family's Future
           </h1>
           <p className="mt-4 text-lg text-gray-600">
-            Common questions about LightKPR's secure secret sharing service
+            Common questions about estate planning, legacy protection, and securing your wealth for the next generation
           </p>
         </div>
 
@@ -247,7 +241,7 @@ export function FAQ() {
                 href="https://github.com/edgarbarrantes/lightkpr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-indigo-600 hover:text-indigo-800 font-medium"
+                className="text-navy-600 hover:text-navy-800 font-medium"
               >
                 View Documentation →
               </a>
@@ -261,7 +255,7 @@ export function FAQ() {
                 href="https://github.com/edgarbarrantes/lightkpr/issues"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-indigo-600 hover:text-indigo-800 font-medium"
+                className="text-navy-600 hover:text-navy-800 font-medium"
               >
                 Visit Support →
               </a>

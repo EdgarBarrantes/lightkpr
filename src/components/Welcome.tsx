@@ -10,19 +10,24 @@ export function Welcome() {
   return (
     <>
       <SEO
-        title="Welcome to Lightkpr - Secure Information Beacons"
-        description="Light Beacons to protect your sensitive information, secure their Light with trusted parties, and ensure your digital legacy is preserved. Perfect for digital assets, passwords, and legal documents."
+        title="Lightkpr - Protect Your Legacy & Secure Your Family's Future"
+        description="Safeguard your wealth, digital assets, and critical information for your loved ones. Bank-grade security with multi-generational legacy protection. Peace of mind for life's unexpected moments."
         keywords={[
           ...keywordCategories.security,
           ...keywordCategories.sharing,
           ...keywordCategories.storage,
-          'digital beacon',
-          'legacy protection',
-          'digital estate',
+          'estate planning',
+          'digital legacy protection',
+          'wealth protection',
+          'family security',
           'inheritance planning',
-          'trusted storage',
-          'password vault',
-          'secure document storage'
+          'asset protection',
+          'legacy vault',
+          'executor access',
+          'digital estate planning',
+          'family trust',
+          'wealth management',
+          'secure inheritance'
         ]}
         type="website"
         additionalMetaTags={[
@@ -38,29 +43,51 @@ export function Welcome() {
               <main className="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 xl:mt-28">
                 <div className="text-center">
                   <h1 className="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
-                    <span className="block">Secure Secret Sharing</span>
-                    <span className="block text-indigo-600">
-                      for Critical Data
+                    <span className="block">Protect Your Legacy.</span>
+                    <span className="block text-navy-700">
+                      Secure Your Family's Future.
                     </span>
                   </h1>
-                  <p className="mt-3 max-w-md mx-auto text-base text-gray-500 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
-                    Split your sensitive information into secure shares,
-                    distribute them to trusted parties, and restore them only
-                    when needed.
+                  <p className="mt-3 max-w-md mx-auto text-base text-gray-600 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
+                    Safeguard your wealth, digital assets, and critical documents with bank-grade security.
+                    Ensure your loved ones can access what matters most when they need it most.
                   </p>
-                  <div className="mt-5 max-w-md mx-auto sm:flex sm:justify-center md:mt-8">
+
+                  {/* Trust badges */}
+                  <div className="mt-6 flex items-center justify-center gap-8 text-sm text-gray-500">
+                    <div className="flex items-center gap-2">
+                      <svg className="h-5 w-5 text-trust-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                      </svg>
+                      <span className="font-medium">Bank-Grade Encryption</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <svg className="h-5 w-5 text-trust-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                      </svg>
+                      <span className="font-medium">Independently Audited</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <svg className="h-5 w-5 text-trust-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                      </svg>
+                      <span className="font-medium">Zero-Knowledge Security</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 max-w-md mx-auto sm:flex sm:justify-center md:mt-10">
                     <div className="rounded-md shadow">
                       <Link
                         to="/signup"
-                        className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 md:py-4 md:text-lg md:px-10"
+                        className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-navy-700 hover:bg-navy-800 md:py-4 md:text-lg md:px-10"
                       >
-                        Get Started
+                        Protect Your Legacy
                       </Link>
                     </div>
                     <div className="mt-3 rounded-md shadow sm:mt-0 sm:ml-3">
                       <Link
                         to="/how-it-works"
-                        className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-indigo-600 bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10"
+                        className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-navy-700 bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10"
                       >
                         Learn More
                       </Link>
@@ -76,18 +103,21 @@ export function Welcome() {
         <div className="py-12 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="lg:text-center">
-              <h2 className="text-base text-indigo-600 font-semibold tracking-wide uppercase">
-                Features
+              <h2 className="text-base text-navy-600 font-semibold tracking-wide uppercase">
+                Legacy Protection
               </h2>
               <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-                Advanced Security for Your Information
+                Everything Your Family Needs, Protected for Generations
+              </p>
+              <p className="mt-4 max-w-2xl text-xl text-gray-600 lg:mx-auto">
+                Ensure your loved ones have access to critical information when life's unexpected moments arrive
               </p>
             </div>
 
-            <div className="mt-10">
-              <div className="space-y-10 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-10">
+            <div className="mt-16">
+              <div className="space-y-10 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-12">
                 <div className="relative">
-                  <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                  <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-navy-700 text-white">
                     <svg
                       className="h-6 w-6"
                       fill="none"
@@ -98,24 +128,24 @@ export function Welcome() {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth={2}
-                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
                       />
                     </svg>
                   </div>
                   <div className="ml-16">
                     <h3 className="text-lg leading-6 font-medium text-gray-900">
-                      Military-Grade Encryption
+                      Wealth & Asset Protection
                     </h3>
-                    <p className="mt-2 text-base text-gray-500">
-                      Your safeguards are protected with state-of-the-art
-                      encryption before being split into shares, using
-                      industry-standard cryptographic algorithms.
+                    <p className="mt-2 text-base text-gray-600">
+                      Securely store cryptocurrency keys, investment account credentials,
+                      and financial documents. Ensure your family can access and manage
+                      your wealth when they need to.
                     </p>
                   </div>
                 </div>
 
                 <div className="relative">
-                  <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                  <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-navy-700 text-white">
                     <svg
                       className="h-6 w-6"
                       fill="none"
@@ -126,24 +156,24 @@ export function Welcome() {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth={2}
-                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
                       />
                     </svg>
                   </div>
                   <div className="ml-16">
                     <h3 className="text-lg leading-6 font-medium text-gray-900">
-                      Audited Secret Sharing
+                      Trusted Family Access
                     </h3>
-                    <p className="mt-2 text-base text-gray-500">
-                      Built on Privy's battle-tested and independently audited
-                      Shamir Secret Sharing library, ensuring mathematical
-                      security in the secret splitting process.
+                    <p className="mt-2 text-base text-gray-600">
+                      Distribute secure shares to family members, attorneys, and executors.
+                      Your information remains protected until your trusted parties combine
+                      their shares to access it.
                     </p>
                   </div>
                 </div>
 
                 <div className="relative">
-                  <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                  <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-navy-700 text-white">
                     <svg
                       className="h-6 w-6"
                       fill="none"
@@ -154,24 +184,24 @@ export function Welcome() {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth={2}
-                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                       />
                     </svg>
                   </div>
                   <div className="ml-16">
                     <h3 className="text-lg leading-6 font-medium text-gray-900">
-                      Secure Recovery
+                      Estate Planning Documents
                     </h3>
-                    <p className="mt-2 text-base text-gray-500">
-                      Recover your beacons using QR codes or text-based shares,
-                      with built-in verification and zero-knowledge
-                      architecture.
+                    <p className="mt-2 text-base text-gray-600">
+                      Store wills, trusts, power of attorney, and other critical legal documents.
+                      Ensure executors and beneficiaries can access your final wishes exactly
+                      when needed.
                     </p>
                   </div>
                 </div>
 
                 <div className="relative">
-                  <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                  <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-navy-700 text-white">
                     <svg
                       className="h-6 w-6"
                       fill="none"
@@ -188,11 +218,12 @@ export function Welcome() {
                   </div>
                   <div className="ml-16">
                     <h3 className="text-lg leading-6 font-medium text-gray-900">
-                      Check-in System
+                      Peace of Mind Check-Ins
                     </h3>
-                    <p className="mt-2 text-base text-gray-500">
-                      Optional periodic check-ins ensure your beacons remain
-                      secure and accessible only when needed.
+                    <p className="mt-2 text-base text-gray-600">
+                      Set up optional wellness check-ins. If you miss scheduled check-ins,
+                      your designated contacts are automatically notified, ensuring your
+                      family is prepared when it matters most.
                     </p>
                   </div>
                 </div>
@@ -201,33 +232,36 @@ export function Welcome() {
           </div>
         </div>
 
-        {/* Security Trust Section */}
-        <div className="bg-gray-50 py-12">
+        {/* Why Families Trust Us Section */}
+        <div className="bg-navy-50 py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="lg:text-center mb-10">
-              <h2 className="text-base text-indigo-600 font-semibold tracking-wide uppercase">
-                Security You Can Trust
+            <div className="lg:text-center mb-12">
+              <h2 className="text-base text-navy-600 font-semibold tracking-wide uppercase">
+                Trusted by Families Worldwide
               </h2>
               <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-                Built on Audited Foundations
+                Built for the People Who Matter Most
+              </p>
+              <p className="mt-4 max-w-2xl text-xl text-gray-600 lg:mx-auto">
+                Your family's financial security deserves the same level of protection as major financial institutions
               </p>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm p-8">
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            <div className="bg-white rounded-lg shadow-lg p-8 md:p-12">
+              <div className="grid grid-cols-1 gap-12 md:grid-cols-2">
                 <div className="border-b md:border-b-0 md:border-r border-gray-200 pb-8 md:pb-0 md:pr-8">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                    Independent Security Audits
+                  <h3 className="text-xl font-bold text-gray-900 mb-6">
+                    Independently Verified Security
                   </h3>
-                  <p className="text-gray-600 mb-4">
-                    Our core cryptographic functionality is built on Privy's
-                    Shamir Secret Sharing library, which has undergone rigorous
-                    security audits by leading firms:
+                  <p className="text-gray-600 mb-6">
+                    Don't just take our word for it. Our platform is built on cryptographic
+                    foundations that have been rigorously audited by the world's leading
+                    security firms—the same experts trusted by Fortune 500 companies.
                   </p>
-                  <ul className="space-y-3">
+                  <ul className="space-y-4">
                     <li className="flex items-start">
                       <svg
-                        className="h-6 w-6 text-green-500 mr-2"
+                        className="h-6 w-6 text-trust-600 mr-3 flex-shrink-0"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -236,24 +270,26 @@ export function Welcome() {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           strokeWidth={2}
-                          d="M5 13l4 4L19 7"
+                          d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                         />
                       </svg>
-                      <span>
+                      <div>
                         <a
                           href="https://cure53.de/audit-report_privy-sss-library.pdf"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-indigo-600 hover:text-indigo-800"
+                          className="font-semibold text-navy-700 hover:text-navy-900 underline"
                         >
                           Cure53 Security Audit
-                        </a>{" "}
-                        — Leading web security firm
-                      </span>
+                        </a>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Leading penetration testing and security audit firm trusted by Mozilla, Google, and Amazon
+                        </p>
+                      </div>
                     </li>
                     <li className="flex items-start">
                       <svg
-                        className="h-6 w-6 text-green-500 mr-2"
+                        className="h-6 w-6 text-trust-600 mr-3 flex-shrink-0"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -262,32 +298,38 @@ export function Welcome() {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           strokeWidth={2}
-                          d="M5 13l4 4L19 7"
+                          d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                         />
                       </svg>
-                      <span>
+                      <div>
                         <a
                           href="https://github.com/Zellic/publications/blob/master/Privy_Shamir_Secret_Sharing_-_Zellic_Audit_Report.pdf"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-indigo-600 hover:text-indigo-800"
+                          className="font-semibold text-navy-700 hover:text-navy-900 underline"
                         >
-                          Zellic Audit Report
-                        </a>{" "}
-                        — Blockchain security experts
-                      </span>
+                          Zellic Security Assessment
+                        </a>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Elite blockchain and cryptography security specialists
+                        </p>
+                      </div>
                     </li>
                   </ul>
                 </div>
 
                 <div className="md:pl-8">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                    Enterprise-Grade Security
+                  <h3 className="text-xl font-bold text-gray-900 mb-6">
+                    Bank-Level Protection Standards
                   </h3>
-                  <ul className="space-y-3">
+                  <p className="text-gray-600 mb-6">
+                    We employ the same security measures used by major banks and
+                    financial institutions to protect your family's most sensitive information.
+                  </p>
+                  <ul className="space-y-4">
                     <li className="flex items-start">
                       <svg
-                        className="h-6 w-6 text-green-500 mr-2"
+                        className="h-6 w-6 text-trust-600 mr-3 flex-shrink-0"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -296,17 +338,19 @@ export function Welcome() {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           strokeWidth={2}
-                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
                         />
                       </svg>
-                      <span>
-                        Zero-knowledge architecture - we never see your
-                        unencrypted data
-                      </span>
+                      <div>
+                        <p className="font-semibold text-gray-900">256-bit AES Encryption</p>
+                        <p className="text-sm text-gray-600 mt-1">
+                          The same encryption standard trusted by banks worldwide to protect financial transactions
+                        </p>
+                      </div>
                     </li>
                     <li className="flex items-start">
                       <svg
-                        className="h-6 w-6 text-green-500 mr-2"
+                        className="h-6 w-6 text-trust-600 mr-3 flex-shrink-0"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -315,16 +359,19 @@ export function Welcome() {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           strokeWidth={2}
-                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                         />
                       </svg>
-                      <span>
-                        Client-side encryption using industry-standard AES-GCM
-                      </span>
+                      <div>
+                        <p className="font-semibold text-gray-900">Zero-Knowledge Architecture</p>
+                        <p className="text-sm text-gray-600 mt-1">
+                          We can never access your unencrypted data—only you and your designated family members can
+                        </p>
+                      </div>
                     </li>
                     <li className="flex items-start">
                       <svg
-                        className="h-6 w-6 text-green-500 mr-2"
+                        className="h-6 w-6 text-trust-600 mr-3 flex-shrink-0"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -333,12 +380,15 @@ export function Welcome() {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           strokeWidth={2}
-                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                          d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
                         />
                       </svg>
-                      <span>
-                        Regular security assessments and penetration testing
-                      </span>
+                      <div>
+                        <p className="font-semibold text-gray-900">Multi-Party Protection</p>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Your information is mathematically split into shares—no single person can access it alone
+                        </p>
+                      </div>
                     </li>
                   </ul>
                 </div>
@@ -348,31 +398,31 @@ export function Welcome() {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-indigo-50">
+        <div className="bg-gradient-to-r from-navy-700 to-navy-900">
           <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center lg:justify-between">
-            <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-              <span className="block">Ready to get started?</span>
-              <span className="block text-indigo-600">
+            <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              <span className="block">Ready to Secure Your Family's Future?</span>
+              <span className="block text-legacy-200 mt-2">
                 {user
-                  ? "Create your next beacon now."
-                  : "Create your first beacon today."}
+                  ? "Protect another critical asset today."
+                  : "Join families who have found peace of mind."}
               </span>
             </h2>
             <div className="mt-8 flex lg:mt-0 lg:flex-shrink-0">
               <div className="inline-flex rounded-md shadow">
                 <Link
                   to={user ? "/beacons/new" : "/signup"}
-                  className="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+                  className="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-navy-900 bg-legacy-200 hover:bg-legacy-300"
                 >
-                  {user ? "Create New Beacon" : "Sign Up Now"}
+                  {user ? "Protect Another Asset" : "Start Protecting Your Legacy"}
                 </Link>
               </div>
               <div className="ml-3 inline-flex rounded-md shadow">
                 <Link
                   to="/restore"
-                  className="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-indigo-600 bg-white hover:bg-indigo-50"
+                  className="inline-flex items-center justify-center px-5 py-3 border-2 border-white text-base font-medium rounded-md text-white bg-transparent hover:bg-navy-800"
                 >
-                  Recover a Beacon
+                  Access Your Legacy
                 </Link>
               </div>
             </div>

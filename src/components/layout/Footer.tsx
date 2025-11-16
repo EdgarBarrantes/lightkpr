@@ -11,16 +11,15 @@ export function Footer() {
             <Link to="/" className="flex items-center">
               <img
                 src="/favicon.ico"
-                alt="LightKPR Logo"
+                alt="Lightkpr - Legacy Protection"
                 className="h-8 w-8 mr-2"
               />
-              <span className="text-xl font-bold text-indigo-600">
-                LightKPR
+              <span className="text-xl font-bold text-navy-700">
+                Lightkpr
               </span>
             </Link>
-            <p className="mt-4 text-sm text-gray-500">
-              Secure secret sharing for critical data using state of the art
-              cryptography .
+            <p className="mt-4 text-sm text-gray-600">
+              Protect your legacy and secure your family's future with bank-grade security and multi-generational wealth protection.
             </p>
           </div>
 

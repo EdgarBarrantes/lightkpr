@@ -118,14 +118,14 @@ export function Layout({ children }: LayoutProps) {
               <div className="flex-shrink-0 flex items-center">
                 <Link
                   to="/welcome"
-                  className="flex items-center text-xl font-bold text-indigo-600"
+                  className="flex items-center text-xl font-bold text-navy-700"
                 >
                   <img
                     src="/favicon.ico"
-                    alt="LightKPR Logo"
+                    alt="Lightkpr - Legacy Protection"
                     className="h-8 w-8 mr-2"
                   />
-                  LightKPR
+                  Lightkpr
                 </Link>
               </div>
               <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
@@ -223,9 +223,9 @@ export function Layout({ children }: LayoutProps) {
                   </Link>
                   <Link
                     to="/signup"
-                    className="bg-indigo-600 text-white hover:bg-indigo-700 px-4 py-2 rounded-md text-sm font-medium"
+                    className="bg-navy-700 text-white hover:bg-navy-800 px-4 py-2 rounded-md text-sm font-medium"
                   >
-                    Sign Up
+                    Protect Your Legacy
                   </Link>
                 </div>
               )}
