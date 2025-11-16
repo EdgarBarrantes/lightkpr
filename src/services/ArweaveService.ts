@@ -107,9 +107,7 @@ export class ArweaveService {
       // Get transaction metadata to determine content type
       const transaction = await this.arweave.transactions.get(transactionId);
       const tags = transaction.tags.reduce((acc, tag) => {
-        const key = tag.get('name', { decode: true, string: true });
-        const value = tag.get('value', { decode: true, string: true });
-        acc[key] = value;
+        acc[tag.name] = tag.value;
         return acc;
       }, {} as { [key: string]: string });
 
