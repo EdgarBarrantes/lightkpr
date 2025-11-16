@@ -10,6 +10,7 @@ A secure, privacy-focused dead man's switch implementation using Shamir's Secret
 - Client-side encryption using Web Crypto API
 - Automated check-in system
 - Supabase integration for secure data storage
+- **Arweave integration for permanent decentralized file storage**
 
 ## Technology Stack
 
@@ -18,6 +19,9 @@ A secure, privacy-focused dead man's switch implementation using Shamir's Secret
   - Database: PostgreSQL (managed by Supabase)
   - Authentication: Supabase Auth
   - Email: Supabase SMTP
+- Storage: Arweave (decentralized permanent storage)
+  - Client: Arweave JS SDK
+  - Optional: Irys SDK for batched uploads
 
 ## Getting Started
 
@@ -87,6 +91,103 @@ A secure, privacy-focused dead man's switch implementation using Shamir's Secret
      using (auth.uid() = user_id);
    ```
 
+### Arweave Integration Setup
+
+LightKPR supports permanent decentralized storage via Arweave for premium users. Files are encrypted client-side before upload.
+
+#### Development/Testing Setup
+
+1. **Mock Mode (Default)**
+   - No configuration needed
+   - Files aren't actually uploaded
+   - Perfect for local development and testing
+
+2. **Test Mode (Optional)**
+   - Generate an Arweave test wallet:
+     ```bash
+     npm install -g arweave
+     arweave key-create test-wallet.json
+     ```
+   - Get test AR tokens from the faucet: https://faucet.arweave.net/
+   - Add to your `.env` file:
+     ```
+     VITE_ARWEAVE_WALLET_KEY='{"your":"wallet","json":"here"}'
+     ```
+
+#### Production Setup
+
+**⚠️ IMPORTANT: Never expose your Arweave wallet key in client-side code!**
+
+For production, implement server-side upload handling:
+
+1. **Option 1: Vercel Serverless Functions**
+   ```typescript
+   // api/upload-to-arweave.ts
+   import Arweave from 'arweave';
+
+   export default async function handler(req, res) {
+     const arweave = Arweave.init({ /* config */ });
+     const wallet = JSON.parse(process.env.ARWEAVE_WALLET_KEY);
+
+     // Handle upload logic here
+     // Return transaction ID to client
+   }
+   ```
+
+2. **Option 2: Dedicated Backend Service**
+   - Create a separate Node.js backend
+   - Handle Arweave uploads server-side
+   - Expose a secure API endpoint
+
+#### How It Works
+
+1. **File Upload Flow**:
+   - User selects Arweave storage option (requires paid plan)
+   - File is encrypted client-side using AES-GCM
+   - Encrypted file is uploaded to Arweave
+   - Transaction ID is stored in the secret metadata
+   - File is permanently stored on Arweave network
+
+2. **File Recovery Flow**:
+   - User combines threshold shares to recover secret
+   - Arweave transaction IDs are displayed
+   - Click "Download" to retrieve encrypted file
+   - File is automatically downloaded from Arweave
+
+#### Storage Options
+
+- **Self Storage** (Free): User provides their own URLs
+- **Arweave** (Lite/Unlimited plans): Permanent decentralized storage
+- **Enterprise Cloud** (Unlimited plan): Coming soon - AWS S3 backup
+
+#### Cost Estimates
+
+Arweave charges are approximately:
+- ~$0.20 per GB for permanent storage
+- One-time payment for lifetime storage
+- Costs are absorbed in LightKPR subscription pricing
+
+#### API Reference
+
+The `ArweaveService` provides:
+
+```typescript
+// Upload file (requires wallet configuration)
+await arweaveService.uploadFile(file, metadata);
+
+// Download file (free, no auth required)
+await arweaveService.downloadFile(transactionId);
+
+// Get transaction URL
+arweaveService.getTransactionUrl(transactionId);
+
+// Check transaction status
+await arweaveService.getTransactionStatus(transactionId);
+
+// Estimate upload cost
+await arweaveService.estimateCost(bytes);
+```
+
 ## Security Features
 
 - Client-side encryption using AES-GCM
@@ -105,7 +206,8 @@ src/
   ├── services/      # Core services
   │   ├── SecretSplittingService.ts
   │   ├── PDFService.ts
-  │   └── EncryptionService.ts
+  │   ├── EncryptionService.ts
+  │   └── ArweaveService.ts
   ├── types/         # TypeScript types
   ├── utils/         # Utility functions
   ├── hooks/         # Custom React hooks

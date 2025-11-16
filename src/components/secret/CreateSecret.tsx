@@ -5,12 +5,14 @@ import { useAuth } from '../../hooks/useAuth';
 import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { PDFService } from '../../services/PDFService';
 import { EncryptionService } from '../../services/EncryptionService';
+import { ArweaveService } from '../../services/ArweaveService';
 import { SharePair } from '../../types/index';
 import { SEO } from '../common/SEO';
 
 const secretSplittingService = new SecretSplittingService();
 const pdfService = new PDFService();
 const encryptionService = new EncryptionService();
+const arweaveService = new ArweaveService();
 
 interface StorageOption {
   id: string;
@@ -142,13 +144,33 @@ export function CreateSecret() {
   const uploadFiles = async (files: File[]): Promise<string[]> => {
     const uploadPromises = files.map(async (file) => {
       const urls: string[] = [];
-      
+
       for (const storage of selectedStorages) {
         let url = '';
         switch (storage.id) {
           case 'arweave':
-            // TODO: Implement Arweave upload
-            url = 'arweave://not-implemented';
+            try {
+              // Check if wallet is configured, otherwise use mock upload for demo
+              const hasWallet = import.meta.env.VITE_ARWEAVE_WALLET_KEY;
+              let transactionId: string;
+
+              if (hasWallet) {
+                // Real upload to Arweave
+                transactionId = await arweaveService.uploadFile(file, {
+                  'App-Name': 'LightKPR',
+                  'Encrypted': 'true',
+                  'Upload-Date': new Date().toISOString(),
+                });
+              } else {
+                // Use mock upload for development/demo
+                transactionId = await arweaveService.mockUpload(file);
+              }
+
+              url = `arweave://${transactionId}`;
+            } catch (error) {
+              console.error('Arweave upload failed:', error);
+              throw new Error(`Failed to upload ${file.name} to Arweave: ${error instanceof Error ? error.message : 'Unknown error'}`);
+            }
             break;
           case 'enterprise':
             // TODO: Implement S3 upload
@@ -161,7 +183,7 @@ export function CreateSecret() {
         }
         if (url) urls.push(url);
       }
-      
+
       return urls;
     });
 
