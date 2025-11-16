@@ -250,42 +250,47 @@ export function Pricing() {
       />
       <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center">
-          <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl lg:text-5xl">
             Protect Your Legacy at Any Budget
           </h2>
-          <p className="mt-4 text-xl text-gray-600">
+          <p className="mt-6 max-w-3xl mx-auto text-xl text-gray-600 leading-relaxed">
             Transparent pricing for peace of mind—choose the plan that protects your family's future
           </p>
         </div>
 
         {/* Pricing Cards */}
-        <div className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           {tiers.map((tier) => (
             <div
               key={tier.name}
-              className={`rounded-lg shadow-lg divide-y divide-gray-200 ${
-                tier.isPopular ? 'border-2 border-navy-600' : 'border border-gray-200'
+              className={`relative rounded-2xl shadow-xl overflow-hidden transition-all duration-300 hover:shadow-2xl ${
+                tier.isPopular
+                  ? 'border-2 border-legacy-500 transform scale-105'
+                  : 'border border-gray-200 bg-white'
               }`}
             >
-              <div className="p-6">
+              {tier.isPopular && (
+                <div className="absolute top-0 right-0 left-0 h-2 bg-gradient-to-r from-legacy-500 to-legacy-600"></div>
+              )}
+              <div className={`p-8 ${tier.isPopular ? 'bg-gradient-to-br from-legacy-50 to-white' : ''}`}>
                 {tier.isPopular && (
-                  <span className="inline-flex px-4 py-1 rounded-full text-sm font-semibold tracking-wide uppercase bg-legacy-100 text-legacy-700 mb-4">
-                    Most Popular for Families
+                  <span className="inline-flex px-4 py-1 rounded-full text-sm font-bold tracking-wide uppercase bg-legacy-500 text-white mb-4 shadow-sm">
+                    ⭐ Most Popular for Families
                   </span>
                 )}
-                <h3 className="text-2xl font-semibold text-gray-900">{tier.name}</h3>
-                <p className="mt-4">
-                  <span className="text-4xl font-extrabold text-gray-900">{tier.price}</span>
-                  <span className="text-base font-medium text-gray-500">/{tier.period}</span>
-                </p>
-                <p className="mt-4 text-sm text-gray-500">{tier.description}</p>
+                <h3 className="text-2xl font-bold text-gray-900">{tier.name}</h3>
+                <div className="mt-6">
+                  <span className="text-5xl font-extrabold text-navy-900">{tier.price}</span>
+                  <span className="text-lg font-medium text-gray-600">/{tier.period}</span>
+                </div>
+                <p className="mt-4 text-base text-gray-600 leading-relaxed">{tier.description}</p>
                 <Link
                   to={tier.buttonLink}
-                  className={`mt-8 block w-full py-3 px-6 rounded-md text-center font-medium ${
+                  className={`mt-8 block w-full py-4 px-6 rounded-lg text-center font-semibold transition-all duration-200 ${
                     tier.isPopular
-                      ? 'bg-navy-700 text-white hover:bg-navy-800'
-                      : 'bg-navy-50 text-navy-700 hover:bg-navy-100'
+                      ? 'bg-gradient-to-r from-navy-700 to-navy-900 text-white hover:from-navy-800 hover:to-navy-950 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
+                      : 'bg-navy-700 text-white hover:bg-navy-800 shadow-md hover:shadow-lg'
                   }`}
                 >
                   {tier.buttonText}
