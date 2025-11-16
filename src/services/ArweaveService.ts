@@ -5,15 +5,20 @@ import Arweave from 'arweave';
  * Handles file uploads and downloads to/from the Arweave blockchain
  */
 export class ArweaveService {
-  private arweave: Arweave;
+  private arweave: Arweave | null = null;
 
-  constructor() {
-    // Initialize Arweave client
-    this.arweave = Arweave.init({
-      host: 'arweave.net',
-      port: 443,
-      protocol: 'https',
-    });
+  /**
+   * Lazily initialize Arweave client to avoid SSR issues
+   */
+  private getArweave(): Arweave {
+    if (!this.arweave) {
+      this.arweave = Arweave.init({
+        host: 'arweave.net',
+        port: 443,
+        protocol: 'https',
+      });
+    }
+    return this.arweave;
   }
 
   /**
@@ -50,7 +55,7 @@ export class ArweaveService {
       }
 
       // Create transaction
-      const transaction = await this.arweave.createTransaction({
+      const transaction = await this.getArweave().createTransaction({
         data,
       }, walletKey);
 
@@ -68,10 +73,10 @@ export class ArweaveService {
       }
 
       // Sign transaction
-      await this.arweave.transactions.sign(transaction, walletKey);
+      await this.getArweave().transactions.sign(transaction, walletKey);
 
       // Submit transaction
-      const response = await this.arweave.transactions.post(transaction);
+      const response = await this.getArweave().transactions.post(transaction);
 
       if (response.status !== 200) {
         throw new Error(`Upload failed with status ${response.status}`);
@@ -99,13 +104,13 @@ export class ArweaveService {
   public async downloadFile(transactionId: string): Promise<Blob> {
     try {
       // Get transaction data
-      const data = await this.arweave.transactions.getData(transactionId, {
+      const data = await this.getArweave().transactions.getData(transactionId, {
         decode: true,
         string: false,
       });
 
       // Get transaction metadata to determine content type
-      const transaction = await this.arweave.transactions.get(transactionId);
+      const transaction = await this.getArweave().transactions.get(transactionId);
       const tags = transaction.tags.reduce((acc, tag) => {
         acc[tag.name] = tag.value;
         return acc;
@@ -148,7 +153,7 @@ export class ArweaveService {
     transactionId: string
   ): Promise<{ confirmed: boolean; blockHeight?: number }> {
     try {
-      const status = await this.arweave.transactions.getStatus(transactionId);
+      const status = await this.getArweave().transactions.getStatus(transactionId);
 
       return {
         confirmed: status.confirmed !== null,
@@ -168,8 +173,8 @@ export class ArweaveService {
    */
   public async estimateCost(bytes: number): Promise<string> {
     try {
-      const winston = await this.arweave.transactions.getPrice(bytes);
-      const ar = this.arweave.ar.winstonToAr(winston);
+      const winston = await this.getArweave().transactions.getPrice(bytes);
+      const ar = this.getArweave().ar.winstonToAr(winston);
       return ar;
     } catch (error) {
       console.error('Error estimating cost:', error);
