@@ -22,57 +22,57 @@ export function Pricing() {
 
   const tiers: PricingTier[] = [
     {
-      name: 'Free',
+      name: 'Personal',
       price: '$0',
       period: 'forever',
-      description: 'Perfect for personal use with basic check-in requirements.',
+      description: 'Protect your essential information and give your family basic access.',
       features: [
-        'Up to 5 secrets',
+        'Up to 5 protected assets',
         'Use your own storage solution',
-        'Email notifications for check-ins',
-        'Up to 10 notification contacts',
-        'Fixed check-in intervals (7 or 30 days)',
-        'QR code generation and scanning',
+        'Email notifications for wellness check-ins',
+        'Up to 10 trusted family members or advisors',
+        'Standard check-in intervals (7 or 30 days)',
+        'QR code generation for easy recovery',
         'Community support'
       ],
-      buttonText: 'Get Started',
+      buttonText: 'Start Protecting',
       buttonLink: '/signup'
     },
     {
-      name: 'Lite',
+      name: 'Family Legacy',
       price: '$29',
       period: 'one-time',
-      description: 'Great for securing critical secrets with permanent storage.',
+      description: 'Secure your wealth and estate with permanent, multi-generational storage.',
       features: [
-        'Everything in Free, plus:',
-        'Up to 10 secrets (10MB each)',
-        'Permanent Arweave storage',
+        'Everything in Personal, plus:',
+        'Up to 10 protected assets (10MB each)',
+        'Permanent blockchain storage (lasts forever)',
         'Self-hosted storage option',
-        'More check-in options (7, 15 or 30 days)',
-        'Up to 10 notification contacts',
-        'Basic email support'
+        'Flexible check-in schedules (7, 15 or 30 days)',
+        'Up to 20 trusted contacts (executors, family, advisors)',
+        'Email support for estate planning questions'
       ],
-      buttonText: user ? 'Choose Lite' : 'Sign up',
+      buttonText: user ? 'Secure Your Legacy' : 'Sign up',
       buttonLink: user ? '/checkout/lite' : '/signup',
       isPopular: true
     },
     {
-      name: 'Unlimited',
+      name: 'Comprehensive Estate',
       price: '$99',
       period: 'per year',
-      description: 'Advanced features for businesses and power users.',
+      description: 'Complete wealth protection for families and businesses with complex estates.',
       features: [
-        'Everything in Lite, plus:',
-        'Unlimited secrets',
+        'Everything in Family Legacy, plus:',
+        'Unlimited protected assets',
         'Up to 5GB total storage',
-        'Support for encrypted videos',
-        'Custom check-in intervals and times',
-        'Up to 100 notification contacts',
-        'Enterprise cloud backup',
-        'Priority support',
-        'Detailed audit logs'
+        'Support for encrypted video wills and messages',
+        'Custom check-in schedules tailored to your needs',
+        'Up to 200 beneficiaries and trusted contacts',
+        'Enterprise-grade cloud backup',
+        'Priority support with estate planning guidance',
+        'Detailed audit logs for compliance'
       ],
-      buttonText: user ? 'Choose Unlimited' : 'Sign up',
+      buttonText: user ? 'Protect Your Estate' : 'Sign up',
       buttonLink: user ? '/checkout/unlimited' : '/signup'
     }
   ];
@@ -226,20 +226,20 @@ export function Pricing() {
   return (
     <div className="bg-gray-50">
       <SEO
-        title="Pricing Plans - Secure Information Storage"
-        description="Choose the perfect plan for your secure information storage needs. From free personal use to enterprise-grade storage with permanent Arweave backup."
+        title="Legacy Protection Plans - Secure Your Family's Future"
+        description="Protect your wealth and estate for your family. Choose from Personal, Family Legacy, or Comprehensive Estate plans with permanent storage and bank-grade security."
         keywords={[
           ...keywordCategories.storage,
-          'pricing',
-          'subscription plans',
-          'free plan',
-          'lite plan',
-          'unlimited plan',
-          'arweave storage',
-          'enterprise storage',
+          'estate planning pricing',
+          'legacy protection plans',
+          'wealth protection cost',
+          'family legacy plan',
+          'digital estate planning',
+          'inheritance planning',
+          'asset protection pricing',
           'permanent storage',
-          'secure backup',
-          'digital legacy pricing'
+          'secure estate backup',
+          'family trust pricing'
         ]}
         type="product"
         additionalMetaTags={[
@@ -250,42 +250,47 @@ export function Pricing() {
       />
       <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center">
-          <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
-            Simple, Transparent Pricing
+        <div className="text-center mb-16">
+          <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl lg:text-5xl">
+            Protect Your Legacy at Any Budget
           </h2>
-          <p className="mt-4 text-xl text-gray-600">
-            Choose the perfect plan for your security needs
+          <p className="mt-6 max-w-3xl mx-auto text-xl text-gray-600 leading-relaxed">
+            Transparent pricing for peace of mind—choose the plan that protects your family's future
           </p>
         </div>
 
         {/* Pricing Cards */}
-        <div className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           {tiers.map((tier) => (
             <div
               key={tier.name}
-              className={`rounded-lg shadow-lg divide-y divide-gray-200 ${
-                tier.isPopular ? 'border-2 border-indigo-500' : 'border border-gray-200'
+              className={`relative rounded-2xl shadow-xl overflow-hidden transition-all duration-300 hover:shadow-2xl ${
+                tier.isPopular
+                  ? 'border-2 border-legacy-500 transform scale-105'
+                  : 'border border-gray-200 bg-white'
               }`}
             >
-              <div className="p-6">
+              {tier.isPopular && (
+                <div className="absolute top-0 right-0 left-0 h-2 bg-gradient-to-r from-legacy-500 to-legacy-600"></div>
+              )}
+              <div className={`p-8 ${tier.isPopular ? 'bg-gradient-to-br from-legacy-50 to-white' : ''}`}>
                 {tier.isPopular && (
-                  <span className="inline-flex px-4 py-1 rounded-full text-sm font-semibold tracking-wide uppercase bg-indigo-100 text-indigo-600 mb-4">
-                    Most Popular
+                  <span className="inline-flex px-4 py-1 rounded-full text-sm font-bold tracking-wide uppercase bg-legacy-500 text-white mb-4 shadow-sm">
+                    ⭐ Most Popular for Families
                   </span>
                 )}
-                <h3 className="text-2xl font-semibold text-gray-900">{tier.name}</h3>
-                <p className="mt-4">
-                  <span className="text-4xl font-extrabold text-gray-900">{tier.price}</span>
-                  <span className="text-base font-medium text-gray-500">/{tier.period}</span>
-                </p>
-                <p className="mt-4 text-sm text-gray-500">{tier.description}</p>
+                <h3 className="text-2xl font-bold text-gray-900">{tier.name}</h3>
+                <div className="mt-6">
+                  <span className="text-5xl font-extrabold text-navy-900">{tier.price}</span>
+                  <span className="text-lg font-medium text-gray-600">/{tier.period}</span>
+                </div>
+                <p className="mt-4 text-base text-gray-600 leading-relaxed">{tier.description}</p>
                 <Link
                   to={tier.buttonLink}
-                  className={`mt-8 block w-full py-3 px-6 rounded-md text-center font-medium ${
+                  className={`mt-8 block w-full py-4 px-6 rounded-lg text-center font-semibold transition-all duration-200 ${
                     tier.isPopular
-                      ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                      : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                      ? 'bg-gradient-to-r from-navy-700 to-navy-900 text-white hover:from-navy-800 hover:to-navy-950 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
+                      : 'bg-navy-700 text-white hover:bg-navy-800 shadow-md hover:shadow-lg'
                   }`}
                 >
                   {tier.buttonText}
@@ -330,13 +335,13 @@ export function Pricing() {
                     Features
                   </th>
                   <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 bg-gray-50">
-                    Free
+                    Personal
                   </th>
                   <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 bg-gray-50">
-                    <span className="text-indigo-600">★</span> Lite
+                    <span className="text-legacy-600">★</span> Family Legacy
                   </th>
                   <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 bg-gray-50">
-                    Unlimited
+                    Comprehensive Estate
                   </th>
                 </tr>
               </thead>
@@ -417,11 +422,11 @@ export function Pricing() {
 
         {/* Perfect For Section */}
         <div className="mt-16 bg-white rounded-lg shadow-sm p-8">
-          <h3 className="text-xl font-semibold text-gray-900 mb-4">Perfect For</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <h3 className="text-2xl font-bold text-gray-900 mb-6 text-center">Who Trusts Lightkpr to Protect Their Legacy?</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <div className="flex items-start">
               <svg
-                className="h-6 w-6 text-indigo-500 mt-1"
+                className="h-6 w-6 text-navy-600 mt-1"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -430,19 +435,19 @@ export function Pricing() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth={2}
-                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
                 />
               </svg>
               <div className="ml-4">
-                <h4 className="text-lg font-medium text-gray-900">Digital Assets</h4>
-                <p className="mt-2 text-sm text-gray-500">
-                  Securely save cryptocurrency keys and digital asset credentials
+                <h4 className="text-lg font-medium text-gray-900">Cryptocurrency Investors</h4>
+                <p className="mt-2 text-sm text-gray-600">
+                  Ensure your family can access your Bitcoin, Ethereum, and digital assets if something happens to you
                 </p>
               </div>
             </div>
             <div className="flex items-start">
               <svg
-                className="h-6 w-6 text-indigo-500 mt-1"
+                className="h-6 w-6 text-navy-600 mt-1"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -451,19 +456,61 @@ export function Pricing() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth={2}
-                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
                 />
               </svg>
               <div className="ml-4">
-                <h4 className="text-lg font-medium text-gray-900">Password Management</h4>
-                <p className="mt-2 text-sm text-gray-500">
-                  Ideal for KeePassXC backups and team password handoffs
+                <h4 className="text-lg font-medium text-gray-900">Estate Planning Families</h4>
+                <p className="mt-2 text-sm text-gray-600">
+                  Securely store wills, trusts, and legal documents for executors and beneficiaries to access when needed
                 </p>
               </div>
             </div>
             <div className="flex items-start">
               <svg
-                className="h-6 w-6 text-indigo-500 mt-1"
+                className="h-6 w-6 text-navy-600 mt-1"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
+              </svg>
+              <div className="ml-4">
+                <h4 className="text-lg font-medium text-gray-900">Business Owners</h4>
+                <p className="mt-2 text-sm text-gray-600">
+                  Protect business continuity plans, ownership documents, and critical credentials for succession planning
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start">
+              <svg
+                className="h-6 w-6 text-navy-600 mt-1"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                />
+              </svg>
+              <div className="ml-4">
+                <h4 className="text-lg font-medium text-gray-900">Multi-Generational Wealth Families</h4>
+                <p className="mt-2 text-sm text-gray-600">
+                  Ensure wealth and values pass seamlessly to children, grandchildren, and future generations
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start">
+              <svg
+                className="h-6 w-6 text-navy-600 mt-1"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -476,9 +523,30 @@ export function Pricing() {
                 />
               </svg>
               <div className="ml-4">
-                <h4 className="text-lg font-medium text-gray-900">Legal Documents</h4>
-                <p className="mt-2 text-sm text-gray-500">
-                  Secure storage for legal documents and business continuity plans
+                <h4 className="text-lg font-medium text-gray-900">Estate Attorneys & Financial Advisors</h4>
+                <p className="mt-2 text-sm text-gray-600">
+                  Recommend a secure solution to clients for storing sensitive estate planning documents and credentials
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start">
+              <svg
+                className="h-6 w-6 text-navy-600 mt-1"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                />
+              </svg>
+              <div className="ml-4">
+                <h4 className="text-lg font-medium text-gray-900">Parents & Guardians</h4>
+                <p className="mt-2 text-sm text-gray-600">
+                  Protect your children's future by securely storing guardianship documents, insurance policies, and financial information
                 </p>
               </div>
             </div>

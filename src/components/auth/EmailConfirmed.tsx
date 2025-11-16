@@ -13,7 +13,7 @@ export function EmailConfirmed() {
           <div className="mt-8 flex justify-center">
             <Link
               to="/signin"
-              className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-navy-600 hover:bg-navy-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-500"
             >
               Sign in to your account
             </Link>
@@ -22,7 +22,7 @@ export function EmailConfirmed() {
             Need help? {' '}
             <a
               href="mailto:support@lightkpr.com"
-              className="font-medium text-indigo-600 hover:text-indigo-500"
+              className="font-medium text-navy-600 hover:text-navy-500"
             >
               Contact support
             </a>
