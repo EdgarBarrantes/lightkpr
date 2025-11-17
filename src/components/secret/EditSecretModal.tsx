@@ -11,6 +11,7 @@ interface EditSecretModalProps {
 export function EditSecretModal({ secret, onClose, onSave }: EditSecretModalProps) {
   const [description, setDescription] = useState(secret.description);
   const [checkInInterval, setCheckInInterval] = useState(secret.check_in_interval);
+  const [gracePeriodDays, setGracePeriodDays] = useState(secret.grace_period_days || 7);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,7 +25,8 @@ export function EditSecretModal({ secret, onClose, onSave }: EditSecretModalProp
         .from('secrets')
         .update({
           description,
-          check_in_interval: `${checkInInterval} days`
+          check_in_interval: `${checkInInterval} days`,
+          grace_period_days: gracePeriodDays
         })
         .eq('id', secret.id);
 
@@ -94,6 +96,25 @@ export function EditSecretModal({ secret, onClose, onSave }: EditSecretModalProp
             />
             <p className="mt-1 text-sm text-gray-500">
               How often you need to check in (1-365 days)
+            </p>
+          </div>
+
+          <div>
+            <label htmlFor="grace_period" className="block text-sm font-medium text-gray-700">
+              Grace Period (days)
+            </label>
+            <input
+              type="number"
+              id="grace_period"
+              value={gracePeriodDays}
+              onChange={(e) => setGracePeriodDays(parseInt(e.target.value) || 0)}
+              min="0"
+              max="365"
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-navy-500 focus:border-navy-500 sm:text-sm"
+              required
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              Buffer period after missed check-in before automatic release (0-365 days)
             </p>
           </div>
 

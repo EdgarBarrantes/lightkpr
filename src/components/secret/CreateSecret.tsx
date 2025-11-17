@@ -64,6 +64,7 @@ export function CreateSecret() {
   const [totalShares, setTotalShares] = useState(3);
   const [threshold, setThreshold] = useState(2);
   const [checkInInterval, setCheckInInterval] = useState(30);
+  const [gracePeriodDays, setGracePeriodDays] = useState(7);
   const [shares, setShares] = useState<SharePair[]>([]);
   
   // Updated state for file upload
@@ -240,6 +241,7 @@ export function CreateSecret() {
         threshold,
         verification_hash: key,
         check_in_interval: checkInInterval,
+        grace_period_days: gracePeriodDays,
         last_check_in: new Date().toISOString(),
         storage_types: selectedStorages.map(s => s.id),
         has_files: fileURLs.length > 0
@@ -568,6 +570,27 @@ export function CreateSecret() {
                   value={checkInInterval}
                   onChange={(e) => setCheckInInterval(parseInt(e.target.value))}
                 />
+                <p className="mt-1 text-xs text-gray-500">
+                  How often you need to check in to keep this secret from being released
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="gracePeriod" className="block text-sm font-medium text-gray-700">
+                  Grace Period (days)
+                </label>
+                <input
+                  type="number"
+                  id="gracePeriod"
+                  min="0"
+                  max="365"
+                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-navy-500 focus:border-navy-500 sm:text-sm"
+                  value={gracePeriodDays}
+                  onChange={(e) => setGracePeriodDays(parseInt(e.target.value))}
+                />
+                <p className="mt-1 text-xs text-gray-500">
+                  Buffer period after missed check-in before automatic release. You'll receive warnings during this time.
+                </p>
               </div>
             </div>
 
