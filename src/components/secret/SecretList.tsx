@@ -4,15 +4,33 @@ import { supabase } from '../../config/supabase';
 import { Secret } from '../../types';
 import { useAuth } from '../../hooks/useAuth';
 import { EditSecretModal } from './EditSecretModal';
+import { EmergencyReleaseModal } from './EmergencyReleaseModal';
 
 interface SecretDetailsModalProps {
   secret: Secret;
   onClose: () => void;
+  onRefresh: () => void;
 }
 
-function SecretDetailsModal({ secret, onClose }: SecretDetailsModalProps) {
+function SecretDetailsModal({ secret, onClose, onRefresh }: SecretDetailsModalProps) {
+  const [showEmergencyRelease, setShowEmergencyRelease] = useState(false);
   const nextCheckIn = new Date(secret.last_check_in);
   nextCheckIn.setDate(nextCheckIn.getDate() + secret.check_in_interval);
+
+  const handleEmergencyRelease = () => {
+    onRefresh();
+    // The modal will close itself
+  };
+
+  if (showEmergencyRelease) {
+    return (
+      <EmergencyReleaseModal
+        secret={secret}
+        onClose={() => setShowEmergencyRelease(false)}
+        onRelease={handleEmergencyRelease}
+      />
+    );
+  }
 
   return (
     <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4">
@@ -50,16 +68,29 @@ function SecretDetailsModal({ secret, onClose }: SecretDetailsModalProps) {
               <p>Interval: Every {secret.check_in_interval} days</p>
               <p>Last Check-in: {new Date(secret.last_check_in).toLocaleString()}</p>
               <p>Next Check-in: {nextCheckIn.toLocaleString()}</p>
+              {secret.grace_period_days !== undefined && (
+                <p>Grace Period: {secret.grace_period_days} days</p>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-6 space-y-3">
           <button
             onClick={onClose}
             className="w-full inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-navy-600 hover:bg-navy-700"
           >
             Close
+          </button>
+
+          <button
+            onClick={() => setShowEmergencyRelease(true)}
+            className="w-full inline-flex justify-center items-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+          >
+            <svg className="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            🚨 Emergency Release
           </button>
         </div>
       </div>
@@ -248,6 +279,7 @@ export function SecretList() {
         <SecretDetailsModal
           secret={selectedSecret}
           onClose={() => setSelectedSecret(null)}
+          onRefresh={fetchSecrets}
         />
       )}
 
