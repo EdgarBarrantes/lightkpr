@@ -25,6 +25,9 @@ import { SecuritySettings } from './components/account/SecuritySettings';
 import { ContactManagement } from './components/contacts/ContactManagement';
 import { NotificationHistory } from './components/notifications/NotificationHistory';
 import { NotificationSettings } from './components/notifications/NotificationSettings';
+import { AdminRoute } from './components/admin/AdminRoute';
+import { AdminDashboard } from './components/admin/AdminDashboard';
+import { UserManagement } from './components/admin/UserManagement';
 import { NotFound } from './components/NotFound';
 import { ScrollToTop } from './components/common/ScrollToTop';
 
@@ -172,6 +175,26 @@ function App() {
               element={
                 <ProtectedRoute>
                   <NotificationSettings />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <AdminDashboard />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/users"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <UserManagement />
+                  </AdminRoute>
                 </ProtectedRoute>
               }
             />
