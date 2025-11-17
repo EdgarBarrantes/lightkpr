@@ -10,6 +10,7 @@ import { CreateSecret } from './components/secret/CreateSecret';
 import { PublicCreateSecret } from './components/secret/PublicCreateSecret';
 import { RecoverSecret } from './components/secret/RecoverSecret';
 import { useAuth } from './hooks/useAuth';
+import { ThemeProvider } from './hooks/useTheme';
 import { Instructions } from './components/Instructions';
 import { Welcome } from './components/Welcome';
 import { Pricing } from './components/Pricing';
@@ -36,7 +37,8 @@ function App() {
 
   return (
     <HelmetProvider>
-      <Router>
+      <ThemeProvider>
+        <Router>
         <ScrollToTop />
         <Layout>
           <Routes>
@@ -202,7 +204,8 @@ function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Layout>
-      </Router>
+        </Router>
+      </ThemeProvider>
     </HelmetProvider>
   );
 }

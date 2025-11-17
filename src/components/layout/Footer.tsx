@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 export function Footer() {
   return (
-    <footer className="bg-white border-t border-gray-200">
+    <footer className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
       <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Product Info */}
@@ -14,25 +14,25 @@ export function Footer() {
                 alt="Lightkpr - Legacy Protection"
                 className="h-8 w-8 mr-2"
               />
-              <span className="text-xl font-bold text-navy-700">
+              <span className="text-xl font-bold text-navy-700 dark:text-navy-400">
                 Lightkpr
               </span>
             </Link>
-            <p className="mt-4 text-sm text-gray-600">
+            <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
               Protect your legacy and secure your family's future with bank-grade security and multi-generational wealth protection.
             </p>
           </div>
 
           {/* Product Links */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-400 tracking-wider uppercase">
+            <h3 className="text-sm font-semibold text-gray-400 dark:text-gray-500 tracking-wider uppercase">
               Product
             </h3>
             <ul className="mt-4 space-y-4">
               <li>
                 <Link
                   to="/how-it-works"
-                  className="text-base text-gray-500 hover:text-gray-900"
+                  className="text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                 >
                   How it works
                 </Link>
@@ -40,7 +40,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/pricing"
-                  className="text-base text-gray-500 hover:text-gray-900"
+                  className="text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                 >
                   Pricing
                 </Link>
@@ -48,7 +48,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/restore"
-                  className="text-base text-gray-500 hover:text-gray-900"
+                  className="text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                 >
                   Restore Beacon
                 </Link>
@@ -58,7 +58,7 @@ export function Footer() {
 
           {/* Support Links */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-400 tracking-wider uppercase">
+            <h3 className="text-sm font-semibold text-gray-400 dark:text-gray-500 tracking-wider uppercase">
               Support
             </h3>
             <ul className="mt-4 space-y-4">
@@ -67,7 +67,7 @@ export function Footer() {
                   href="https://github.com/edgarbarrantes/lightkpr/issues"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-base text-gray-500 hover:text-gray-900"
+                  className="text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                 >
                   Report an Issue
                 </a>
@@ -77,7 +77,7 @@ export function Footer() {
                   href="https://github.com/edgarbarrantes/lightkpr"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-base text-gray-500 hover:text-gray-900"
+                  className="text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                 >
                   Documentation
                 </a>
@@ -85,7 +85,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/faq"
-                  className="text-base text-gray-500 hover:text-gray-900"
+                  className="text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                 >
                   FAQ
                 </Link>
@@ -95,14 +95,14 @@ export function Footer() {
 
           {/* Legal Links */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-400 tracking-wider uppercase">
+            <h3 className="text-sm font-semibold text-gray-400 dark:text-gray-500 tracking-wider uppercase">
               Legal
             </h3>
             <ul className="mt-4 space-y-4">
               <li>
                 <Link
                   to="/privacy"
-                  className="text-base text-gray-500 hover:text-gray-900"
+                  className="text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                 >
                   Privacy Policy
                 </Link>
@@ -110,7 +110,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/terms"
-                  className="text-base text-gray-500 hover:text-gray-900"
+                  className="text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                 >
                   Terms of Service
                 </Link>
@@ -118,7 +118,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/refund-policy"
-                  className="text-base text-gray-500 hover:text-gray-900"
+                  className="text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                 >
                   Refund Policy
                 </Link>
@@ -128,13 +128,13 @@ export function Footer() {
         </div>
 
         {/* Social Links & Copyright */}
-        <div className="mt-8 border-t border-gray-200 pt-8 md:flex md:items-center md:justify-between">
+        <div className="mt-8 border-t border-gray-200 dark:border-gray-700 pt-8 md:flex md:items-center md:justify-between">
           <div className="flex space-x-6 md:order-2">
             <a
               href="https://github.com/edgar/lightkpr"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-gray-500"
+              className="text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400"
             >
               <span className="sr-only">GitHub</span>
               <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
@@ -149,7 +149,7 @@ export function Footer() {
               href="https://twitter.com/edgarbarrantes"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-gray-500"
+              className="text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400"
             >
               <span className="sr-only">Twitter</span>
               <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
@@ -157,7 +157,7 @@ export function Footer() {
               </svg>
             </a>
           </div>
-          <p className="mt-8 text-base text-gray-400 md:mt-0 md:order-1">
+          <p className="mt-8 text-base text-gray-400 dark:text-gray-500 md:mt-0 md:order-1">
             &copy; {new Date().getFullYear()} LightKPR. All rights reserved.
           </p>
         </div>
