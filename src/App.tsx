@@ -22,6 +22,7 @@ import { Billing } from './components/billing/Billing';
 import { StorageOptions } from './components/storage/StorageOptions';
 import { AccountSettings } from './components/account/AccountSettings';
 import { SecuritySettings } from './components/account/SecuritySettings';
+import { ContactManagement } from './components/contacts/ContactManagement';
 import { NotFound } from './components/NotFound';
 import { ScrollToTop } from './components/common/ScrollToTop';
 
@@ -145,6 +146,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <StorageOptions />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/contacts"
+              element={
+                <ProtectedRoute>
+                  <ContactManagement />
                 </ProtectedRoute>
               }
             />

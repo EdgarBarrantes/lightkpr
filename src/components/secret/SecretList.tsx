@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../config/supabase';
 import { Secret } from '../../types';
 import { useAuth } from '../../hooks/useAuth';
+import { EditSecretModal } from './EditSecretModal';
 
 interface SecretDetailsModalProps {
   secret: Secret;
@@ -72,6 +73,7 @@ export function SecretList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSecret, setSelectedSecret] = useState<Secret | null>(null);
+  const [editingSecret, setEditingSecret] = useState<Secret | null>(null);
   const [checkingIn, setCheckingIn] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
 
@@ -208,13 +210,19 @@ export function SecretList() {
                     </div>
                   </div>
                 </div>
-                <div className="flex space-x-4">
+                <div className="flex space-x-2">
                   <button
                     onClick={() => handleCheckIn(secret.id)}
                     disabled={checkingIn === secret.id}
                     className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-navy-700 bg-navy-100 hover:bg-navy-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {checkingIn === secret.id ? 'Checking In...' : 'Check In'}
+                  </button>
+                  <button
+                    onClick={() => setEditingSecret(secret)}
+                    className="inline-flex items-center px-3 py-1 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                  >
+                    Edit
                   </button>
                   <button
                     onClick={() => setSelectedSecret(secret)}
@@ -240,6 +248,14 @@ export function SecretList() {
         <SecretDetailsModal
           secret={selectedSecret}
           onClose={() => setSelectedSecret(null)}
+        />
+      )}
+
+      {editingSecret && (
+        <EditSecretModal
+          secret={editingSecret}
+          onClose={() => setEditingSecret(null)}
+          onSave={fetchSecrets}
         />
       )}
     </div>
