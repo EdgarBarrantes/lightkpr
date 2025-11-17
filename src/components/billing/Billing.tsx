@@ -1,11 +1,47 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { getPaymentHistory, getActiveSubscription } from '../../lib/payment';
+
+interface PaymentRecord {
+  id: string;
+  created_at: string;
+  plan_type: string;
+  amount: number;
+  currency: string;
+  status: string;
+}
 
 export function Billing() {
   const { user } = useAuth();
-  const currentPlan = user?.user_metadata?.plan || 'free';
-  const nextBillingDate = user?.user_metadata?.nextBillingDate;
+  const [paymentHistory, setPaymentHistory] = useState<PaymentRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [subscription, setSubscription] = useState<any>(null);
+
+  useEffect(() => {
+    async function fetchData() {
+      if (!user) return;
+
+      try {
+        const [history, activeSub] = await Promise.all([
+          getPaymentHistory(user.id),
+          getActiveSubscription(user.id)
+        ]);
+
+        setPaymentHistory(history);
+        setSubscription(activeSub);
+      } catch (error) {
+        console.error('Error fetching billing data:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchData();
+  }, [user]);
+
+  const currentPlan = subscription?.plan_type || user?.user_metadata?.plan || 'free';
+  const nextBillingDate = subscription?.expires_at || user?.user_metadata?.nextBillingDate;
 
   return (
     <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
@@ -77,12 +113,43 @@ export function Billing() {
                           </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                          {/* TODO: Integrate with payment history from backend */}
-                          <tr>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500" colSpan={4}>
-                              No payment history available
-                            </td>
-                          </tr>
+                          {loading ? (
+                            <tr>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center" colSpan={4}>
+                                Loading payment history...
+                              </td>
+                            </tr>
+                          ) : paymentHistory.length === 0 ? (
+                            <tr>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center" colSpan={4}>
+                                No payment history available
+                              </td>
+                            </tr>
+                          ) : (
+                            paymentHistory.map((payment) => (
+                              <tr key={payment.id}>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                  {new Date(payment.created_at).toLocaleDateString()}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {payment.plan_type.charAt(0).toUpperCase() + payment.plan_type.slice(1)} Plan
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                  ${payment.amount.toFixed(2)} {payment.currency}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                    payment.status === 'completed' ? 'bg-green-100 text-green-800' :
+                                    payment.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                                    payment.status === 'failed' ? 'bg-red-100 text-red-800' :
+                                    'bg-gray-100 text-gray-800'
+                                  }`}>
+                                    {payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))
+                          )}
                         </tbody>
                       </table>
                     </div>

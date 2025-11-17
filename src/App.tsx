@@ -20,6 +20,8 @@ import { FAQ } from './components/FAQ';
 import { Checkout } from './components/payment/Checkout';
 import { Billing } from './components/billing/Billing';
 import { StorageOptions } from './components/storage/StorageOptions';
+import { AccountSettings } from './components/account/AccountSettings';
+import { SecuritySettings } from './components/account/SecuritySettings';
 import { NotFound } from './components/NotFound';
 import { ScrollToTop } from './components/common/ScrollToTop';
 
@@ -111,6 +113,22 @@ function App() {
               element={
                 <ProtectedRoute>
                   <Checkout />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/account"
+              element={
+                <ProtectedRoute>
+                  <AccountSettings />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/account/security"
+              element={
+                <ProtectedRoute>
+                  <SecuritySettings />
                 </ProtectedRoute>
               }
             />

@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js';
-import type { 
+import type {
   PayPalScriptOptions,
   CreateOrderActions,
   OnApproveActions
 } from '@paypal/paypal-js';
 import { useAuth } from '../../hooks/useAuth';
+import { processPayment } from '../../lib/payment';
 
 interface Plan {
   id: string;
@@ -119,11 +120,25 @@ export function Checkout() {
                         ]
                       });
                     }}
-                    onApprove={async (_data, actions: OnApproveActions) => {
-                      if (actions.order) {
-                        const order = await actions.order.capture();
-                        // TODO: Call your backend to upgrade the user's account
-                        setSuccess(true);
+                    onApprove={async (data, actions: OnApproveActions) => {
+                      if (actions.order && user) {
+                        try {
+                          const order = await actions.order.capture();
+
+                          // Process payment and activate subscription
+                          await processPayment(user.id, {
+                            orderId: data.orderID,
+                            payerId: data.payerID,
+                            amount: plan.price,
+                            planType: plan.id as 'lite' | 'unlimited',
+                            isSubscription: plan.isSubscription
+                          });
+
+                          setSuccess(true);
+                        } catch (error) {
+                          console.error('Payment processing error:', error);
+                          setError('Payment was successful but account upgrade failed. Please contact support.');
+                        }
                       }
                     }}
                     onError={(err) => {

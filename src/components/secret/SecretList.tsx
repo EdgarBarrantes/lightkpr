@@ -73,6 +73,7 @@ export function SecretList() {
   const [error, setError] = useState<string | null>(null);
   const [selectedSecret, setSelectedSecret] = useState<Secret | null>(null);
   const [checkingIn, setCheckingIn] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   useEffect(() => {
     fetchSecrets();
@@ -112,6 +113,33 @@ export function SecretList() {
       setError('Failed to check in');
     } finally {
       setCheckingIn(null);
+    }
+  };
+
+  const handleDelete = async (secretId: string, description: string) => {
+    // Confirm deletion
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${description}"? This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleting(secretId);
+      const { error } = await supabase
+        .from('secrets')
+        .delete()
+        .eq('id', secretId);
+
+      if (error) throw error;
+
+      // Refresh the secrets list
+      await fetchSecrets();
+    } catch (err) {
+      setError('Failed to delete secret');
+      console.error('Delete error:', err);
+    } finally {
+      setDeleting(null);
     }
   };
 
@@ -193,6 +221,13 @@ export function SecretList() {
                     className="inline-flex items-center px-3 py-1 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
                   >
                     Details
+                  </button>
+                  <button
+                    onClick={() => handleDelete(secret.id, secret.description)}
+                    disabled={deleting === secret.id}
+                    className="inline-flex items-center px-3 py-1 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {deleting === secret.id ? 'Deleting...' : 'Delete'}
                   </button>
                 </div>
               </div>
