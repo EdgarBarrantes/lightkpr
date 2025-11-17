@@ -56,6 +56,13 @@ function AccountPreview({ onClose }: AccountPreviewProps) {
         >
           Billing
         </Link>
+        <Link
+          to="/notifications"
+          onClick={onClose}
+          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+        >
+          Notifications
+        </Link>
       </div>
 
       <div className="border-t py-2">

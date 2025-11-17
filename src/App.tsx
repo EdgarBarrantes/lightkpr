@@ -23,6 +23,8 @@ import { StorageOptions } from './components/storage/StorageOptions';
 import { AccountSettings } from './components/account/AccountSettings';
 import { SecuritySettings } from './components/account/SecuritySettings';
 import { ContactManagement } from './components/contacts/ContactManagement';
+import { NotificationHistory } from './components/notifications/NotificationHistory';
+import { NotificationSettings } from './components/notifications/NotificationSettings';
 import { NotFound } from './components/NotFound';
 import { ScrollToTop } from './components/common/ScrollToTop';
 
@@ -154,6 +156,22 @@ function App() {
               element={
                 <ProtectedRoute>
                   <ContactManagement />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <NotificationHistory />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications/settings"
+              element={
+                <ProtectedRoute>
+                  <NotificationSettings />
                 </ProtectedRoute>
               }
             />
