@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { Link } from 'react-router-dom';
 import { SEO } from '../common/SEO';
+import { SocialLogin } from './SocialLogin';
 
 interface SignInState {
   email: string;
@@ -150,6 +151,8 @@ export function SignIn() {
               </button>
             </div>
           </form>
+
+          <SocialLogin mode="signin" />
         </div>
       </div>
     </>
