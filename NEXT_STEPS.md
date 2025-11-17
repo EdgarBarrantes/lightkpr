@@ -1,7 +1,7 @@
 # LightKPR - Next Steps & Deployment Guide
 
 **Last Updated:** 2025-11-17
-**Session:** Implementation Phase 2 - Email, Share Assignment, and Admin Panel
+**Session:** Implementation Phase 3 - Email, Share Assignment, Admin Panel, and OAuth
 
 ---
 
@@ -48,11 +48,52 @@ This document outlines the next steps needed to deploy and complete the LightKPR
   - Audit logging system
   - Admin session tracking
 
+### Phase 3 - OAuth Social Login
+- ✅ **Social Authentication**
+  - Google OAuth integration
+  - Apple Sign In integration
+  - Microsoft/Azure AD integration
+  - GitHub OAuth integration
+  - SocialLogin reusable component
+  - Automatic account linking by email
+  - Complete setup documentation (OAUTH_SETUP.md)
+
 ---
 
 ## 🚀 Immediate Next Steps (Required for Production)
 
-### 1. Run Database Migrations
+### 1. Configure OAuth Providers (Optional but Recommended)
+
+OAuth social login significantly improves user experience and conversion rates. Follow the guide in `OAUTH_SETUP.md`:
+
+**Quick Setup for Each Provider:**
+
+1. **Google OAuth** (15 minutes):
+   - Create OAuth app in [Google Cloud Console](https://console.cloud.google.com/)
+   - Add redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
+   - Get Client ID and Secret
+   - Add to Supabase Dashboard → Authentication → Providers → Google
+
+2. **Apple Sign In** (20 minutes):
+   - Create Services ID in [Apple Developer](https://developer.apple.com/)
+   - Generate private key (.p8 file)
+   - Configure in Supabase with Services ID, Key ID, and Team ID
+
+3. **Microsoft/Azure** (15 minutes):
+   - Register app in [Azure Portal](https://portal.azure.com/)
+   - Add API permissions: email, openid, profile
+   - Get Application ID and Client Secret
+   - Add to Supabase with tenant set to `common`
+
+4. **GitHub OAuth** (10 minutes):
+   - Create OAuth App in [GitHub Settings](https://github.com/settings/developers)
+   - Add callback URL
+   - Get Client ID and Secret
+   - Add to Supabase
+
+**See `OAUTH_SETUP.md` for detailed step-by-step instructions.**
+
+### 2. Run Database Migrations
 
 Run all migrations in order in your Supabase SQL Editor:
 
@@ -91,7 +132,7 @@ SELECT EXISTS (
 );
 ```
 
-### 2. Deploy Edge Functions
+### 3. Deploy Edge Functions
 
 Follow the guide in `EDGE_FUNCTIONS_DEPLOY.md`, but here's the quick version:
 
@@ -114,7 +155,7 @@ supabase functions deploy process-notifications
 supabase functions list
 ```
 
-### 3. Configure Email Service (Resend)
+### 4. Configure Email Service (Resend)
 
 1. **Sign up for Resend:**
    - Go to https://resend.com
@@ -145,7 +186,7 @@ supabase functions list
    supabase secrets set EMAIL_FROM="LightKPR <noreply@yourdomain.com>"
    ```
 
-### 4. Set Up Cron Jobs for Notifications
+### 5. Set Up Cron Jobs for Notifications
 
 **Option A: Using Supabase pg_cron (Recommended)**
 
@@ -210,7 +251,7 @@ Add these secrets to your GitHub repository:
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
 
-### 5. Create First Admin User
+### 6. Create First Admin User
 
 Run this in Supabase SQL Editor:
 
@@ -235,7 +276,7 @@ VALUES (
 );
 ```
 
-### 6. Test End-to-End Workflows
+### 7. Test End-to-End Workflows
 
 **Test 1: Contact Management**
 1. Log in to your account
@@ -272,6 +313,16 @@ VALUES (
 3. Complete PayPal checkout
 4. Verify subscription is activated
 5. Check `/account/billing` for payment history
+
+**Test 6: OAuth Social Login** (if configured)
+1. Sign out if logged in
+2. Go to `/signin`
+3. Click "Continue with Google" (or any configured provider)
+4. Authorize the app
+5. Verify redirect to `/beacons`
+6. Verify user is authenticated
+7. Sign out and try signing in again with same provider
+8. Verify returning user flow works
 
 ---
 
