@@ -1,12 +1,14 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import { Billing } from '../Billing';
 import { useAuth } from '../../../hooks/useAuth';
+import { getPaymentHistory, getActiveSubscription } from '../../../lib/payment';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import type { User } from '@supabase/supabase-js';
 import type { AuthError } from '@supabase/supabase-js';
 
 vi.mock('../../../hooks/useAuth');
+vi.mock('../../../lib/payment');
 vi.mock('react-router-dom', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to}>{children}</a>
@@ -38,6 +40,8 @@ describe('Billing', () => {
 
   beforeEach(() => {
     vi.mocked(useAuth).mockReturnValue(mockAuthValue);
+    vi.mocked(getPaymentHistory).mockResolvedValue([]);
+    vi.mocked(getActiveSubscription).mockResolvedValue(null);
   });
 
   it('renders billing page with header and description', () => {
@@ -56,12 +60,15 @@ describe('Billing', () => {
     expect(changePlanButton).toHaveAttribute('href', '/pricing');
   });
 
-  it('displays payment history section with empty state', () => {
+  it('displays payment history section with empty state', async () => {
     render(<Billing />);
-    
+
     const historySection = screen.getByRole('heading', { name: /payment history/i }).closest('div');
     expect(historySection).toBeInTheDocument();
-    expect(screen.getByText(/no payment history available/i)).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByText(/no payment history available/i)).toBeInTheDocument();
+    });
   });
 
   it('handles basic plan display', () => {
