@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../config/supabase';
+import { TwoFactorSetup } from '../auth/TwoFactorSetup';
 
 export function SecuritySettings() {
   const { user } = useAuth();
@@ -179,31 +180,8 @@ export function SecuritySettings() {
         </div>
 
         {/* Two-Factor Authentication */}
-        <div className="mt-6 bg-white shadow overflow-hidden sm:rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900">
-              Two-Factor Authentication
-            </h3>
-            <div className="mt-5">
-              <p className="text-sm text-gray-500 mb-4">
-                Add an extra layer of security to your account by enabling two-factor authentication.
-              </p>
-              <div className="rounded-md bg-gray-50 p-4">
-                <div className="flex">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm text-gray-700">
-                      Two-factor authentication is coming soon and will provide enhanced security for your account.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div className="mt-6">
+          <TwoFactorSetup />
         </div>
 
         {/* Security Recommendations */}
