@@ -290,7 +290,7 @@ export function RecoverSecret() {
       <div className="max-w-4xl mx-auto p-4 space-y-8">
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold text-gray-900">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
               Restore Beacon
             </h2>
             <button
@@ -302,7 +302,7 @@ export function RecoverSecret() {
           </div>
 
           {isScanning ? (
-            <div className={`relative ${!isCameraReady ? 'min-h-[400px] bg-gray-100 animate-pulse rounded-lg' : ''}`}>
+            <div className={`relative ${!isCameraReady ? 'min-h-[400px] bg-gray-100 dark:bg-gray-800 animate-pulse rounded-lg' : ''}`}>
               <Scanner
                 onScan={handleScan}
                 onError={handleScanError}
@@ -332,13 +332,13 @@ export function RecoverSecret() {
             <div>
               <label
                 htmlFor="shareInput"
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >
                 Enter Share JSON
               </label>
               <textarea
                 id="shareInput"
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-navy-500 focus:border-navy-500 sm:text-sm"
+                className="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-navy-500 focus:border-navy-500 sm:text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
                 rows={3}
                 onChange={handleShareInput}
                 placeholder='Paste a share JSON here (e.g., {"keyShare": "...", "secretShare": "..."})'
@@ -349,7 +349,7 @@ export function RecoverSecret() {
           {/* Display added shares */}
           {shares.length > 0 && (
             <div className="space-y-2">
-              <h3 className="text-sm font-medium text-gray-700">
+              <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Added Shares ({shares.length}):
               </h3>
               <div className="grid gap-2">
@@ -358,19 +358,19 @@ export function RecoverSecret() {
                   return (
                     <div
                       key={index}
-                      className="flex justify-between items-center p-3 bg-gray-50 rounded-md"
+                      className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-md"
                     >
                       <div className="space-y-1">
-                        <span className="text-sm font-medium">
+                        <span className="text-sm font-medium text-gray-900 dark:text-white">
                           Share #{index + 1}
                         </span>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
                           Key and Secret share pair added
                         </div>
                       </div>
                       <button
                         onClick={() => removeShare(index)}
-                        className="text-red-600 hover:text-red-800"
+                        className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300"
                       >
                         Remove
                       </button>
@@ -397,39 +397,39 @@ export function RecoverSecret() {
 
         {/* Recovered secret */}
         {recoveredSecret && (
-          <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-md space-y-4">
+          <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-md space-y-4">
             <div className="flex justify-between items-start">
-              <h3 className="text-sm font-medium text-green-800">
+              <h3 className="text-sm font-medium text-green-800 dark:text-green-200">
                 Recovered Secret:
               </h3>
               <button
                 onClick={handleCopyRaw}
-                className="text-sm text-green-700 hover:text-green-900"
+                className="text-sm text-green-700 dark:text-green-300 hover:text-green-900 dark:hover:text-green-100"
               >
                 Copy Secret Only
               </button>
             </div>
-            <div className="bg-white rounded-md p-4 overflow-x-auto">
-              <pre className="text-sm text-gray-800 whitespace-pre-wrap">
+            <div className="bg-white dark:bg-gray-800 rounded-md p-4 overflow-x-auto">
+              <pre className="text-sm text-gray-800 dark:text-gray-100 whitespace-pre-wrap">
                 {JSON.stringify(formatSecretContent(recoveredSecret), null, 2)}
               </pre>
             </div>
             {(() => {
               const formatted = formatSecretContent(recoveredSecret);
               return formatted.fileURLs.length > 0 && (
-                <div className="bg-white rounded-md p-4">
-                  <h4 className="text-sm font-medium text-gray-900 mb-2">Associated Files:</h4>
+                <div className="bg-white dark:bg-gray-800 rounded-md p-4">
+                  <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Associated Files:</h4>
                   <div className="space-y-2">
                     {formatted.fileURLs.map((url: string, index: number) => {
                       const isArweave = isArweaveUrl(url);
                       const isDownloading = downloadingFile === url;
 
                       return (
-                        <div key={index} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
+                        <div key={index} className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700 last:border-0">
                           <div className="flex-1 mr-4">
-                            <span className="text-sm text-gray-600 break-all">{url}</span>
+                            <span className="text-sm text-gray-600 dark:text-gray-300 break-all">{url}</span>
                             {isArweave && (
-                              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-navy-100 text-navy-800">
+                              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-navy-100 dark:bg-navy-900 text-navy-800 dark:text-navy-200">
                                 Arweave
                               </span>
                             )}
@@ -437,7 +437,7 @@ export function RecoverSecret() {
                           <div className="flex shrink-0 space-x-2">
                             <button
                               onClick={() => handleCopyURL(url)}
-                              className="text-sm text-navy-600 hover:text-navy-800"
+                              className="text-sm text-navy-600 dark:text-navy-400 hover:text-navy-800 dark:hover:text-navy-300"
                             >
                               Copy URL
                             </button>
@@ -445,7 +445,7 @@ export function RecoverSecret() {
                               <button
                                 onClick={() => handleDownloadArweaveFile(url)}
                                 disabled={isDownloading}
-                                className="text-sm text-green-600 hover:text-green-800 disabled:text-gray-400 disabled:cursor-not-allowed"
+                                className="text-sm text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 disabled:text-gray-400 dark:disabled:text-gray-600 disabled:cursor-not-allowed"
                               >
                                 {isDownloading ? 'Downloading...' : 'Download'}
                               </button>

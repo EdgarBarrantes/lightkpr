@@ -496,21 +496,21 @@ export function Welcome() {
               </div>
 
               {/* Additional trust signals */}
-              <div className="mt-12 flex flex-wrap justify-center items-center gap-8 text-sm text-gray-400">
+              <div className="mt-12 flex flex-wrap justify-center items-center gap-8 text-sm text-gray-600 dark:text-gray-300">
                 <div className="flex items-center gap-2">
-                  <svg className="h-5 w-5 text-trust-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="h-5 w-5 text-trust-600 dark:text-trust-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   <span>No credit card required</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <svg className="h-5 w-5 text-trust-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="h-5 w-5 text-trust-600 dark:text-trust-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   <span>Setup in 5 minutes</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <svg className="h-5 w-5 text-trust-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="h-5 w-5 text-trust-600 dark:text-trust-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   <span>Cancel anytime</span>
