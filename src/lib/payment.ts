@@ -6,6 +6,10 @@ export interface PaymentData {
   amount: number;
   planType: 'lite' | 'unlimited';
   isSubscription: boolean;
+  paymentMethod?: 'paypal' | 'stripe';
+  stripePaymentIntentId?: string;
+  stripeSubscriptionId?: string;
+  stripeCustomerId?: string;
 }
 
 /**
@@ -31,13 +35,25 @@ export async function processPayment(userId: string, paymentData: PaymentData) {
 
     if (existingSubscription) {
       // Update existing subscription
+      const updateData: any = {
+        status: 'active',
+        expires_at: expiresAt,
+        updated_at: new Date().toISOString()
+      };
+
+      // Add payment method specific fields
+      if (paymentData.paymentMethod === 'stripe') {
+        if (paymentData.stripeSubscriptionId) {
+          updateData.stripe_subscription_id = paymentData.stripeSubscriptionId;
+        }
+        if (paymentData.stripeCustomerId) {
+          updateData.stripe_customer_id = paymentData.stripeCustomerId;
+        }
+      }
+
       const { data: updatedSubscription, error: updateError } = await supabase
         .from('subscriptions')
-        .update({
-          status: 'active',
-          expires_at: expiresAt,
-          updated_at: new Date().toISOString()
-        })
+        .update(updateData)
         .eq('id', existingSubscription.id)
         .select('id')
         .single();
@@ -46,18 +62,32 @@ export async function processPayment(userId: string, paymentData: PaymentData) {
       subscriptionId = updatedSubscription.id;
     } else {
       // Create new subscription
+      const insertData: any = {
+        user_id: userId,
+        plan_type: paymentData.planType,
+        status: 'active',
+        amount_paid: paymentData.amount,
+        currency: 'USD',
+        expires_at: expiresAt
+      };
+
+      // Add payment method specific fields
+      if (paymentData.paymentMethod === 'stripe') {
+        if (paymentData.stripeSubscriptionId) {
+          insertData.stripe_subscription_id = paymentData.stripeSubscriptionId;
+        }
+        if (paymentData.stripeCustomerId) {
+          insertData.stripe_customer_id = paymentData.stripeCustomerId;
+        }
+      } else {
+        // PayPal fields
+        insertData.paypal_subscription_id = paymentData.orderId;
+        insertData.paypal_payer_id = paymentData.payerId;
+      }
+
       const { data: newSubscription, error: insertError } = await supabase
         .from('subscriptions')
-        .insert({
-          user_id: userId,
-          plan_type: paymentData.planType,
-          status: 'active',
-          paypal_subscription_id: paymentData.orderId,
-          paypal_payer_id: paymentData.payerId,
-          amount_paid: paymentData.amount,
-          currency: 'USD',
-          expires_at: expiresAt
-        })
+        .insert(insertData)
         .select('id')
         .single();
 
@@ -66,19 +96,29 @@ export async function processPayment(userId: string, paymentData: PaymentData) {
     }
 
     // 2. Record payment in payment history
+    const paymentHistoryData: any = {
+      user_id: userId,
+      subscription_id: subscriptionId,
+      transaction_id: paymentData.stripePaymentIntentId || paymentData.orderId,
+      amount: paymentData.amount,
+      currency: 'USD',
+      status: 'completed',
+      plan_type: paymentData.planType,
+      payment_method: paymentData.paymentMethod || 'paypal'
+    };
+
+    // Add payment method specific fields
+    if (paymentData.paymentMethod === 'stripe') {
+      if (paymentData.stripePaymentIntentId) {
+        paymentHistoryData.stripe_payment_intent_id = paymentData.stripePaymentIntentId;
+      }
+    } else {
+      paymentHistoryData.paypal_order_id = paymentData.orderId;
+    }
+
     const { error: paymentError } = await supabase
       .from('payment_history')
-      .insert({
-        user_id: userId,
-        subscription_id: subscriptionId,
-        transaction_id: paymentData.orderId,
-        paypal_order_id: paymentData.orderId,
-        amount: paymentData.amount,
-        currency: 'USD',
-        status: 'completed',
-        plan_type: paymentData.planType,
-        payment_method: 'paypal'
-      });
+      .insert(paymentHistoryData);
 
     if (paymentError) throw paymentError;
 
