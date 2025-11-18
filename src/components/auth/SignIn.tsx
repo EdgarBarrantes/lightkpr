@@ -48,15 +48,15 @@ export function SignIn() {
           { name: 'googlebot', content: 'noindex, nofollow' }
         ]}
       />
-      <div className="min-h-[calc(100vh-144px)] flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-[calc(100vh-144px)] flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full space-y-8">
           <div>
-            <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+            <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
               Sign in to your account
             </h2>
-            <p className="mt-2 text-center text-sm text-gray-600">
+            <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
               Or{' '}
-              <Link to="/signup" className="font-medium text-navy-600 hover:text-navy-500">
+              <Link to="/signup" className="font-medium text-navy-600 dark:text-navy-400 hover:text-navy-500 dark:hover:text-navy-300">
                 create a new account
               </Link>
             </p>
@@ -73,7 +73,7 @@ export function SignIn() {
                   type="email"
                   autoComplete="email"
                   required
-                  className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-navy-500 focus:border-navy-500 focus:z-10 sm:text-xl"
+                  className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-800 rounded-t-md focus:outline-none focus:ring-navy-500 focus:border-navy-500 focus:z-10 sm:text-xl"
                   placeholder="Email address"
                   value={formState.email}
                   onChange={(e) => setFormState(prev => ({ ...prev, email: e.target.value }))}
@@ -90,7 +90,7 @@ export function SignIn() {
                   type="password"
                   autoComplete="current-password"
                   required
-                  className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-navy-500 focus:border-navy-500 focus:z-10 sm:text-xl"
+                  className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-800 rounded-b-md focus:outline-none focus:ring-navy-500 focus:border-navy-500 focus:z-10 sm:text-xl"
                   placeholder="Password"
                   value={formState.password}
                   onChange={(e) => setFormState(prev => ({ ...prev, password: e.target.value }))}
@@ -103,7 +103,7 @@ export function SignIn() {
               <div className="text-sm">
                 <Link
                   to="/reset-password"
-                  className="font-medium text-navy-600 hover:text-navy-500"
+                  className="font-medium text-navy-600 dark:text-navy-400 hover:text-navy-500 dark:hover:text-navy-300"
                 >
                   Forgot your password?
                 </Link>
@@ -111,15 +111,15 @@ export function SignIn() {
             </div>
 
             {error && (
-              <div className="rounded-md bg-red-50 p-4">
+              <div className="rounded-md bg-red-50 dark:bg-red-900/20 p-4">
                 <div className="flex">
                   <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                    <svg className="h-5 w-5 text-red-400 dark:text-red-500" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                     </svg>
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm text-red-700">
+                    <p className="text-sm text-red-700 dark:text-red-400">
                       {error.message === 'Invalid login credentials'
                         ? 'Invalid email or password'
                         : error.message}
