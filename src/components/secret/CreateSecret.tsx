@@ -6,6 +6,7 @@ import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { PDFService } from '../../services/PDFService';
 import { EncryptionService } from '../../services/EncryptionService';
 import { ArweaveService } from '../../services/ArweaveService';
+import { SupabaseStorageService } from '../../services/SupabaseStorageService';
 import { SharePair } from '../../types/index';
 import { SEO } from '../common/SEO';
 
@@ -13,6 +14,7 @@ const secretSplittingService = new SecretSplittingService();
 const pdfService = new PDFService();
 const encryptionService = new EncryptionService();
 const arweaveService = new ArweaveService();
+const supabaseStorageService = new SupabaseStorageService();
 
 interface StorageOption {
   id: string;
@@ -30,6 +32,13 @@ const storageOptions: StorageOption[] = [
     description: 'Use your own storage solution',
     isPaid: false,
     allowMultipleUrls: true
+  },
+  {
+    id: 'supabase',
+    name: 'Supabase Storage',
+    description: 'Secure cloud storage with automatic encryption',
+    isPaid: false,
+    requiredPlan: undefined
   },
   {
     id: 'arweave',
