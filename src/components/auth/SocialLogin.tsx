@@ -37,18 +37,18 @@ export function SocialLogin({ mode }: SocialLoginProps) {
     <div className="mt-6">
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-gray-300" />
+          <div className="w-full border-t border-gray-300 dark:border-gray-600" />
         </div>
         <div className="relative flex justify-center text-sm">
-          <span className="px-2 bg-white text-gray-500">
+          <span className="px-2 bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400">
             Or {mode === 'signin' ? 'sign in' : 'sign up'} with
           </span>
         </div>
       </div>
 
       {error && (
-        <div className="mt-4 rounded-md bg-red-50 p-4">
-          <p className="text-sm text-red-800">{error}</p>
+        <div className="mt-4 rounded-md bg-red-50 dark:bg-red-900/20 p-4">
+          <p className="text-sm text-red-800 dark:text-red-400">{error}</p>
         </div>
       )}
 
@@ -58,7 +58,7 @@ export function SocialLogin({ mode }: SocialLoginProps) {
           type="button"
           onClick={() => handleSocialLogin('google')}
           disabled={loading !== null}
-          className="w-full inline-flex justify-center items-center py-2.5 px-4 rounded-md shadow-sm bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full inline-flex justify-center items-center py-2.5 px-4 rounded-md shadow-sm bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading === 'google' ? (
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-900"></div>
@@ -111,7 +111,7 @@ export function SocialLogin({ mode }: SocialLoginProps) {
           type="button"
           onClick={() => handleSocialLogin('azure')}
           disabled={loading !== null}
-          className="w-full inline-flex justify-center items-center py-2.5 px-4 rounded-md shadow-sm bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full inline-flex justify-center items-center py-2.5 px-4 rounded-md shadow-sm bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-navy-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading === 'azure' ? (
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-900"></div>
@@ -153,13 +153,13 @@ export function SocialLogin({ mode }: SocialLoginProps) {
         </button>
       </div>
 
-      <p className="mt-4 text-xs text-center text-gray-500">
+      <p className="mt-4 text-xs text-center text-gray-500 dark:text-gray-400">
         By {mode === 'signin' ? 'signing in' : 'signing up'}, you agree to our{' '}
-        <a href="/terms" className="text-navy-600 hover:text-navy-500">
+        <a href="/terms" className="text-navy-600 dark:text-navy-400 hover:text-navy-500 dark:hover:text-navy-300">
           Terms of Service
         </a>{' '}
         and{' '}
-        <a href="/privacy" className="text-navy-600 hover:text-navy-500">
+        <a href="/privacy" className="text-navy-600 dark:text-navy-400 hover:text-navy-500 dark:hover:text-navy-300">
           Privacy Policy
         </a>
       </p>

@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS secret_files (
   content_type TEXT NOT NULL,
 
   -- Storage information
-  storage_type TEXT NOT NULL CHECK (storage_type IN ('self', 'arweave', 'supabase', 'enterprise')),
+  storage_type TEXT NOT NULL CHECK (storage_type IN ('self', 'arweave', 'supabase', 'r2', 'enterprise')),
   storage_path TEXT NOT NULL, -- Path in storage (URL for self/arweave, path for supabase/enterprise)
   is_encrypted BOOLEAN NOT NULL DEFAULT true,
   encryption_key_id TEXT, -- Reference to encryption key if using separate key management
@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS contact_documents (
   content_type TEXT NOT NULL,
 
   -- Storage information
-  storage_type TEXT NOT NULL CHECK (storage_type IN ('self', 'arweave', 'supabase', 'enterprise')),
+  storage_type TEXT NOT NULL CHECK (storage_type IN ('self', 'arweave', 'supabase', 'r2', 'enterprise')),
   storage_path TEXT NOT NULL,
   is_encrypted BOOLEAN NOT NULL DEFAULT true,
 
@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS user_documents (
   content_type TEXT NOT NULL,
 
   -- Storage information
-  storage_type TEXT NOT NULL CHECK (storage_type IN ('self', 'arweave', 'supabase', 'enterprise')),
+  storage_type TEXT NOT NULL CHECK (storage_type IN ('self', 'arweave', 'supabase', 'r2', 'enterprise')),
   storage_path TEXT NOT NULL,
   is_encrypted BOOLEAN NOT NULL DEFAULT true,
 
@@ -218,6 +218,7 @@ CREATE TABLE IF NOT EXISTS storage_usage (
   -- Usage by storage type (bytes)
   total_bytes BIGINT NOT NULL DEFAULT 0,
   supabase_bytes BIGINT NOT NULL DEFAULT 0,
+  r2_bytes BIGINT NOT NULL DEFAULT 0,
   arweave_bytes BIGINT NOT NULL DEFAULT 0,
   enterprise_bytes BIGINT NOT NULL DEFAULT 0,
 
@@ -254,6 +255,7 @@ RETURNS void AS $$
 DECLARE
   v_total_bytes BIGINT;
   v_supabase_bytes BIGINT;
+  v_r2_bytes BIGINT;
   v_arweave_bytes BIGINT;
   v_enterprise_bytes BIGINT;
   v_total_files INTEGER;
@@ -262,10 +264,11 @@ BEGIN
   SELECT
     COALESCE(SUM(file_size), 0),
     COALESCE(SUM(CASE WHEN storage_type = 'supabase' THEN file_size ELSE 0 END), 0),
+    COALESCE(SUM(CASE WHEN storage_type = 'r2' THEN file_size ELSE 0 END), 0),
     COALESCE(SUM(CASE WHEN storage_type = 'arweave' THEN file_size ELSE 0 END), 0),
     COALESCE(SUM(CASE WHEN storage_type = 'enterprise' THEN file_size ELSE 0 END), 0),
     COUNT(*)
-  INTO v_total_bytes, v_supabase_bytes, v_arweave_bytes, v_enterprise_bytes, v_total_files
+  INTO v_total_bytes, v_supabase_bytes, v_r2_bytes, v_arweave_bytes, v_enterprise_bytes, v_total_files
   FROM (
     SELECT file_size, storage_type FROM secret_files WHERE user_id = p_user_id AND NOT is_deleted
     UNION ALL
@@ -279,6 +282,7 @@ BEGIN
     user_id,
     total_bytes,
     supabase_bytes,
+    r2_bytes,
     arweave_bytes,
     enterprise_bytes,
     total_files,
@@ -288,6 +292,7 @@ BEGIN
     p_user_id,
     v_total_bytes,
     v_supabase_bytes,
+    v_r2_bytes,
     v_arweave_bytes,
     v_enterprise_bytes,
     v_total_files,
@@ -297,6 +302,7 @@ BEGIN
   ON CONFLICT (user_id) DO UPDATE SET
     total_bytes = EXCLUDED.total_bytes,
     supabase_bytes = EXCLUDED.supabase_bytes,
+    r2_bytes = EXCLUDED.r2_bytes,
     arweave_bytes = EXCLUDED.arweave_bytes,
     enterprise_bytes = EXCLUDED.enterprise_bytes,
     total_files = EXCLUDED.total_files,

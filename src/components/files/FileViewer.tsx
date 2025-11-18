@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { SupabaseStorageService } from '../../services/SupabaseStorageService';
 import { ArweaveService } from '../../services/ArweaveService';
+import { CloudflareR2Service } from '../../services/CloudflareR2Service';
 import { EncryptionService } from '../../services/EncryptionService';
 import { SecretFile, ContactDocument, UserDocument, formatFileSize, incrementFileAccess } from '../../lib/files';
 
 const supabaseStorageService = new SupabaseStorageService();
 const arweaveService = new ArweaveService();
+const r2Service = new CloudflareR2Service();
 const encryptionService = new EncryptionService();
 
 interface FileViewerProps {
@@ -30,6 +32,9 @@ export function FileViewer({ files, encryptionKey, onDelete, allowDelete = false
       switch (file.storage_type) {
         case 'supabase':
           blob = await supabaseStorageService.downloadFile(file.storage_path);
+          break;
+        case 'r2':
+          blob = await r2Service.downloadFile(file.storage_path);
           break;
         case 'arweave':
           blob = await arweaveService.downloadFile(file.storage_path);

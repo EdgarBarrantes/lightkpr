@@ -10,7 +10,7 @@ export interface SecretFile {
   file_name: string;
   file_size: number;
   content_type: string;
-  storage_type: 'self' | 'arweave' | 'supabase' | 'enterprise';
+  storage_type: 'self' | 'arweave' | 'supabase' | 'r2' | 'enterprise';
   storage_path: string;
   is_encrypted: boolean;
   encryption_key_id?: string;
@@ -33,7 +33,7 @@ export interface ContactDocument {
   file_name: string;
   file_size: number;
   content_type: string;
-  storage_type: 'self' | 'arweave' | 'supabase' | 'enterprise';
+  storage_type: 'self' | 'arweave' | 'supabase' | 'r2' | 'enterprise';
   storage_path: string;
   is_encrypted: boolean;
   document_type?: 'identity' | 'proof_of_relationship' | 'legal' | 'instructions' | 'other';
@@ -54,7 +54,7 @@ export interface UserDocument {
   file_name: string;
   file_size: number;
   content_type: string;
-  storage_type: 'self' | 'arweave' | 'supabase' | 'enterprise';
+  storage_type: 'self' | 'arweave' | 'supabase' | 'r2' | 'enterprise';
   storage_path: string;
   is_encrypted: boolean;
   document_type?: 'profile_photo' | 'will' | 'emergency_card' | 'backup' | 'other';
@@ -75,6 +75,7 @@ export interface StorageUsage {
   user_id: string;
   total_bytes: number;
   supabase_bytes: number;
+  r2_bytes: number;
   arweave_bytes: number;
   enterprise_bytes: number;
   total_files: number;
@@ -98,7 +99,7 @@ export async function saveSecretFile(params: {
   file_name: string;
   file_size: number;
   content_type: string;
-  storage_type: 'self' | 'arweave' | 'supabase' | 'enterprise';
+  storage_type: 'self' | 'arweave' | 'supabase' | 'r2' | 'enterprise';
   storage_path: string;
   is_encrypted?: boolean;
   description?: string;
@@ -194,7 +195,7 @@ export async function saveContactDocument(params: {
   file_name: string;
   file_size: number;
   content_type: string;
-  storage_type: 'self' | 'arweave' | 'supabase' | 'enterprise';
+  storage_type: 'self' | 'arweave' | 'supabase' | 'r2' | 'enterprise';
   storage_path: string;
   is_encrypted?: boolean;
   document_type?: 'identity' | 'proof_of_relationship' | 'legal' | 'instructions' | 'other';
@@ -257,7 +258,7 @@ export async function saveUserDocument(params: {
   file_name: string;
   file_size: number;
   content_type: string;
-  storage_type: 'self' | 'arweave' | 'supabase' | 'enterprise';
+  storage_type: 'self' | 'arweave' | 'supabase' | 'r2' | 'enterprise';
   storage_path: string;
   is_encrypted?: boolean;
   document_type?: 'profile_photo' | 'will' | 'emergency_card' | 'backup' | 'other';

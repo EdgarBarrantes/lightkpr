@@ -7,6 +7,7 @@ import { PDFService } from '../../services/PDFService';
 import { EncryptionService } from '../../services/EncryptionService';
 import { ArweaveService } from '../../services/ArweaveService';
 import { SupabaseStorageService } from '../../services/SupabaseStorageService';
+import { CloudflareR2Service } from '../../services/CloudflareR2Service';
 import { SharePair } from '../../types/index';
 import { SEO } from '../common/SEO';
 
@@ -15,6 +16,7 @@ const pdfService = new PDFService();
 const encryptionService = new EncryptionService();
 const arweaveService = new ArweaveService();
 const supabaseStorageService = new SupabaseStorageService();
+const r2Service = new CloudflareR2Service();
 
 interface StorageOption {
   id: string;
@@ -37,6 +39,13 @@ const storageOptions: StorageOption[] = [
     id: 'supabase',
     name: 'Supabase Storage',
     description: 'Secure cloud storage with automatic encryption',
+    isPaid: false,
+    requiredPlan: undefined
+  },
+  {
+    id: 'r2',
+    name: 'Cloudflare R2',
+    description: 'Zero egress fees, 40% cheaper than S3 - Best value!',
     isPaid: false,
     requiredPlan: undefined
   },

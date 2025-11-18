@@ -29,6 +29,8 @@ import { NotificationSettings } from './components/notifications/NotificationSet
 import { AdminRoute } from './components/admin/AdminRoute';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { UserManagement } from './components/admin/UserManagement';
+import { AdminUserManagement } from './components/admin/AdminUserManagement';
+import { AuditLogs } from './components/admin/AuditLogs';
 import { NotFound } from './components/NotFound';
 import { ScrollToTop } from './components/common/ScrollToTop';
 
@@ -196,6 +198,26 @@ function App() {
                 <ProtectedRoute>
                   <AdminRoute>
                     <UserManagement />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/admins"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <AdminUserManagement />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/audit-logs"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <AuditLogs />
                   </AdminRoute>
                 </ProtectedRoute>
               }
