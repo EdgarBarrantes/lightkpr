@@ -65,10 +65,10 @@ export function Pricing() {
         'Everything in Family Legacy, plus:',
         'Unlimited protected assets',
         'Up to 5GB total storage',
-        'Support for encrypted video wills and messages',
-        'Custom check-in schedules tailored to your needs',
+        'Permanent blockchain storage for all assets',
+        'Flexible check-in schedules (7, 15 or 30 days)',
         'Up to 200 beneficiaries and trusted contacts',
-        'Enterprise-grade cloud backup',
+        'Enterprise-grade permanent storage',
         'Priority support with estate planning guidance',
         'Detailed audit logs for compliance'
       ],
@@ -132,13 +132,6 @@ export function Pricing() {
           premium: true,
           tooltip: "Store secrets permanently on the Arweave blockchain. Once stored, your data cannot be deleted or modified, ensuring long-term preservation."
         },
-        {
-          name: "Enterprise Cloud Storage",
-          free: false,
-          lite: false,
-          premium: true,
-          tooltip: "AWS-powered enterprise-grade storage with automatic backups, high availability, and enhanced security measures."
-        },
       ],
     },
     {
@@ -148,15 +141,15 @@ export function Pricing() {
           name: "Check-in Intervals",
           free: "7 or 30 days",
           lite: "7, 15 or 30 days",
-          premium: "Custom intervals & times",
-          tooltip: "How often you need to check in to confirm you're still managing your secrets. Premium allows for fully customizable intervals and specific check-in times."
+          premium: "7, 15 or 30 days",
+          tooltip: "How often you need to check in to confirm you're still managing your secrets. Choose from flexible preset intervals that fit your needs."
         },	
         {
-          name: "Instant contact notification available (1 day cooldown)",
+          name: "Emergency Release (instant notification)",
           free: false,
           lite: true,
           premium: true,
-          tooltip: "Ability to instantly notify contacts in case of emergency, with a 24-hour cooldown period to prevent accidental triggers."
+          tooltip: "Immediately release all shares to your contacts in case of emergency. One-time use per beacon to prevent accidental triggers."
         },
         {
           name: "Notification Contacts",
@@ -171,13 +164,6 @@ export function Pricing() {
           lite: true,
           premium: true,
           tooltip: "Automated email notifications for missed check-ins, successful check-ins, and when secrets are ready to be shared."
-        },
-        {
-          name: "Custom Check-in Times",
-          free: false,
-          lite: false,
-          premium: true,
-          tooltip: "Set specific times of day for check-ins, allowing you to align them with your daily routine or business hours."
         },
       ],
     },

@@ -62,7 +62,7 @@ export function FAQ() {
               <strong>Family Legacy plan:</strong> Wills, trusts, deeds, financial accounts, and more—up to 10MB per asset with permanent blockchain storage
             </li>
             <li>
-              <strong>Comprehensive Estate plan:</strong> Everything including video wills, family messages, business documents—up to 5GB total with enterprise-grade backup
+              <strong>Comprehensive Estate plan:</strong> Everything including family messages, business documents, estate plans—up to 5GB total with permanent blockchain storage
             </li>
           </ul>
         </div>
