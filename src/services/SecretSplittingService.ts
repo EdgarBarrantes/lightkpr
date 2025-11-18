@@ -12,8 +12,8 @@ export class SecretSplittingService {
     numShares: number,
     threshold: number
   ): Promise<SharePair[]> {
-    this.validateInputs(encryptedSecret, numShares, threshold);
-    this.validateInputs(encryptionKey, numShares, threshold);
+    this.validateInputs(encryptedSecret, numShares, threshold, 'secret');
+    this.validateInputs(encryptionKey, numShares, threshold, 'key');
 
     // Split the encrypted secret
     const secretUint8Array = new TextEncoder().encode(encryptedSecret);
@@ -31,14 +31,26 @@ export class SecretSplittingService {
     const sharePairs = await Promise.all(secretShares.map(async (secretShare: Uint8Array, index: number) => {
       const secretBase64 = this.arrayBufferToBase64(secretShare);
       const keyBase64 = this.arrayBufferToBase64(keyShares[index]);
-      
+
       const shareData = JSON.stringify({
         secretShare: secretBase64,
         keyShare: keyBase64
       });
-      
-      const qrCode = await this.generateQR(shareData);
-      
+
+      // Try to generate QR code, but it may fail for large shares (ML-KEM)
+      let qrCode = '';
+      try {
+        // QR codes have a practical limit of ~2KB. Check size before attempting
+        if (shareData.length <= 2000) {
+          qrCode = await this.generateQR(shareData);
+        } else {
+          // Data too large for QR code - will use PDF/JSON export only
+          console.warn(`Share ${index + 1} is too large for QR code (${shareData.length} bytes). Use PDF or JSON export.`);
+        }
+      } catch (error) {
+        console.warn(`Failed to generate QR code for share ${index + 1}:`, error);
+      }
+
       return {
         index,
         secretShare: secretBase64,
@@ -115,10 +127,11 @@ export class SecretSplittingService {
   public validateInputs(
     secret: string,
     totalShares: number,
-    threshold: number
+    threshold: number,
+    type: 'secret' | 'key' = 'secret'
   ): void {
     if (!secret || secret.trim().length === 0) {
-      throw new Error('Secret cannot be empty');
+      throw new Error(`${type === 'secret' ? 'Secret' : 'Encryption key'} cannot be empty`);
     }
 
     if (totalShares < 2) {
@@ -133,9 +146,12 @@ export class SecretSplittingService {
       throw new Error('Threshold cannot be greater than total shares');
     }
 
-    if (secret.length > 1000) {
-      throw new Error('Secret is too long (max 1000 characters)');
+    // Only validate secret size, not key size (ML-KEM keys can be large)
+    if (type === 'secret' && secret.length > 10000) {
+      throw new Error('Secret is too long (max 10000 characters)');
     }
+
+    // Keys can be any size (ML-KEM-1024 keys are ~4224 base64 chars)
   }
 
   /**

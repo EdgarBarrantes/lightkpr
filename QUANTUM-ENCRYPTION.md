@@ -168,6 +168,31 @@ Quantum-resistant encryption has some performance overhead:
 
 **Note**: These are approximate values. Actual performance depends on your device and secret size.
 
+## Share Size and QR Code Limitations
+
+### Share Sizes
+
+Due to the larger key sizes in ML-KEM, shares are significantly larger than AES-GCM shares:
+
+| Algorithm | Secret Key Size | Encrypted Data | Total Share Size | QR Code Support |
+|-----------|----------------|----------------|------------------|-----------------|
+| AES-GCM | 32 bytes | ~500 bytes | ~600 bytes | ✅ Yes |
+| ML-KEM-768 | 2,400 bytes | ~500 bytes | ~3-4 KB | ❌ No |
+| ML-KEM-1024 | 3,168 bytes | ~500 bytes | ~4-5 KB | ❌ No |
+
+### QR Code Limitations
+
+QR codes have a practical maximum capacity of approximately 2,000 bytes with high error correction. Since ML-KEM shares are 3-5 KB, they **cannot be encoded in QR codes**.
+
+**Implementation:**
+- For AES-GCM: QR codes are generated normally
+- For ML-KEM: QR code generation is skipped, users must use PDF or JSON export
+
+**User Experience:**
+- When ML-KEM is selected, the UI displays a placeholder message instead of a QR code
+- Users are instructed to download PDF files or copy JSON text
+- Recovery via manual JSON input works identically for all algorithms
+
 ## Migration from Existing Secrets
 
 ### Backward Compatibility
@@ -201,6 +226,69 @@ psql -f supabase-migration-quantum.sql
 
 This will add the necessary columns without affecting existing data.
 
+## Implementation Details
+
+### Validation Changes
+
+The original Shamir Secret Sharing service had a 1,000 character limit on secrets and keys. This was removed for encryption keys to support ML-KEM:
+
+```typescript
+// src/services/SecretSplittingService.ts
+public validateInputs(
+  secret: string,
+  totalShares: number,
+  threshold: number,
+  type: 'secret' | 'key' = 'secret'
+): void {
+  // ... validation code ...
+
+  // Only validate secret size, not key size (ML-KEM keys can be large)
+  if (type === 'secret' && secret.length > 10000) {
+    throw new Error('Secret is too long (max 10000 characters)');
+  }
+
+  // Keys can be any size (ML-KEM-1024 keys are ~4224 base64 chars)
+}
+```
+
+### QR Code Generation
+
+QR code generation is now conditional based on share size:
+
+```typescript
+// Try to generate QR code, but it may fail for large shares (ML-KEM)
+let qrCode = '';
+try {
+  // QR codes have a practical limit of ~2KB. Check size before attempting
+  if (shareData.length <= 2000) {
+    qrCode = await this.generateQR(shareData);
+  } else {
+    // Data too large for QR code - will use PDF/JSON export only
+    console.warn(`Share ${index + 1} is too large for QR code`);
+  }
+} catch (error) {
+  console.warn(`Failed to generate QR code for share ${index + 1}:`, error);
+}
+```
+
+### UI Updates
+
+The CreateSecret component now handles missing QR codes gracefully:
+
+```tsx
+{share.qrCode ? (
+  <img src={share.qrCode} alt="QR Code" className="w-64 h-64" />
+) : (
+  <div className="w-64 h-64 flex items-center justify-center bg-gray-100 ...">
+    <div className="text-center p-4">
+      <p>QR Code Too Large</p>
+      <p>Quantum-resistant shares are too large for QR codes.</p>
+      <p>Use PDF or JSON export instead.</p>
+    </div>
+  </div>
+)}
+```
+
 ## Testing
 
 The implementation includes:
@@ -208,6 +296,8 @@ The implementation includes:
 - Automatic algorithm detection
 - Graceful fallback to AES-GCM for legacy secrets
 - Error handling for invalid shares
+- Share size validation and QR code conditional generation
+- UI handling for large shares without QR codes
 
 ## References
 
