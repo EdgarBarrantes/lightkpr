@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { EncryptionService } from '../../services/EncryptionService';
+import { ArweaveService } from '../../services/ArweaveService';
 import { useLocation } from 'react-router-dom';
 import { SEO } from '../common/SEO';
 import { keywordCategories } from '../../config/seo';
@@ -18,6 +19,7 @@ interface FormattedSecret {
 
 const secretSplittingService = new SecretSplittingService();
 const encryptionService = new EncryptionService();
+const arweaveService = new ArweaveService();
 
 export function RecoverSecret() {
   const [shares, setShares] = useState<string[]>([]);
@@ -27,6 +29,7 @@ export function RecoverSecret() {
   const [isScanning, setIsScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
   const [isCameraReady, setIsCameraReady] = useState(false);
+  const [downloadingFile, setDownloadingFile] = useState<string | null>(null);
   const location = useLocation();
 
   // Stop scanning when component unmounts or route changes
@@ -215,6 +218,58 @@ export function RecoverSecret() {
     }
   };
 
+  /**
+   * Checks if a URL is an Arweave URL
+   */
+  const isArweaveUrl = (url: string): boolean => {
+    return url.startsWith('arweave://') || url.startsWith('https://arweave.net/');
+  };
+
+  /**
+   * Extracts transaction ID from Arweave URL
+   */
+  const extractArweaveTransactionId = (url: string): string => {
+    if (url.startsWith('arweave://')) {
+      return url.replace('arweave://', '');
+    }
+    if (url.startsWith('https://arweave.net/')) {
+      return url.replace('https://arweave.net/', '');
+    }
+    return url;
+  };
+
+  /**
+   * Downloads a file from Arweave
+   */
+  const handleDownloadArweaveFile = async (url: string) => {
+    try {
+      setDownloadingFile(url);
+      const transactionId = extractArweaveTransactionId(url);
+
+      // Download file from Arweave
+      const blob = await arweaveService.downloadFile(transactionId);
+
+      // Create download link
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = `arweave-file-${transactionId.substring(0, 8)}.dat`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(downloadUrl);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Failed to download Arweave file:', error);
+      setError(
+        error instanceof Error
+          ? `Failed to download file: ${error.message}`
+          : 'Failed to download file from Arweave'
+      );
+    } finally {
+      setDownloadingFile(null);
+    }
+  };
+
   return (
     <>
       <SEO
@@ -365,17 +420,40 @@ export function RecoverSecret() {
                 <div className="bg-white rounded-md p-4">
                   <h4 className="text-sm font-medium text-gray-900 mb-2">Associated Files:</h4>
                   <div className="space-y-2">
-                    {formatted.fileURLs.map((url: string, index: number) => (
-                      <div key={index} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
-                        <span className="text-sm text-gray-600 break-all mr-4">{url}</span>
-                        <button
-                          onClick={() => handleCopyURL(url)}
-                          className="shrink-0 text-sm text-navy-600 hover:text-navy-800"
-                        >
-                          Copy URL
-                        </button>
-                      </div>
-                    ))}
+                    {formatted.fileURLs.map((url: string, index: number) => {
+                      const isArweave = isArweaveUrl(url);
+                      const isDownloading = downloadingFile === url;
+
+                      return (
+                        <div key={index} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
+                          <div className="flex-1 mr-4">
+                            <span className="text-sm text-gray-600 break-all">{url}</span>
+                            {isArweave && (
+                              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-navy-100 text-navy-800">
+                                Arweave
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex shrink-0 space-x-2">
+                            <button
+                              onClick={() => handleCopyURL(url)}
+                              className="text-sm text-navy-600 hover:text-navy-800"
+                            >
+                              Copy URL
+                            </button>
+                            {isArweave && (
+                              <button
+                                onClick={() => handleDownloadArweaveFile(url)}
+                                disabled={isDownloading}
+                                className="text-sm text-green-600 hover:text-green-800 disabled:text-gray-400 disabled:cursor-not-allowed"
+                              >
+                                {isDownloading ? 'Downloading...' : 'Download'}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               );
