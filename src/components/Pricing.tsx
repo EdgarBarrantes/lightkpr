@@ -224,7 +224,7 @@ export function Pricing() {
   ];
 
   return (
-    <div className="bg-gray-50">
+    <div className="bg-gray-50 dark:bg-gray-900">
       <SEO
         title="Legacy Protection Plans - Secure Your Family's Future"
         description="Protect your wealth and estate for your family. Choose from Personal, Family Legacy, or Comprehensive Estate plans with permanent storage and bank-grade security."
@@ -251,10 +251,10 @@ export function Pricing() {
       <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-16">
-          <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl lg:text-5xl">
+          <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl lg:text-5xl">
             Protect Your Legacy at Any Budget
           </h2>
-          <p className="mt-6 max-w-3xl mx-auto text-xl text-gray-600 leading-relaxed">
+          <p className="mt-6 max-w-3xl mx-auto text-xl text-gray-600 dark:text-gray-300 leading-relaxed">
             Transparent pricing for peace of mind—choose the plan that protects your family's future
           </p>
         </div>
@@ -266,25 +266,25 @@ export function Pricing() {
               key={tier.name}
               className={`relative rounded-2xl shadow-xl overflow-hidden transition-all duration-300 hover:shadow-2xl ${
                 tier.isPopular
-                  ? 'border-2 border-legacy-500 transform scale-105'
-                  : 'border border-gray-200 bg-white'
+                  ? 'border-2 border-legacy-500 dark:border-legacy-400 transform scale-105'
+                  : 'border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800'
               }`}
             >
               {tier.isPopular && (
                 <div className="absolute top-0 right-0 left-0 h-2 bg-gradient-to-r from-legacy-500 to-legacy-600"></div>
               )}
-              <div className={`p-8 ${tier.isPopular ? 'bg-gradient-to-br from-legacy-50 to-white' : ''}`}>
+              <div className={`p-8 ${tier.isPopular ? 'bg-gradient-to-br from-legacy-50 to-white dark:from-gray-800 dark:to-gray-900' : ''}`}>
                 {tier.isPopular && (
                   <span className="inline-flex px-4 py-1 rounded-full text-sm font-bold tracking-wide uppercase bg-legacy-500 text-white mb-4 shadow-sm">
                     ⭐ Most Popular for Families
                   </span>
                 )}
-                <h3 className="text-2xl font-bold text-gray-900">{tier.name}</h3>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{tier.name}</h3>
                 <div className="mt-6">
-                  <span className="text-5xl font-extrabold text-navy-900">{tier.price}</span>
-                  <span className="text-lg font-medium text-gray-600">/{tier.period}</span>
+                  <span className="text-5xl font-extrabold text-navy-900 dark:text-navy-300">{tier.price}</span>
+                  <span className="text-lg font-medium text-gray-600 dark:text-gray-400">/{tier.period}</span>
                 </div>
-                <p className="mt-4 text-base text-gray-600 leading-relaxed">{tier.description}</p>
+                <p className="mt-4 text-base text-gray-600 dark:text-gray-300 leading-relaxed">{tier.description}</p>
                 <Link
                   to={tier.buttonLink}
                   className={`mt-8 block w-full py-4 px-6 rounded-lg text-center font-semibold transition-all duration-200 ${
@@ -296,13 +296,13 @@ export function Pricing() {
                   {tier.buttonText}
                 </Link>
               </div>
-              <div className="px-6 pt-6 pb-8">
-                <h4 className="text-sm font-medium text-gray-900 tracking-wide">Features</h4>
+              <div className="px-6 pt-6 pb-8 bg-white dark:bg-gray-800">
+                <h4 className="text-sm font-medium text-gray-900 dark:text-white tracking-wide">Features</h4>
                 <ul className="mt-4 space-y-4">
                   {tier.features.map((feature, index) => (
                     <li key={index} className="flex items-start">
                       <svg
-                        className="flex-shrink-0 h-5 w-5 text-green-500"
+                        className="flex-shrink-0 h-5 w-5 text-green-500 dark:text-green-400"
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 20 20"
                         fill="currentColor"
@@ -313,7 +313,7 @@ export function Pricing() {
                           clipRule="evenodd"
                         />
                       </svg>
-                      <span className="ml-3 text-sm text-gray-500">{feature}</span>
+                      <span className="ml-3 text-sm text-gray-500 dark:text-gray-400">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -324,46 +324,46 @@ export function Pricing() {
 
         {/* Comparison Table */}
         <div className="mt-16">
-          <h3 className="text-2xl font-bold text-gray-900 text-center mb-8">
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-8">
             Compare Plans in Detail
           </h3>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
+            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
               <thead>
                 <tr>
-                  <th className="py-3 px-6 text-left text-sm font-semibold text-gray-900 bg-gray-50">
+                  <th className="py-3 px-6 text-left text-sm font-semibold text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800">
                     Features
                   </th>
-                  <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 bg-gray-50">
+                  <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800">
                     Personal
                   </th>
-                  <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 bg-gray-50">
-                    <span className="text-legacy-600">★</span> Family Legacy
+                  <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800">
+                    <span className="text-legacy-600 dark:text-legacy-400">★</span> Family Legacy
                   </th>
-                  <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 bg-gray-50">
+                  <th className="py-3 px-6 text-center text-sm font-semibold text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800">
                     Comprehensive Estate
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white">
+              <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
                 {comparisonFeatures.map((section) => (
                   <React.Fragment key={section.category}>
-                    <tr className="bg-gray-50">
+                    <tr className="bg-gray-50 dark:bg-gray-800">
                       <td
                         colSpan={4}
-                        className="py-3 px-6 text-sm font-semibold text-gray-900"
+                        className="py-3 px-6 text-sm font-semibold text-gray-900 dark:text-white"
                       >
                         {section.category}
                       </td>
                     </tr>
                     {section.features.map((feature) => (
                       <tr key={feature.name}>
-                        <td className="py-3 px-6 text-sm text-gray-900">
+                        <td className="py-3 px-6 text-sm text-gray-900 dark:text-white">
                           <Tippy content={feature.tooltip} placement="right" >
                             <div className="cursor-help flex items-center">
                               {feature.name}
                               <svg
-                                className="ml-1 h-4 w-4 text-gray-400"
+                                className="ml-1 h-4 w-4 text-gray-400 dark:text-gray-500"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -378,7 +378,7 @@ export function Pricing() {
                             </div>
                           </Tippy>
                         </td>
-                        <td className="py-3 px-6 text-center text-sm text-gray-500">
+                        <td className="py-3 px-6 text-center text-sm text-gray-500 dark:text-gray-400">
                           {typeof feature.free === 'boolean' ? (
                             feature.free ? (
                               <span className="text-green-500">✓</span>
@@ -389,7 +389,7 @@ export function Pricing() {
                             feature.free
                           )}
                         </td>
-                        <td className="py-3 px-6 text-center text-sm text-gray-500">
+                        <td className="py-3 px-6 text-center text-sm text-gray-500 dark:text-gray-400">
                           {typeof feature.lite === 'boolean' ? (
                             feature.lite ? (
                               <span className="text-green-500">✓</span>
@@ -400,7 +400,7 @@ export function Pricing() {
                             feature.lite
                           )}
                         </td>
-                        <td className="py-3 px-6 text-center text-sm text-gray-500">
+                        <td className="py-3 px-6 text-center text-sm text-gray-500 dark:text-gray-400">
                           {typeof feature.premium === 'boolean' ? (
                             feature.premium ? (
                               <span className="text-green-500">✓</span>
@@ -421,12 +421,12 @@ export function Pricing() {
         </div>
 
         {/* Perfect For Section */}
-        <div className="mt-16 bg-white rounded-lg shadow-sm p-8">
-          <h3 className="text-2xl font-bold text-gray-900 mb-6 text-center">Who Trusts Lightkpr to Protect Their Legacy?</h3>
+        <div className="mt-16 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8">
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 text-center">Who Trusts Lightkpr to Protect Their Legacy?</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <div className="flex items-start">
               <svg
-                className="h-6 w-6 text-navy-600 mt-1"
+                className="h-6 w-6 text-navy-600 dark:text-navy-400 mt-1"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -439,15 +439,15 @@ export function Pricing() {
                 />
               </svg>
               <div className="ml-4">
-                <h4 className="text-lg font-medium text-gray-900">Cryptocurrency Investors</h4>
-                <p className="mt-2 text-sm text-gray-600">
+                <h4 className="text-lg font-medium text-gray-900 dark:text-white">Cryptocurrency Investors</h4>
+                <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
                   Ensure your family can access your Bitcoin, Ethereum, and digital assets if something happens to you
                 </p>
               </div>
             </div>
             <div className="flex items-start">
               <svg
-                className="h-6 w-6 text-navy-600 mt-1"
+                className="h-6 w-6 text-navy-600 dark:text-navy-400 mt-1"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -460,15 +460,15 @@ export function Pricing() {
                 />
               </svg>
               <div className="ml-4">
-                <h4 className="text-lg font-medium text-gray-900">Estate Planning Families</h4>
-                <p className="mt-2 text-sm text-gray-600">
+                <h4 className="text-lg font-medium text-gray-900 dark:text-white">Estate Planning Families</h4>
+                <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
                   Securely store wills, trusts, and legal documents for executors and beneficiaries to access when needed
                 </p>
               </div>
             </div>
             <div className="flex items-start">
               <svg
-                className="h-6 w-6 text-navy-600 mt-1"
+                className="h-6 w-6 text-navy-600 dark:text-navy-400 mt-1"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -481,15 +481,15 @@ export function Pricing() {
                 />
               </svg>
               <div className="ml-4">
-                <h4 className="text-lg font-medium text-gray-900">Business Owners</h4>
-                <p className="mt-2 text-sm text-gray-600">
+                <h4 className="text-lg font-medium text-gray-900 dark:text-white">Business Owners</h4>
+                <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
                   Protect business continuity plans, ownership documents, and critical credentials for succession planning
                 </p>
               </div>
             </div>
             <div className="flex items-start">
               <svg
-                className="h-6 w-6 text-navy-600 mt-1"
+                className="h-6 w-6 text-navy-600 dark:text-navy-400 mt-1"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -502,15 +502,15 @@ export function Pricing() {
                 />
               </svg>
               <div className="ml-4">
-                <h4 className="text-lg font-medium text-gray-900">Multi-Generational Wealth Families</h4>
-                <p className="mt-2 text-sm text-gray-600">
+                <h4 className="text-lg font-medium text-gray-900 dark:text-white">Multi-Generational Wealth Families</h4>
+                <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
                   Ensure wealth and values pass seamlessly to children, grandchildren, and future generations
                 </p>
               </div>
             </div>
             <div className="flex items-start">
               <svg
-                className="h-6 w-6 text-navy-600 mt-1"
+                className="h-6 w-6 text-navy-600 dark:text-navy-400 mt-1"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -523,15 +523,15 @@ export function Pricing() {
                 />
               </svg>
               <div className="ml-4">
-                <h4 className="text-lg font-medium text-gray-900">Estate Attorneys & Financial Advisors</h4>
-                <p className="mt-2 text-sm text-gray-600">
+                <h4 className="text-lg font-medium text-gray-900 dark:text-white">Estate Attorneys & Financial Advisors</h4>
+                <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
                   Recommend a secure solution to clients for storing sensitive estate planning documents and credentials
                 </p>
               </div>
             </div>
             <div className="flex items-start">
               <svg
-                className="h-6 w-6 text-navy-600 mt-1"
+                className="h-6 w-6 text-navy-600 dark:text-navy-400 mt-1"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -544,8 +544,8 @@ export function Pricing() {
                 />
               </svg>
               <div className="ml-4">
-                <h4 className="text-lg font-medium text-gray-900">Parents & Guardians</h4>
-                <p className="mt-2 text-sm text-gray-600">
+                <h4 className="text-lg font-medium text-gray-900 dark:text-white">Parents & Guardians</h4>
+                <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
                   Protect your children's future by securely storing guardianship documents, insurance policies, and financial information
                 </p>
               </div>

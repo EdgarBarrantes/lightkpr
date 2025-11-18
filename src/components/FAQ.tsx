@@ -185,10 +185,10 @@ export function FAQ() {
       />
       <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+          <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl">
             Your Questions About Protecting Your Family's Future
           </h1>
-          <p className="mt-4 text-lg text-gray-600">
+          <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
             Common questions about estate planning, legacy protection, and securing your wealth for the next generation
           </p>
         </div>
@@ -196,11 +196,11 @@ export function FAQ() {
         <div className="mt-12">
           <dl className="space-y-6">
             {faqs.map((faq, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg">
+              <div key={index} className="border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800">
                 <dt className="text-lg">
                   <button
                     onClick={() => toggleFAQ(index)}
-                    className="flex justify-between w-full px-4 py-5 text-left text-gray-900 focus:outline-none"
+                    className="flex justify-between w-full px-4 py-5 text-left text-gray-900 dark:text-white focus:outline-none"
                   >
                     <span className="font-medium">{faq.question}</span>
                     <span className="ml-6 flex-shrink-0">
@@ -215,12 +215,12 @@ export function FAQ() {
                     </span>
                   </button>
                 </dt>
-                <dd 
+                <dd
                   className={`${
                     openIndex === index ? 'block' : 'hidden'
                   } px-4 pb-5`}
                 >
-                  <div className="text-base text-gray-600">
+                  <div className="text-base text-gray-600 dark:text-gray-300">
                     {faq.answer}
                   </div>
                 </dd>
@@ -229,33 +229,33 @@ export function FAQ() {
           </dl>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-gray-200">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Still have questions?</h2>
+        <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Still have questions?</h2>
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-            <div className="bg-gray-50 p-6 rounded-lg">
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Technical Documentation</h3>
-              <p className="text-gray-600 mb-4">
+            <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">Technical Documentation</h3>
+              <p className="text-gray-600 dark:text-gray-300 mb-4">
                 Find detailed technical information about how LightKPR works.
               </p>
               <a
                 href="https://github.com/edgarbarrantes/lightkpr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-navy-600 hover:text-navy-800 font-medium"
+                className="text-navy-600 dark:text-navy-400 hover:text-navy-800 dark:hover:text-navy-300 font-medium"
               >
                 View Documentation →
               </a>
             </div>
-            <div className="bg-gray-50 p-6 rounded-lg">
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Community Support</h3>
-              <p className="text-gray-600 mb-4">
+            <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">Community Support</h3>
+              <p className="text-gray-600 dark:text-gray-300 mb-4">
                 Get help from the community or report issues.
               </p>
               <a
                 href="https://github.com/edgarbarrantes/lightkpr/issues"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-navy-600 hover:text-navy-800 font-medium"
+                className="text-navy-600 dark:text-navy-400 hover:text-navy-800 dark:hover:text-navy-300 font-medium"
               >
                 Visit Support →
               </a>
