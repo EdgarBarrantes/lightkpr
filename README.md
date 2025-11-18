@@ -2,6 +2,12 @@
 
 A secure, privacy-focused dead man's switch implementation using Shamir's Secret Sharing.
 
+## 📚 Documentation
+
+- **[Deployment Guide](DEPLOYMENT.md)** - Complete deployment instructions for Vercel
+- **[Testing Guide](TESTING.md)** - Test cases and validation procedures
+- **README.md** (this file) - Project overview and setup
+
 ## Features
 
 - Split secrets into multiple shares using Shamir's Secret Sharing
@@ -281,8 +287,42 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - Regular security audits
 - Never share all parts with a single person
 
+## Quick Start - Arweave Integration
+
+### ⚡ Enable Arweave in 3 Steps
+
+1. **Add Supabase Service Role Key to Vercel**
+   - Supabase Dashboard → Settings → API → Copy `service_role` key
+   - Vercel Dashboard → Settings → Environment Variables
+   - Add: `SUPABASE_SERVICE_ROLE_KEY` = `[your-service-role-key]`
+   - Apply to: Production, Preview, Development
+
+2. **Verify Arweave Wallet is Configured**
+   - Check Vercel Environment Variables
+   - `ARWEAVE_WALLET_KEY` should already exist (you mentioned it's configured)
+   - If not, see [DEPLOYMENT.md](DEPLOYMENT.md) for wallet setup
+
+3. **Deploy**
+   ```bash
+   git push origin main
+   ```
+   - Vercel auto-deploys
+   - Arweave uploads now enabled for Lite/Unlimited users!
+
+### 🧪 Test It Works
+
+1. Log in with a paid account (Lite or Unlimited)
+2. Create a beacon with Arweave storage
+3. Upload a small test file
+4. Check console for: "Successfully uploaded to Arweave: [txId]"
+
+**See [DEPLOYMENT.md](DEPLOYMENT.md) for complete setup** | **[TESTING.md](TESTING.md) for test cases**
+
+---
+
 ## Acknowledgments
 
 - Inspired by Shamir's Secret Sharing algorithm
 - Built with React and Supabase
 - Uses the Web Crypto API for encryption
+- Powered by Arweave for permanent decentralized storage
