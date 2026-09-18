@@ -1,103 +1,156 @@
 import QRCode from 'qrcode';
 import { split, combine } from 'shamir-secret-sharing';
-import { SharePair } from '../types/index';
+import type { CombinedShares, EncryptionAlgorithm, ShareMetadata, SharePair } from '../types/index';
+
+/** Maximum characters we try to fit into a QR code (error correction level H). */
+const QR_MAX_CHARS = 1800;
+export const MAX_SECRET_LENGTH = 10000;
+export const MIN_SHARES = 2;
+export const MAX_SHARES = 20;
+
+const ALGORITHMS: EncryptionAlgorithm[] = ['AES-GCM', 'ML-KEM-768', 'ML-KEM-1024'];
+
+/** Shape of the JSON document that lives on each printed share / QR code. */
+export interface ShareDocument extends ShareMetadata {
+  v?: number;
+  secretShare: string;
+  keyShare: string;
+}
 
 export class SecretSplittingService {
   /**
-   * Splits a secret and its encryption key into multiple shares using Shamir's Secret Sharing
+   * Splits the encrypted beacon and its key into `numShares` shares of which `threshold`
+   * are needed to restore. Every share carries the metadata needed to decrypt without the
+   * server (algorithm and, for ML-KEM, the public ciphertext).
    */
   public async splitSecretAndKey(
     encryptedSecret: string,
     encryptionKey: string,
     numShares: number,
-    threshold: number
+    threshold: number,
+    metadata: ShareMetadata = { algorithm: 'AES-GCM' }
   ): Promise<SharePair[]> {
     this.validateInputs(encryptedSecret, numShares, threshold, 'secret');
     this.validateInputs(encryptionKey, numShares, threshold, 'key');
 
-    // Split the encrypted secret
-    const secretUint8Array = new TextEncoder().encode(encryptedSecret);
-    const secretShares = await split(secretUint8Array, numShares, threshold);
+    const secretShares = await split(new TextEncoder().encode(encryptedSecret), numShares, threshold);
+    const keyShares = await split(new TextEncoder().encode(encryptionKey), numShares, threshold);
 
-    // Split the encryption key
-    const keyUint8Array = new TextEncoder().encode(encryptionKey);
-    const keyShares = await split(keyUint8Array, numShares, threshold);
-
-    if (!secretShares || !keyShares || secretShares.length === 0 || keyShares.length === 0) {
+    if (!secretShares || !keyShares || secretShares.length !== numShares || keyShares.length !== numShares) {
       throw new Error('Failed to split beacon and key into shares');
     }
 
-    // Generate QR codes for share pairs
-    const sharePairs = await Promise.all(secretShares.map(async (secretShare: Uint8Array, index: number) => {
-      const secretBase64 = this.arrayBufferToBase64(secretShare);
-      const keyBase64 = this.arrayBufferToBase64(keyShares[index]);
-
-      const shareData = JSON.stringify({
-        secretShare: secretBase64,
-        keyShare: keyBase64
-      });
-
-      // Try to generate QR code, but it may fail for large shares (ML-KEM)
-      let qrCode = '';
-      try {
-        // QR codes have a practical limit of ~2KB. Check size before attempting
-        if (shareData.length <= 2000) {
-          qrCode = await this.generateQR(shareData);
-        } else {
-          // Data too large for QR code - will use PDF/JSON export only
-          console.warn(`Share ${index + 1} is too large for QR code (${shareData.length} bytes). Use PDF or JSON export.`);
+    return Promise.all(
+      secretShares.map(async (secretShare: Uint8Array, index: number) => {
+        const document: ShareDocument = {
+          v: 2,
+          secretShare: this.arrayBufferToBase64(secretShare),
+          keyShare: this.arrayBufferToBase64(keyShares[index]),
+          algorithm: metadata.algorithm,
+        };
+        if (metadata.mlkemCiphertext) {
+          document.mlkemCiphertext = metadata.mlkemCiphertext;
         }
-      } catch (error) {
-        console.warn(`Failed to generate QR code for share ${index + 1}:`, error);
-      }
+        const combinedShare = JSON.stringify(document);
 
-      return {
-        index,
-        secretShare: secretBase64,
-        keyShare: keyBase64,
-        combinedShare: shareData,
-        qrCode
-      };
-    }));
+        let qrCode = '';
+        if (combinedShare.length <= QR_MAX_CHARS) {
+          try {
+            qrCode = await this.generateQR(combinedShare);
+          } catch (error) {
+            console.warn(`Failed to generate QR code for share ${index + 1}:`, error);
+          }
+        }
 
-    return sharePairs;
+        return {
+          index,
+          secretShare: document.secretShare,
+          keyShare: document.keyShare,
+          combinedShare,
+          qrCode,
+          algorithm: metadata.algorithm,
+          mlkemCiphertext: metadata.mlkemCiphertext,
+        };
+      })
+    );
+  }
+
+  /** Parses and validates a single share document (JSON text from a QR code or PDF). */
+  public parseShare(text: string): ShareDocument {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text.trim());
+    } catch {
+      throw new Error('Invalid share format');
+    }
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('Invalid share format');
+    }
+    const doc = parsed as Record<string, unknown>;
+    if (typeof doc.secretShare !== 'string' || typeof doc.keyShare !== 'string') {
+      throw new Error('Invalid share format');
+    }
+    const algorithm = (doc.algorithm as EncryptionAlgorithm | undefined) ?? 'AES-GCM';
+    if (!ALGORITHMS.includes(algorithm)) {
+      throw new Error('Unsupported encryption algorithm in share');
+    }
+    if (doc.mlkemCiphertext !== undefined && typeof doc.mlkemCiphertext !== 'string') {
+      throw new Error('Invalid share format');
+    }
+    const result: ShareDocument = {
+      v: typeof doc.v === 'number' ? doc.v : 1,
+      secretShare: doc.secretShare,
+      keyShare: doc.keyShare,
+      algorithm,
+    };
+    if (doc.mlkemCiphertext) {
+      result.mlkemCiphertext = doc.mlkemCiphertext;
+    }
+    return result;
+  }
+
+  /** Canonical JSON for a share, used to de-duplicate shares entered twice. */
+  public canonicalShare(text: string): string {
+    return JSON.stringify(this.parseShare(text));
   }
 
   /**
-   * Combines shares to reconstruct the original beacon and key
+   * Combines share documents back into the encrypted beacon and its key. All shares must
+   * agree on the encryption metadata.
    */
-  public async combineShares(shares: string[]): Promise<{ secret: string; key: string }> {
+  public async combineShares(shares: string[]): Promise<CombinedShares> {
     if (!shares || shares.length === 0) {
       throw new Error('No shares provided');
     }
+    if (shares.length < MIN_SHARES) {
+      throw new Error('At least two shares are required');
+    }
+
+    let documents: ShareDocument[];
+    try {
+      documents = shares.map((s) => this.parseShare(s));
+    } catch {
+      throw new Error('Invalid share format');
+    }
+
+    const first = documents[0];
+    for (const doc of documents) {
+      if (doc.algorithm !== first.algorithm || doc.mlkemCiphertext !== first.mlkemCiphertext) {
+        throw new Error('These shares do not belong to the same beacon');
+      }
+    }
 
     try {
-      // Parse combined shares and separate them into beacon and key shares
-      const secretShares: Uint8Array[] = [];
-      const keyShares: Uint8Array[] = [];
-
-      shares.forEach(share => {
-        try {
-          const parsed = JSON.parse(share);
-          secretShares.push(this.base64ToArrayBuffer(parsed.secretShare));
-          keyShares.push(this.base64ToArrayBuffer(parsed.keyShare));
-        } catch {
-          throw new Error('Invalid share format');
-        }
-      });
-      
-      // Combine the shares
-      const secretBytes = await combine(secretShares);
-      const keyBytes = await combine(keyShares);
-      
+      const secretBytes = await combine(documents.map((d) => this.base64ToArrayBuffer(d.secretShare)));
+      const keyBytes = await combine(documents.map((d) => this.base64ToArrayBuffer(d.keyShare)));
       if (!secretBytes || !keyBytes) {
         throw new Error('Failed to combine shares');
       }
-      
-      // Convert back to string
       return {
         secret: new TextDecoder().decode(secretBytes),
-        key: new TextDecoder().decode(keyBytes)
+        key: new TextDecoder().decode(keyBytes),
+        algorithm: first.algorithm,
+        mlkemCiphertext: first.mlkemCiphertext,
       };
     } catch (error: unknown) {
       console.error('Failed to combine shares:', error);
@@ -105,9 +158,6 @@ export class SecretSplittingService {
     }
   }
 
-  /**
-   * Generates a QR code for a share
-   */
   private async generateQR(share: string): Promise<string> {
     try {
       return await QRCode.toDataURL(share, {
@@ -121,9 +171,7 @@ export class SecretSplittingService {
     }
   }
 
-  /**
-   * Validates the inputs for beacon splitting
-   */
+  /** Validates user input before splitting. */
   public validateInputs(
     secret: string,
     totalShares: number,
@@ -133,30 +181,23 @@ export class SecretSplittingService {
     if (!secret || secret.trim().length === 0) {
       throw new Error(`${type === 'secret' ? 'Secret' : 'Encryption key'} cannot be empty`);
     }
-
-    if (totalShares < 2) {
-      throw new Error('Total shares must be at least 2');
+    if (!Number.isInteger(totalShares) || totalShares < MIN_SHARES) {
+      throw new Error(`Total shares must be at least ${MIN_SHARES}`);
     }
-
-    if (threshold < 2) {
-      throw new Error('Threshold must be at least 2');
+    if (totalShares > MAX_SHARES) {
+      throw new Error(`Total shares cannot exceed ${MAX_SHARES}`);
     }
-
+    if (!Number.isInteger(threshold) || threshold < MIN_SHARES) {
+      throw new Error(`Threshold must be at least ${MIN_SHARES}`);
+    }
     if (threshold > totalShares) {
       throw new Error('Threshold cannot be greater than total shares');
     }
-
-    // Only validate secret size, not key size (ML-KEM keys can be large)
-    if (type === 'secret' && secret.length > 10000) {
-      throw new Error('Secret is too long (max 10000 characters)');
+    if (type === 'secret' && secret.length > MAX_SECRET_LENGTH) {
+      throw new Error(`Secret is too long (max ${MAX_SECRET_LENGTH} characters)`);
     }
-
-    // Keys can be any size (ML-KEM-1024 keys are ~4224 base64 chars)
   }
 
-  /**
-   * Converts an ArrayBuffer to base64 string
-   */
   private arrayBufferToBase64(buffer: Uint8Array): string {
     let binary = '';
     for (let i = 0; i < buffer.length; i++) {
@@ -165,9 +206,6 @@ export class SecretSplittingService {
     return btoa(binary);
   }
 
-  /**
-   * Converts a base64 string to ArrayBuffer
-   */
   private base64ToArrayBuffer(base64: string): Uint8Array {
     const binary = atob(base64);
     const bytes = new Uint8Array(binary.length);

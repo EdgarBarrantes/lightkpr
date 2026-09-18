@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { SupabaseStorageService } from '../../services/SupabaseStorageService';
 import { ArweaveService } from '../../services/ArweaveService';
 import { CloudflareR2Service } from '../../services/CloudflareR2Service';
+import { EncryptionService } from '../../services/EncryptionService';
 import { SecretFile, ContactDocument, UserDocument, formatFileSize, incrementFileAccess } from '../../lib/files';
 
 const supabaseStorageService = new SupabaseStorageService();
 const arweaveService = new ArweaveService();
 const r2Service = new CloudflareR2Service();
+const encryptionService = new EncryptionService();
 
 interface FileViewerProps {
   files: SecretFile[] | ContactDocument[] | UserDocument[];
@@ -48,8 +50,9 @@ export function FileViewer({ files, encryptionKey, onDelete, allowDelete = false
 
       // Decrypt if needed
       if (file.is_encrypted && encryptionKey) {
-        // Binary decryption is not implemented by EncryptionService yet.
-        throw new Error('Encrypted file download is not supported yet');
+        const encryptedArray = new Uint8Array(await blob.arrayBuffer());
+        const decryptedArray = await encryptionService.decryptBytes(encryptedArray, encryptionKey);
+        blob = new Blob([decryptedArray], { type: file.content_type });
       }
 
       // Create download link
