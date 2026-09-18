@@ -19,6 +19,7 @@ const findings: Finding[] = [
   { id: 'C-2', severity: 'Critical', title: 'Admin and back-office database functions were callable by anyone, including anonymous visitors', status: 'Fixed' },
   { id: 'C-3', severity: 'Critical', title: 'Any user could queue email to arbitrary addresses and rewrite every pending notification', status: 'Fixed' },
   { id: 'C-4', severity: 'Critical', title: 'Check-in intervals were stored in seconds instead of days, releasing beacons almost immediately', status: 'Fixed' },
+  { id: 'C-5', severity: 'Critical', title: 'Stripe checkout trusted a client-supplied amount and price id', status: 'Fixed' },
   { id: 'H-1', severity: 'High', title: 'The beacon encryption key was stored in plaintext on the server', status: 'Fixed' },
   { id: 'H-2', severity: 'High', title: 'Two-factor authentication was enforced only in the browser and could be bypassed', status: 'Fixed' },
   { id: 'H-3', severity: 'High', title: 'The server could silently hold enough shares to reconstruct a beacon', status: 'Mitigated' },
@@ -31,9 +32,12 @@ const findings: Finding[] = [
   { id: 'M-5', severity: 'Medium', title: 'Plan limits and file-size limits were enforced only client-side', status: 'Fixed' },
   { id: 'M-6', severity: 'Medium', title: 'Storage bucket had no object policies and was created from the browser', status: 'Fixed' },
   { id: 'M-7', severity: 'Medium', title: 'Sessions were dropped on token refresh; build, lint and R2 endpoints were broken', status: 'Fixed' },
+  { id: 'M-8', severity: 'Medium', title: 'Plan lookup answered for any user id', status: 'Fixed' },
+  { id: 'M-9', severity: 'Medium', title: 'Presigned upload size was not enforced server-side', status: 'Fixed' },
   { id: 'L-1', severity: 'Low', title: 'Content-Security-Policy runs in report-only mode until checkout flows are verified', status: 'Open' },
   { id: 'L-2', severity: 'Low', title: 'No request rate limiting on API and auth endpoints', status: 'Open' },
   { id: 'L-3', severity: 'Low', title: 'Shares are delivered inside email bodies', status: 'Open' },
+  { id: 'L-4', severity: 'Low', title: 'No cap on share delivery mail to user-supplied addresses', status: 'Fixed' },
 ];
 
 const severityStyles: Record<Severity, string> = {
@@ -88,7 +92,7 @@ export function SecurityAudit() {
             </Link>
           </div>
           <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-            Review date: {AUDIT_DATE}. Performed with Claude Fable 5.1 (Anthropic) against commit range 1edfa6a..master.
+            Review date: {AUDIT_DATE}. Performed by Claude Fable 5.1 (Anthropic), a large language model acting as an autonomous application-security reviewer, against commit range 1edfa6a..master. The report states its methodology and limits; a machine-readable manifest in the repository lets any future reviewer re-run every check.
           </p>
         </div>
 

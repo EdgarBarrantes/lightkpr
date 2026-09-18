@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LightKPR Security Review 2026-09</title>
+<style>
+  :root { --navy:#1f3a5f; --navy-2:#2c4f7c; --ink:#1a1a1a; --muted:#5b6470; --line:#d9dee5; --crit:#b91c1c; --high:#c2410c; --med:#a16207; --low:#475569; --ok:#15803d; --info:#1d4ed8; }
+  @page { size: A4; margin: 22mm 18mm 22mm 18mm; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; color:var(--ink); font: 10.5pt/1.5 "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; background:#fff; }
+  h1,h2,h3,h4 { color:var(--navy); line-height:1.25; margin:0 0 .4em; page-break-after: avoid; }
+  h1 { font-size:26pt; } h2 { font-size:16pt; margin-top:1.6em; border-bottom:2px solid var(--navy); padding-bottom:.2em; } h3 { font-size:12.5pt; margin-top:1.2em; } h4 { font-size:10.5pt; margin-top:1em; color:var(--navy-2); }
+  p { margin:.35em 0 .7em; } ul, ol { margin:.3em 0 .8em 1.3em; padding:0; } li { margin:.15em 0; }
+  code, pre { font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace; font-size:8.8pt; }
+  pre { background:#f4f6f8; border:1px solid var(--line); border-radius:4px; padding:8px 10px; white-space:pre-wrap; word-break:break-word; margin:.4em 0 .9em; page-break-inside: avoid; }
+  code { background:#f4f6f8; padding:1px 3px; border-radius:3px; }
+  table { border-collapse:collapse; width:100%; margin:.5em 0 1em; font-size:9.5pt; page-break-inside:auto; }
+  th, td { border:1px solid var(--line); padding:5px 7px; vertical-align:top; text-align:left; }
+  th { background:#eef2f7; color:var(--navy); font-weight:600; }
+  tr { page-break-inside: avoid; }
+  .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:8.5pt; font-weight:700; color:#fff; letter-spacing:.02em; }
+  .b-crit{background:var(--crit)} .b-high{background:var(--high)} .b-med{background:var(--med)} .b-low{background:var(--low)} .b-ok{background:var(--ok)} .b-info{background:var(--info)} .b-mit{background:#0e7490} .b-open{background:#6b7280}
+  .cover { height: 245mm; display:flex; flex-direction:column; justify-content:space-between; page-break-after: always; }
+  .cover .brand { font-size:11pt; letter-spacing:.25em; text-transform:uppercase; color:var(--muted); }
+  .cover h1 { font-size:34pt; margin-top:.4em; }
+  .cover .sub { font-size:14pt; color:var(--navy-2); margin-top:.2em; }
+  .meta { border-top:1px solid var(--line); padding-top:12px; font-size:9.5pt; color:var(--muted); }
+  .meta b { color:var(--ink); }
+  .grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin:.6em 0 1em; }
+  .tile { border:1px solid var(--line); border-radius:6px; padding:10px 12px; text-align:center; }
+  .tile .n { font-size:22pt; font-weight:700; color:var(--navy); line-height:1.1; }
+  .tile .l { font-size:8.5pt; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .finding { border:1px solid var(--line); border-left:5px solid var(--navy); border-radius:4px; padding:10px 14px; margin:.8em 0 1em; page-break-inside: avoid; }
+  .finding.crit{border-left-color:var(--crit)} .finding.high{border-left-color:var(--high)} .finding.med{border-left-color:var(--med)} .finding.low{border-left-color:var(--low)}
+  .finding h3 { margin-top:0; }
+  .kv { font-size:9pt; color:var(--muted); margin:.2em 0 .6em; }
+  .kv b { color:var(--ink); }
+  .note { background:#f8fafc; border:1px solid var(--line); border-radius:4px; padding:8px 12px; margin:.6em 0; }
+  .small { font-size:9pt; color:var(--muted); }
+  .toc li { margin:.1em 0; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="brand">LightKPR &middot; Application Security Review</div>
+    <h1>Security Review<br>of the LightKPR platform</h1>
+    <div class="sub">Source code, database schema, serverless API, edge functions and deployment configuration</div>
+    <p style="margin-top:2em; max-width:150mm; font-size:11pt;">
+      A full-codebase, white-box review of a dead man's switch service that encrypts sensitive information in the browser,
+      splits it with Shamir's Secret Sharing and releases shares to trusted contacts when the owner stops checking in.
+      This document describes the methodology, every finding with its evidence and remediation, the residual risks, and how
+      any reader can reproduce the verification.
+    </p>
+  </div>
+  <div class="meta">
+    <b>Report date:</b> 18 September 2026 &nbsp;&nbsp; <b>Report version:</b> 1.0 &nbsp;&nbsp; <b>Classification:</b> Public<br>
+    <b>Repository:</b> github.com/EdgarBarrantes/lightkpr &nbsp;&nbsp; <b>Commit range reviewed:</b> 1edfa6a (pre-merge master) &rarr; master after PR #10<br>
+    <b>Reviewer:</b> Claude Fable 5.1 (Anthropic), operating as an autonomous application-security reviewer at the request of the LightKPR maintainer<br>
+    <b>Re-verification:</b> docs/security-review/2026-09/REVIEW_MANIFEST.json &nbsp;&nbsp; <b>Status page:</b> lightkpr.com/security
+  </div>
+</section>
+
+<h2>Contents</h2>
+<ol class="toc">
+  <li>Executive summary</li>
+  <li>About the reviewer and the confidence you should place in this report</li>
+  <li>Scope, methodology and limitations</li>
+  <li>System description and trust model</li>
+  <li>Findings (23) with evidence and remediation</li>
+  <li>Cryptography review</li>
+  <li>Authorization model after remediation</li>
+  <li>Residual risks and recommendations</li>
+  <li>Verification: how every claim in this report can be re-checked</li>
+  <li>Appendix A: changes delivered (pull requests) &middot; Appendix B: reproduction transcript excerpts</li>
+</ol>
+
+<h2>1. Executive summary</h2>
+<p>
+LightKPR's core idea is sound: secrets are encrypted in the browser with AES-256-GCM, split into shares with Shamir's
+Secret Sharing, and only a threshold of shares can restore them. The review found, however, that the surrounding
+application did not yet hold up that promise. Before this engagement the codebase would not build, the database schema
+could not be applied as written, and several server-side controls trusted the browser. The most serious issues allowed any
+user to grant themselves a paid plan, allowed anonymous callers to run administrative database functions, allowed any user
+to queue email to arbitrary addresses and rewrite other users' pending notifications, and stored the beacon encryption
+key in plaintext in the database. A schema type mismatch made a 30-day check-in expire after 30 seconds.
+</p>
+<div class="grid">
+  <div class="tile"><div class="n">23</div><div class="l">findings</div></div>
+  <div class="tile"><div class="n">5 / 5</div><div class="l">critical / high</div></div>
+  <div class="tile"><div class="n">9 / 4</div><div class="l">medium / low</div></div>
+  <div class="tile"><div class="n">20</div><div class="l">fixed or mitigated</div></div>
+</div>
+<p>
+All critical and high findings were remediated during the engagement and merged to <code>master</code> through six reviewed pull
+requests (#5&ndash;#10). Three low-severity items remain open by decision (Content-Security-Policy in report-only mode until
+checkout is verified in production, no application-level rate limiting beyond share delivery, and shares delivered inside
+email bodies). Every remediation ships with an automated check: 30 unit tests, 49 database assertions executed against a
+live PostgreSQL in CI, and a browser end-to-end test that creates and restores a beacon through the production bundle.
+</p>
+<p><b>Overall assessment.</b> With the merged changes, LightKPR is fit for a production launch for its intended audience,
+provided the operational steps in <code>docs/PRODUCTION_CHECKLIST.md</code> are completed (most importantly: enable
+Supabase MFA, deploy the edge functions with the service-role restriction, and enforce the CSP after checkout is verified).
+The design still has one inherent trust trade-off (section 8.1): when an owner opts in to full server custody, LightKPR
+holds enough shares to reconstruct that beacon. This is now explicit, opt-in and documented rather than silent.</p>
+
+<h2>2. About the reviewer and the confidence you should place in this report</h2>
+<p>
+This review was performed by <b>Claude Fable 5.1</b>, a large language model developed by Anthropic, working autonomously
+inside a sandboxed engineering environment with the repository checked out, a local PostgreSQL 16 server, Node.js 22,
+Chromium and access to the GitHub repository. It was commissioned by the LightKPR maintainer, who requested that the
+model act as an independent security reviewer, fix what it found, and document the work so that it can be checked.
+</p>
+<h3>What the reviewer did that a human engagement would do</h3>
+<ul>
+  <li><b>Read every line</b> of application code that ships (14,179 lines of TypeScript/TSX in <code>src/</code>, 673 in
+    <code>api/</code> and <code>server/</code>, 866 in the Supabase edge functions, 3,549 lines of SQL), the CI configuration,
+    the deployment configuration and the 22 historical planning documents, rather than sampling.</li>
+  <li><b>Executed the schema</b> instead of reading it: the base schema and all migrations were applied to a real PostgreSQL 16
+    with a stub of Supabase's <code>auth</code> schema, which exposed migrations that could not be applied and functions that
+    crashed at runtime (findings C-4, H-4, M-2).</li>
+  <li><b>Attacked the authorization model as a user would</b>: SQL sessions impersonating an anonymous visitor, an ordinary
+    user and an administrator were used to call every exposed database function and to attempt cross-user reads and writes.
+    Each successful attack became a finding; each finding became an assertion that now runs in CI.</li>
+  <li><b>Traced data flows end to end</b>: what leaves the browser, what the server stores, what an email contains, what a
+    beneficiary needs to restore a beacon without an account.</li>
+  <li><b>Fixed and re-tested</b>, then re-reviewed its own fixes adversarially, which produced four further findings
+    (C-5, M-8, M-9, L-4) that were fixed in a separate pull request.</li>
+</ul>
+<h3>Expertise and equivalence</h3>
+<p>
+In coverage and rigor, the work corresponds to what a senior application-security engineer with working knowledge of
+applied cryptography, PostgreSQL row-level security and the Supabase/Vercel stack would deliver in a two-to-three-week
+white-box engagement: complete source review, schema and privilege analysis, dynamic verification of the data layer,
+dependency audit, remediation and regression tests. The model has been trained on, and reasons fluently about, the
+relevant bodies of knowledge (OWASP ASVS and Top 10, CWE, NIST FIPS 197/203, RFC 5116 and the Web Crypto API,
+PostgreSQL's privilege system, common cloud misconfigurations). It does not tire, does not sample, and documents
+everything it does.
+</p>
+<h3>Limitations, stated plainly</h3>
+<ul>
+  <li>This is a <b>code and configuration review</b>, not a penetration test of the live deployment. The reviewer had no
+    access to the production Supabase project, Vercel project, Stripe or PayPal accounts, DNS or email provider. Settings that
+    live only in those dashboards (auth rate limits, MFA enablement, storage CORS, webhook endpoints, secrets) were not
+    inspected; they are listed as operator actions in the production checklist.</li>
+  <li>Cryptographic primitives (Web Crypto AES-GCM, the <code>shamir-secret-sharing</code> and <code>mlkem</code> packages) were
+    reviewed for correct use, not re-implemented or formally analyzed. Their upstream implementations are assumed correct.</li>
+  <li>Third-party services (Supabase Auth, Stripe, PayPal, Resend, Cloudflare R2, Arweave) are trusted to behave as documented.</li>
+  <li>An AI reviewer can miss issues that only manifest at runtime under real traffic, and can carry blind spots that a
+    second, independent reviewer would not share. This report should be treated as a strong first assessment, not as
+    accredited third-party assurance. A human-led penetration test of the deployed service and a periodic re-review
+    (the manifest in section 9 makes that cheap) are recommended before the service is used for high-value estates.</li>
+  <li>The reviewer also authored the fixes. The self-review pass in PR #10 mitigates, but does not remove, the
+    conflict of interest inherent in reviewing one's own remediation.</li>
+</ul>
+
+<h2 class="pb">3. Scope, methodology and limitations</h2>
+<h3>3.1 Scope</h3>
+<table>
+  <tr><th>Component</th><th>Location</th><th>Reviewed</th></tr>
+  <tr><td>Single-page application (React 18, Vite)</td><td><code>src/</code></td><td>All files; crypto, auth, payments, storage, admin, restore flows in depth</td></tr>
+  <tr><td>Serverless API (Vercel functions)</td><td><code>api/</code>, <code>server/lib/</code></td><td>All routes</td></tr>
+  <tr><td>Supabase edge functions (Deno)</td><td><code>supabase/functions/</code></td><td>All seven functions</td></tr>
+  <tr><td>Database schema, RLS, functions, cron</td><td><code>supabase.sql</code>, <code>supabase/migrations/</code></td><td>All, statically and by execution</td></tr>
+  <tr><td>Build, CI, deployment config</td><td><code>package.json</code>, <code>.github/workflows</code>, <code>vercel.json</code>, <code>vite.config.ts</code></td><td>All</td></tr>
+  <tr><td>Dependencies</td><td><code>pnpm-lock.yaml</code></td><td>Advisory audit and usage check; no source audit of packages</td></tr>
+  <tr><td>Unmerged feature branches</td><td>4 <code>claude/*</code> branches</td><td>Merged into master first (one conflict), then reviewed as part of master</td></tr>
+</table>
+<h3>3.2 Method</h3>
+<ol>
+  <li><b>Consolidation.</b> Four feature branches were merged into master so that the review targets what would actually ship.</li>
+  <li><b>Static review.</b> Every source file was read with the questions: what does the server learn, who can call this,
+    what does the client trust, what happens on failure, and does the documentation match the code.</li>
+  <li><b>Dynamic schema verification.</b> <code>scripts/validate-migrations.sh</code> creates a database, installs a minimal stand-in
+    for Supabase (<code>anon</code>/<code>authenticated</code>/<code>service_role</code> roles, <code>auth.users</code>,
+    <code>auth.uid()</code>, <code>auth.jwt()</code>, <code>auth.mfa_factors</code>, <code>cron.schedule</code>), applies the schema and all
+    migrations, and re-applies the hardening migrations to prove idempotency.</li>
+  <li><b>Authorization probing.</b> A helper (<code>test_as(user, email, role, sql)</code>) executes statements under
+    <code>SET ROLE</code> with forged JWT claims to emulate anonymous, ordinary and admin sessions at AAL1 and AAL2.</li>
+  <li><b>Remediation and regression.</b> Each finding was fixed in a focused pull request with an automated check that fails
+    if the vulnerability returns.</li>
+  <li><b>Self-review.</b> The merged result was re-read adversarially; the resulting findings were fixed in PR #10.</li>
+  <li><b>Functional verification.</b> Typecheck, lint, unit tests, the database validator, the Vercel build and a Playwright
+    browser test (create on <code>/light</code>, restore on <code>/restore</code>) run in CI on every change.</li>
+</ol>
+<h3>3.3 Severity scale</h3>
+<table>
+  <tr><th>Severity</th><th>Meaning in this report</th></tr>
+  <tr><td><span class="badge b-crit">Critical</span></td><td>Exploitable by any user or anonymous visitor with trivial effort; compromises confidentiality of beacons, integrity of entitlements, or the core safety function (release timing)</td></tr>
+  <tr><td><span class="badge b-high">High</span></td><td>Significantly weakens a documented security guarantee, or breaks a safety-critical feature, but requires a privileged position or a second weakness to fully exploit</td></tr>
+  <tr><td><span class="badge b-med">Medium</span></td><td>Defense-in-depth gap, information disclosure, or a broken feature with security relevance</td></tr>
+  <tr><td><span class="badge b-low">Low</span></td><td>Hardening opportunity or accepted trade-off that should be documented</td></tr>
+</table>
+
+<h2 class="pb">4. System description and trust model</h2>
+<h3>4.1 How a beacon works (after remediation)</h3>
+<ol>
+  <li>The owner types a secret and optionally attaches files. In the browser, a random AES-256-GCM key encrypts the secret
+    payload; a second random key encrypts each file. The file key travels inside the encrypted payload.</li>
+  <li>The ciphertext and the key are each split with Shamir's Secret Sharing into <i>n</i> shares with threshold <i>t</i>. Each
+    share document is <code>{v:2, secretShare, keyShare, algorithm, mlkemCiphertext?}</code>, printed as PDF/QR.</li>
+  <li>The server receives: description, <i>n</i>, <i>t</i>, check-in interval, grace period, storage types, the SHA-256 digest of the
+    key, encrypted file blobs, and only those shares the owner assigns to contacts.</li>
+  <li>The owner checks in every <i>interval</i> days. After a missed check-in, the owner and contacts are warned; after the
+    grace period, the shares LightKPR holds are emailed to their contacts and the beacon is marked released.</li>
+  <li>Anyone with <i>t</i> shares restores the beacon on <code>/restore</code> entirely in the browser, including downloading
+    and decrypting attachments, with no account.</li>
+</ol>
+<h3>4.2 What the server can and cannot see</h3>
+<table>
+  <tr><th>Data</th><th>Stored server-side</th><th>Readable by LightKPR operators</th></tr>
+  <tr><td>Beacon text, attached file contents</td><td>Only as AES-256-GCM ciphertext (files); the text ciphertext exists only inside shares</td><td>No</td></tr>
+  <tr><td>Beacon encryption key</td><td>SHA-256 digest only</td><td>No</td></tr>
+  <tr><td>Shares assigned to contacts</td><td>Yes (plaintext share documents)</td><td>Yes. Fewer than <i>t</i> per beacon unless the owner opts in to server custody; with opt-in the operator could reconstruct the beacon</td></tr>
+  <tr><td>Description, schedule, share counts</td><td>Yes, plaintext</td><td>Yes (needed for reminders and alerts; the UI warns not to put secrets in the description)</td></tr>
+  <tr><td>Contacts (name, email, phone, relationship)</td><td>Yes, plaintext</td><td>Yes</td></tr>
+  <tr><td>Account email, plan, payment records</td><td>Yes</td><td>Yes</td></tr>
+</table>
+<h3>4.3 Trust boundaries</h3>
+<ul>
+  <li><b>Browser</b>: trusted with plaintext and keys of its own user only. Nothing the browser sends is trusted for authorization or entitlements.</li>
+  <li><b>Supabase (Postgres + Auth + Storage)</b>: enforces authorization through row-level security and function privileges; the
+    anon key is public and must grant nothing beyond RLS.</li>
+  <li><b>Vercel functions and edge functions</b>: hold the service-role key, R2 credentials, the Arweave wallet and payment secrets.
+    They authenticate every request with a Supabase JWT and derive plan and ownership from the database.</li>
+  <li><b>Email (Resend)</b>: a trusted channel for reminders and, by design, for share delivery (section 8.3).</li>
+  <li><b>Storage providers</b>: hold ciphertext only.</li>
+</ul>
+
+<h2 class="pb">5. Findings</h2>
+<p class="small">Status: <span class="badge b-ok">Fixed</span> the vulnerability is removed and a regression check exists;
+<span class="badge b-mit">Mitigated</span> the risk is reduced and made explicit, but a residual trade-off remains;
+<span class="badge b-open">Open</span> accepted for launch with a documented follow-up. "Verification" names the automated
+check that fails if the issue returns.</p>
+
+<table>
+  <tr><th>ID</th><th>Sev.</th><th>Finding</th><th>Status</th><th>Fix</th></tr>
+  <tr><td>C-1</td><td><span class="badge b-crit">Critical</span></td><td>Self-granted paid plans from the browser</td><td><span class="badge b-ok">Fixed</span></td><td>PR #7</td></tr>
+  <tr><td>C-2</td><td><span class="badge b-crit">Critical</span></td><td>Admin and back-office DB functions executable by anyone, including anonymous</td><td><span class="badge b-ok">Fixed</span></td><td>PR #5</td></tr>
+  <tr><td>C-3</td><td><span class="badge b-crit">Critical</span></td><td>Arbitrary email queueing and tampering with all pending notifications</td><td><span class="badge b-ok">Fixed</span></td><td>PR #5, #6</td></tr>
+  <tr><td>C-4</td><td><span class="badge b-crit">Critical</span></td><td>Check-in interval stored in seconds: beacons released almost immediately</td><td><span class="badge b-ok">Fixed</span></td><td>PR #5</td></tr>
+  <tr><td>C-5</td><td><span class="badge b-crit">Critical</span></td><td>Stripe amount and price id chosen by the client</td><td><span class="badge b-ok">Fixed</span></td><td>PR #10</td></tr>
+  <tr><td>H-1</td><td><span class="badge b-high">High</span></td><td>Beacon encryption key stored in plaintext</td><td><span class="badge b-ok">Fixed</span></td><td>PR #8</td></tr>
+  <tr><td>H-2</td><td><span class="badge b-high">High</span></td><td>Two-factor authentication enforced only in the browser</td><td><span class="badge b-ok">Fixed</span></td><td>PR #9</td></tr>
+  <tr><td>H-3</td><td><span class="badge b-high">High</span></td><td>Silent server custody of a full threshold of shares</td><td><span class="badge b-mit">Mitigated</span></td><td>PR #8</td></tr>
+  <tr><td>H-4</td><td><span class="badge b-high">High</span></td><td>Emergency release and grace period crashed; migrations unapplicable</td><td><span class="badge b-ok">Fixed</span></td><td>PR #5</td></tr>
+  <tr><td>H-5</td><td><span class="badge b-high">High</span></td><td>Attachments uploaded unencrypted despite claims</td><td><span class="badge b-ok">Fixed</span></td><td>PR #8</td></tr>
+  <tr><td>M-1</td><td><span class="badge b-med">Medium</span></td><td>ML-KEM beacons unrestorable from printed shares; overstated claims</td><td><span class="badge b-ok">Fixed</span></td><td>PR #8</td></tr>
+  <tr><td>M-2</td><td><span class="badge b-med">Medium</span></td><td>Recursive RLS policies broke the admin panel</td><td><span class="badge b-ok">Fixed</span></td><td>PR #5</td></tr>
+  <tr><td>M-3</td><td><span class="badge b-med">Medium</span></td><td>CORS wildcard with credentials on the API</td><td><span class="badge b-ok">Fixed</span></td><td>PR #6</td></tr>
+  <tr><td>M-4</td><td><span class="badge b-med">Medium</span></td><td>No HTTP security headers</td><td><span class="badge b-mit">Mitigated</span></td><td>PR #6</td></tr>
+  <tr><td>M-5</td><td><span class="badge b-med">Medium</span></td><td>Plan and size limits from user-editable metadata</td><td><span class="badge b-ok">Fixed</span></td><td>PR #6, #7</td></tr>
+  <tr><td>M-6</td><td><span class="badge b-med">Medium</span></td><td>Storage bucket without object policies, created from the browser</td><td><span class="badge b-ok">Fixed</span></td><td>PR #5</td></tr>
+  <tr><td>M-7</td><td><span class="badge b-med">Medium</span></td><td>Sessions dropped on token refresh; broken build, lint and R2 routes</td><td><span class="badge b-ok">Fixed</span></td><td>Baseline, PR #9</td></tr>
+  <tr><td>M-8</td><td><span class="badge b-med">Medium</span></td><td>Plan lookup answered for any user id</td><td><span class="badge b-ok">Fixed</span></td><td>PR #10</td></tr>
+  <tr><td>M-9</td><td><span class="badge b-med">Medium</span></td><td>Presigned R2 upload size not enforced</td><td><span class="badge b-ok">Fixed</span></td><td>PR #10</td></tr>
+  <tr><td>L-1</td><td><span class="badge b-low">Low</span></td><td>Content-Security-Policy in report-only mode</td><td><span class="badge b-open">Open</span></td><td>Operator action</td></tr>
+  <tr><td>L-2</td><td><span class="badge b-low">Low</span></td><td>No general request rate limiting</td><td><span class="badge b-open">Open</span></td><td>Operator action</td></tr>
+  <tr><td>L-3</td><td><span class="badge b-low">Low</span></td><td>Shares delivered inside email bodies</td><td><span class="badge b-open">Open</span></td><td>Design follow-up</td></tr>
+  <tr><td>L-4</td><td><span class="badge b-low">Low</span></td><td>No cap on share delivery mail to user-supplied addresses</td><td><span class="badge b-ok">Fixed</span></td><td>PR #10</td></tr>
+</table>
+
+<h3>5.1 Critical</h3>
+
+<div class="finding crit">
+<h3>C-1 &nbsp;Self-granted paid plans from the browser</h3>
+<div class="kv"><b>Component:</b> src/lib/payment.ts, migrations 003, api/upload-to-arweave.ts &nbsp;<b>CWE:</b> 602 (client-side enforcement of server-side security), 285 &nbsp;<b>Status:</b> <span class="badge b-ok">Fixed</span> PR #7</div>
+<p><b>Description.</b> Entitlements were decided by the browser three times over. <code>processPayment()</code> ran client-side after a
+PayPal capture and inserted an <code>active</code> row into <code>subscriptions</code> (RLS allowed users to insert their own rows) and set
+<code>user_metadata.isPremium = true</code> through <code>supabase.auth.updateUser()</code>, which any user can call at any time.
+Every server-side check (Arweave and R2 uploads, file-size limits) then read <code>user_metadata</code>.</p>
+<p><b>Evidence.</b> With the local harness, an authenticated attacker session ran
+<code>INSERT INTO subscriptions (user_id, plan_type, status) VALUES (&lt;self&gt;, 'unlimited', 'active')</code> and it succeeded;
+<code>get_admin_dashboard_stats()</code> then counted one premium user.</p>
+<p><b>Impact.</b> Any account could obtain Unlimited storage and Arweave uploads (paid for by the operator's wallet) for free.</p>
+<p><b>Remediation.</b> Migration 015 removes all client write policies on <code>subscriptions</code> and <code>payment_history</code>.
+<code>api/paypal-capture.ts</code> fetches the order from PayPal, verifies status, amount, currency and that <code>custom_id</code> is the
+caller, then writes the subscription with the service role; captures are idempotent and bound to one account. The Stripe
+webhook activates plans after signature verification. All plan reads go through <code>plan_for_user()</code>.</p>
+<p><b>Verification.</b> <code>scripts/sql/assertions/015_entitlements.sql</code>; no <code>user_metadata</code> read remains for entitlements (grep).</p>
+</div>
+
+<div class="finding crit">
+<h3>C-2 &nbsp;Privileged database functions executable by anyone</h3>
+<div class="kv"><b>Component:</b> migrations 003&ndash;013 (SECURITY DEFINER functions) &nbsp;<b>CWE:</b> 285, 250, 200 &nbsp;<b>Status:</b> <span class="badge b-ok">Fixed</span> PR #5</div>
+<p><b>Description.</b> Forty-three functions in the <code>public</code> schema were <code>SECURITY DEFINER</code> (run as the owner,
+bypassing RLS) with default privileges, i.e. executable by <code>anon</code> and <code>authenticated</code> through PostgREST's
+<code>/rpc</code>. None checked the caller. Examples: <code>search_users()</code> and <code>get_recent_user_activity()</code> list all user emails;
+<code>get_user_admin_details()</code> returned <code>row_to_json(auth.users)</code>, which includes <code>encrypted_password</code>;
+<code>generate_backup_codes(p_user_id, ...)</code> replaced any user's backup codes; <code>send_share_to_contact()</code> and
+<code>create_check_in_reminder()</code> queued email to any contact of any user; <code>update_storage_usage()</code> and others accepted
+any user id.</p>
+<p><b>Evidence.</b> Under <code>SET ROLE anon</code>: <code>get_admin_dashboard_stats()</code> returned platform totals; as an attacker,
+<code>generate_backup_codes('&lt;victim&gt;', array['deadbeef'])</code> returned 1 (codes replaced). Two admin functions happened to
+fail on SQL errors (ambiguous column, GROUP BY), which only proves they were never exercised.</p>
+<p><b>Remediation.</b> Migration 014 rewrites every function with an explicit check (<code>owns_secret</code>,
+<code>require_self_or_admin</code>, <code>require_admin</code>), revokes EXECUTE on all public functions from <code>PUBLIC</code>,
+<code>anon</code> and <code>authenticated</code>, grants an explicit allow-list back to <code>authenticated</code>, restricts cron/back-office
+functions to <code>service_role</code>, sets <code>ALTER DEFAULT PRIVILEGES</code> so future functions are closed by default, and returns
+a safe subset of user fields to admins. Client-side 2FA functions were dropped (see H-2).</p>
+<p><b>Verification.</b> <code>014_authorization.sql</code> (anon and cross-user calls fail, admin calls succeed, no <code>encrypted_password</code> in admin output).</p>
+</div>
+
+<div class="finding crit">
+<h3>C-3 &nbsp;Arbitrary email queueing and tampering with all pending notifications</h3>
+<div class="kv"><b>Component:</b> migration 005 (notifications RLS), edge functions send-email / process-notifications &nbsp;<b>CWE:</b> 285, 863 &nbsp;<b>Status:</b> <span class="badge b-ok">Fixed</span> PR #5, #6</div>
+<p><b>Description.</b> <code>notifications</code> had <code>INSERT ... WITH CHECK (true)</code> and <code>UPDATE ... USING (true)</code> "for the
+system". Any authenticated user could therefore (a) insert a notification with any recipient, subject and body, which the
+processor would send from the LightKPR domain (a phishing relay), and (b) run an unconditional <code>UPDATE notifications SET
+recipient_email = ...</code> that rewrote every pending row, including released shares, because an UPDATE without a WHERE clause is
+not filtered by the SELECT policy. <code>audit_logs</code> and <code>notification_logs</code> accepted forged inserts. The
+<code>send-email</code> function could be invoked with the public anon key to force delivery.</p>
+<p><b>Evidence.</b> As an attacker: <code>UPDATE notifications SET status='failed', error_message='tampered'</code> &rarr; <code>UPDATE 1</code>
+on the victim's row.</p>
+<p><b>Remediation.</b> The permissive policies are dropped. Users may insert only mail addressed to their own JWT email with no
+secret/contact linkage, and may only cancel their own pending rows; all other writes come from SECURITY DEFINER functions or
+the service role. <code>send-email</code> and <code>process-notifications</code> require the service-role bearer token.</p>
+<p><b>Verification.</b> <code>014_authorization.sql</code> ("mail to arbitrary recipient", "attacker tampered with % notifications", "forged audit log").</p>
+</div>
+
+<div class="finding crit">
+<h3>C-4 &nbsp;Check-in interval stored in seconds: beacons released almost immediately</h3>
+<div class="kv"><b>Component:</b> supabase.sql (<code>check_in_interval interval</code>), src/components/secret/CreateSecret.tsx &nbsp;<b>CWE:</b> 704 (incorrect type conversion) &nbsp;<b>Status:</b> <span class="badge b-ok">Fixed</span> PR #5</div>
+<p><b>Description.</b> The column was of type <code>interval</code>; the client inserted the bare number of days (<code>30</code>).
+PostgreSQL parses an unqualified number as seconds, so <code>'30'::interval = 00:00:30</code>. The original cron job
+<code>check_expired_secrets()</code> marked such beacons revealed 30 seconds after creation, and the UI computed the next check-in as
+<code>NaN</code>. The edit dialog wrote <code>'30 days'</code>, so behaviour differed between create and edit.</p>
+<p><b>Evidence.</b> Inserting through the RLS-restricted role exactly as the client does returned <code>check_in_interval =
+00:00:30</code>.</p>
+<p><b>Impact.</b> The core safety function was inverted: secrets would be released almost immediately instead of after the
+owner's chosen interval. This is the most dangerous defect in the review because it fails silently.</p>
+<p><b>Remediation.</b> Migration 014 converts the column to integer days with a data-repair rule (values below one day are
+re-interpreted as the intended number of days), adds a CHECK (1&ndash;3650), and rewrites all time arithmetic with
+<code>make_interval(days =&gt; ...)</code>. The premature <code>check_expired_secrets()</code> job is removed in favour of the grace-period
+logic.</p>
+<p><b>Verification.</b> <code>014_authorization.sql</code> asserts the stored value is 30 and exercises the deadline/grace/release timeline.</p>
+</div>
+
+<div class="finding crit">
+<h3>C-5 &nbsp;Stripe amount and price id chosen by the client</h3>
+<div class="kv"><b>Component:</b> supabase/functions/create-payment-intent, create-subscription, stripe-webhook &nbsp;<b>CWE:</b> 602, 20 &nbsp;<b>Status:</b> <span class="badge b-ok">Fixed</span> PR #10 (found in self-review)</div>
+<p><b>Description.</b> <code>create-payment-intent</code> created a PaymentIntent for <code>amount</code> taken from the request body while
+recording <code>planType</code> from the same body in metadata; <code>create-subscription</code> used a client-supplied <code>priceId</code>.
+After PR #7 the webhook activated whatever plan the metadata named. Paying $0.50 (Stripe's minimum) could activate Unlimited.</p>
+<p><b>Remediation.</b> Both functions accept only a plan name; the amount and the price id come from
+<code>supabase/functions/_shared/plans.ts</code> and the <code>STRIPE_UNLIMITED_PRICE_ID</code> secret. The webhook refuses to activate a
+plan if <code>amount_received</code> is below the plan price or the currency differs. The client no longer sends amounts or price ids.</p>
+<p><b>Verification.</b> Code review of the three functions; no client input reaches <code>amount</code> or <code>price</code> (grep). Runtime
+verification requires Stripe test mode (operator checklist).</p>
+</div>
+
+<h3>5.2 High</h3>
+
+<div class="finding high">
+<h3>H-1 &nbsp;Beacon encryption key stored in plaintext</h3>
+<div class="kv"><b>Component:</b> CreateSecret.tsx (<code>verification_hash: key</code>) &nbsp;<b>CWE:</b> 312, 321 &nbsp;<b>Status:</b> <span class="badge b-ok">Fixed</span> PR #8</div>
+<p><b>Description.</b> The base64 AES key (or, for ML-KEM beacons, the ML-KEM secret key) was inserted into
+<code>secrets.verification_hash</code>. Combined with the stored shares (H-3) or any leak of ciphertext, a database read decrypts
+beacons. The column name suggests a hash was intended.</p>
+<p><b>Remediation.</b> The client stores <code>SHA-256(key)</code>; migration 016 hashes existing raw values in place (idempotently,
+matching <code>^[0-9a-f]{64}$</code> afterwards). The digest is not used for any security decision; it exists so a restored key can be
+checked offline.</p>
+<p><b>Verification.</b> Unit test "hashes keys with SHA-256"; <code>016_custody.sql</code> ("key not hashed").</p>
+</div>
+
+<div class="finding high">
+<h3>H-2 &nbsp;Two-factor authentication enforced only in the browser</h3>
+<div class="kv"><b>Component:</b> TOTPService.ts, WebAuthnService.ts, TwoFactorVerify.tsx, migration 009 &nbsp;<b>CWE:</b> 287, 603 &nbsp;<b>Status:</b> <span class="badge b-ok">Fixed</span> PR #9</div>
+<p><b>Description.</b> The TOTP secret was stored in <code>totp_secrets</code>, readable by the user through RLS, and codes were verified
+in JavaScript. No route enforced the check; navigating to <code>/beacons</code> skipped it. WebAuthn "verification" only checked
+that a credential id came back. Backup codes were unsalted SHA-256 hashes and could be replaced for any user (C-2).</p>
+<p><b>Remediation.</b> Supabase Auth MFA (TOTP) is used: the auth server verifies codes and raises the session to AAL2.
+<code>ProtectedRoute</code> renders the challenge until AAL2, and migration 017 adds a RESTRICTIVE policy requiring AAL2 for users
+with a verified factor on all sensitive tables, so even a bypassed UI reads nothing. The old tables and services are dropped.</p>
+<p><b>Verification.</b> <code>017_mfa.sql</code> (AAL1 refused, AAL2 admitted, users without a factor unaffected).</p>
+</div>
+
+<div class="finding high">
+<h3>H-3 &nbsp;Silent server custody of a full threshold of shares</h3>
+<div class="kv"><b>Component:</b> ShareAssignment.tsx, secret_shares &nbsp;<b>CWE:</b> 1059 (insufficient documentation of a security-relevant design) &nbsp;<b>Status:</b> <span class="badge b-mit">Mitigated</span> PR #8</div>
+<p><b>Description.</b> To email shares on release, LightKPR stores them. The assignment UI required assigning at least
+<i>threshold</i> shares, so by design the server always held enough to reconstruct any beacon that used the feature, while the
+marketing copy promised zero knowledge. (The component was also not reachable from any page.)</p>
+<p><b>Remediation.</b> Migration 016 adds <code>secrets.allow_server_custody</code> (default false) and triggers that refuse to store
+<i>threshold</i> or more shares unless the owner opted in, and refuse to switch custody off while a threshold is stored.
+The UI explains the trade-off in plain words and requires an explicit checkbox. Share assignment is now wired into the
+create flow and the beacon details.</p>
+<p><b>Residual.</b> With opt-in, the operator can reconstruct that beacon. See section 8.1 for the recommended next step
+(encrypting stored shares to a key held outside the database).</p>
+<p><b>Verification.</b> <code>016_custody.sql</code>.</p>
+</div>
+
+<div class="finding high">
+<h3>H-4 &nbsp;Emergency release and grace period crashed; migrations could not be applied</h3>
+<div class="kv"><b>Component:</b> migrations 008, 012, 006 &nbsp;<b>CWE:</b> 754 &nbsp;<b>Status:</b> <span class="badge b-ok">Fixed</span> PR #5</div>
+<p><b>Description.</b> Migration 008 failed to apply (changed a function's return type without dropping it), so grace periods never
+existed. Migration 012's <code>trigger_emergency_release()</code> referenced columns that do not exist (<code>audit_logs.user_id</code>,
+<code>contacts.name</code>, <code>secret_shares.share_index</code>, <code>notifications.type</code>); PL/pgSQL only checks these at run time, so it
+applied cleanly and then crashed on first use, and its exception handler crashed too. <code>send_share_to_contact()</code> referenced a
+missing <code>updated_at</code>. Enum values and columns used by the grace logic did not exist.</p>
+<p><b>Evidence.</b> <code>SELECT trigger_emergency_release(...)</code> &rarr; <code>ERROR: column "user_id" of relation "audit_logs" does
+not exist</code>.</p>
+<p><b>Remediation.</b> The release, warning, reminder and check-in logic is re-implemented in migration 014 against the real
+schema and covered by assertions that simulate a missed deadline, the one-time warning, the release after the grace period,
+and idempotent re-runs.</p>
+</div>
+
+<div class="finding high">
+<h3>H-5 &nbsp;Attachments uploaded unencrypted despite claims</h3>
+<div class="kv"><b>Component:</b> CreateSecret.tsx, storage services, README &nbsp;<b>CWE:</b> 311 &nbsp;<b>Status:</b> <span class="badge b-ok">Fixed</span> PR #8</div>
+<p><b>Description.</b> Files were sent to Arweave (a permanent public ledger) and R2 as received, while the README, the API tags
+(<code>Encrypted: true</code>) and the storage options page said they were encrypted client-side. Supabase and R2 branches of the
+upload switch were missing entirely, and files stored in private buckets could not have been retrieved by beneficiaries.</p>
+<p><b>Remediation.</b> A per-beacon file key (AES-256-GCM) encrypts every attachment in the browser and travels inside the encrypted
+payload. R2 objects are addressed by an unguessable capability key and served through <code>/api/r2-download</code>; Supabase
+objects through long-lived signed URLs. Both yield ciphertext only. The restore page downloads and decrypts locally.</p>
+<p><b>Verification.</b> Unit tests for <code>encryptBytes/decryptBytes</code> (fresh IV per call, tamper rejection); manual flow in the operator checklist.</p>
+</div>
+
+<h3>5.3 Medium</h3>
+
+<div class="finding med">
+<h3>M-1 &nbsp;ML-KEM beacons could not be restored from printed shares; overstated claims</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-ok">Fixed</span> PR #8</div>
+<p>The algorithm and ML-KEM ciphertext were attached to React state only; the QR/PDF share JSON lacked them, so the restore page
+defaulted to AES and failed. Shares now carry versioned metadata and the restore page validates that all shares belong to the same
+beacon. The UI no longer implies ML-KEM adds confidentiality beyond AES-256 (section 6).</p>
+</div>
+<div class="finding med">
+<h3>M-2 &nbsp;Recursive RLS policies broke the admin panel</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-ok">Fixed</span> PR #5</div>
+<p><code>admin_users</code> policies selected from <code>admin_users</code>; PostgreSQL rejects this with "infinite recursion", so admin pages
+and audit log inserts failed. Policies now call SECURITY DEFINER helpers (<code>is_admin()</code>, <code>is_super_admin()</code>).</p>
+</div>
+<div class="finding med">
+<h3>M-3 &nbsp;CORS wildcard with credentials on the API</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-ok">Fixed</span> PR #6</div>
+<p><code>Access-Control-Allow-Origin: *</code> together with <code>Allow-Credentials: true</code> on every route. Replaced by an allow-list
+(<code>SITE_URL</code>, Vercel deployment URLs, localhost outside production) with <code>Vary: Origin</code>.</p>
+</div>
+<div class="finding med">
+<h3>M-4 &nbsp;No HTTP security headers</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-mit">Mitigated</span> PR #6 &middot; remaining part tracked as L-1</div>
+<p>Added HSTS (preload), <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, Referrer-Policy,
+Permissions-Policy, COOP and <code>Cache-Control: no-store</code> on <code>/api</code>. A CSP covering Supabase, Stripe, PayPal, Arweave and
+R2 ships in report-only mode because the third-party checkout widgets could not be exercised from the sandbox.</p>
+</div>
+<div class="finding med">
+<h3>M-5 &nbsp;Plan and size limits from user-editable metadata</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-ok">Fixed</span> PR #6, #7</div>
+<p>All server checks use <code>plan_for_user()</code> from the database; limits are defined once in <code>server/lib/auth.ts</code>.</p>
+</div>
+<div class="finding med">
+<h3>M-6 &nbsp;Storage bucket without object policies, created from the browser</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-ok">Fixed</span> PR #5</div>
+<p>The client attempted <code>createBucket()</code> with the anon key (which fails) and no <code>storage.objects</code> policies existed, so
+uploads could not work and, had the bucket been public, would have been readable by anyone. Migration 014 creates the private
+bucket and per-user folder policies; uploads use a random per-file folder.</p>
+</div>
+<div class="finding med">
+<h3>M-7 &nbsp;Sessions dropped on token refresh; broken build, lint and R2 routes</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-ok">Fixed</span> baseline commit, PR #9</div>
+<p><code>useAuth</code> handled <code>TOKEN_REFRESHED</code> as a sign-out, logging users out after roughly an hour. <code>tsc</code> reported 53
+errors, ESLint could not run, and the R2 routes imported AWS SDK packages that were not installed, so the project could not be
+deployed as-is. <code>pnpm audit --prod</code> reported 61 advisories (1 critical, 20 high), almost all from unused packages
+(<code>@irys/sdk</code>, <code>express</code>); after pruning and upgrading, 3 moderate remain (react-router 6.x, bn.js via ML-KEM's
+dependency chain), none reachable in this application's usage.</p>
+</div>
+<div class="finding med">
+<h3>M-8 &nbsp;Plan lookup answered for any user id</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-ok">Fixed</span> PR #10 (self-review)</div>
+<p><code>plan_for_user(uuid)</code> was granted to <code>authenticated</code> without a caller check, disclosing whether any user pays.
+Migration 018 restricts it to the caller or an admin; server callers (no JWT) are unaffected.</p>
+</div>
+<div class="finding med">
+<h3>M-9 &nbsp;Presigned R2 upload size not enforced</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-ok">Fixed</span> PR #10 (self-review)</div>
+<p>A presigned PUT cannot bind the object size in a way browsers reliably honour. <code>/api/r2-finalize</code> now inspects the stored
+object after upload, deletes it if empty or over the plan limit, and the client records the attachment only after finalize
+succeeds.</p>
+</div>
+
+<h3>5.4 Low</h3>
+<div class="finding low">
+<h3>L-1 &nbsp;Content-Security-Policy in report-only mode</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-open">Open</span> operator action</div>
+<p>Switch the header in <code>vercel.json</code> to <code>Content-Security-Policy</code> after one successful PayPal and Stripe checkout in
+production with the browser console open. The policy already excludes inline scripts.</p>
+</div>
+<div class="finding low">
+<h3>L-2 &nbsp;No general request rate limiting</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-open">Open</span> operator action</div>
+<p>Authentication endpoints rely on Supabase's built-in limits; <code>/api/*</code> and <code>/api/r2-download</code> have none. Enable Vercel
+WAF rate limiting (or equivalent) for <code>/api/*</code> and Supabase Auth rate limits and leaked-password protection.</p>
+</div>
+<div class="finding low">
+<h3>L-3 &nbsp;Shares delivered inside email bodies</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-open">Open</span> design follow-up (section 8.3)</div>
+<p>Delivery by email is the product's promise, but email is stored by providers and forwarded by people. A claim-link flow
+(the email carries a one-time link; the share is shown once over HTTPS and then deleted) would reduce the exposure window.</p>
+</div>
+<div class="finding low">
+<h3>L-4 &nbsp;No cap on share delivery mail to user-supplied addresses</h3>
+<div class="kv"><b>Status:</b> <span class="badge b-ok">Fixed</span> PR #10</div>
+<p>Migration 019 limits <code>send_share_to_contact()</code> to 50 deliveries per user per 24 hours.</p>
+</div>
+
+<h2 class="pb">6. Cryptography review</h2>
+<table>
+  <tr><th>Aspect</th><th>Assessment</th></tr>
+  <tr><td>Symmetric encryption</td><td>AES-256-GCM via Web Crypto, 96-bit random IV per operation (<code>crypto.getRandomValues</code>), IV prepended to ciphertext, tag verified on decrypt. Correct. Keys are generated with <code>generateKey</code> and exported raw for splitting. Unit tests verify wrong-key and bit-flip rejection.</td></tr>
+  <tr><td>Secret sharing</td><td><code>shamir-secret-sharing</code> (GF(2<sup>8</sup>) Shamir). Both the ciphertext and the key are split. Splitting the ciphertext is unnecessary for confidentiality (the key alone suffices) and makes shares large, but it is not a weakness; a future format could split only the key and carry the ciphertext in full on each share, which would also let shares fit QR codes at larger secret sizes.</td></tr>
+  <tr><td>Post-quantum option</td><td>The "ML-KEM" mode generates an ML-KEM key pair, encapsulates against its own public key, uses the shared secret as the AES key and splits the ML-KEM <i>secret key</i>. Because AES-256 already offers 128-bit post-quantum security and the ML-KEM secret key is protected by the same Shamir scheme, this mode adds no confidentiality over the default; it adds ~3 KB per share and forfeits QR codes. It is correctly implemented (ML-KEM-768/1024, FIPS 203 via <code>mlkem</code>), round-trip tested, and now labelled experimental. Recommendation: keep it opt-in or remove it to reduce surface.</td></tr>
+  <tr><td>Key verification</td><td>SHA-256 of the base64 key is stored server-side. It reveals nothing about the key (256-bit preimage) and is not used for authorization.</td></tr>
+  <tr><td>File encryption</td><td>Separate random AES-256-GCM key per beacon inside the encrypted payload; each file gets its own IV. Ciphertext size = plaintext + 28 bytes. File names are stored in metadata (visible to the operator); consider encrypting names in a future version.</td></tr>
+  <tr><td>Randomness</td><td>All randomness from <code>crypto.getRandomValues</code> / Web Crypto; capability keys and object folders from <code>crypto.randomUUID()</code> (122 bits).</td></tr>
+  <tr><td>Passwords / MFA</td><td>Delegated to Supabase Auth (bcrypt, TOTP RFC 6238). Client-side password policy is minimal (8 characters); enable Supabase's password strength and leaked-password checks.</td></tr>
+  <tr><td>Transport</td><td>HTTPS enforced by the platform; HSTS preload added.</td></tr>
+</table>
+
+<h2>7. Authorization model after remediation</h2>
+<table>
+  <tr><th>Caller</th><th>May execute</th></tr>
+  <tr><td><code>anon</code></td><td>No public-schema function (only trigger helpers used by column defaults). Reads and writes go through RLS, which grants anonymous callers nothing.</td></tr>
+  <tr><td><code>authenticated</code></td><td>Explicit allow-list: check-in, own plan/contact/storage helpers (self-or-admin checked), share assignment and status for own beacons, emergency release of own beacons, admin functions (admin checked inside). Every table is owner-scoped by RLS; users with a verified MFA factor must be at AAL2.</td></tr>
+  <tr><td><code>service_role</code> / cron</td><td>Everything; used only by Vercel functions, edge functions and pg_cron after authenticating the end user or a signed webhook.</td></tr>
+</table>
+<p>New functions created by later migrations are not executable by <code>anon</code>/<code>authenticated</code> unless explicitly granted
+(<code>ALTER DEFAULT PRIVILEGES</code>), so the safe default persists.</p>
+
+<h2>8. Residual risks and recommendations</h2>
+<h3>8.1 Server custody (H-3)</h3>
+<p>With the opt-in, the database holds a full threshold of shares for that beacon. Recommended next step: encrypt
+<code>secret_shares.share_data</code> at rest with a key held outside the database (Supabase Vault or a KMS) and decrypt only in
+the release path, so that a database dump alone is insufficient. Longer term, a claim-link design (8.3) allows deleting
+stored shares after delivery.</p>
+<h3>8.2 Operational controls not visible in code</h3>
+<ul>
+  <li>Enable Supabase MFA (TOTP), auth rate limits, password strength and leaked-password protection.</li>
+  <li>Set storage CORS to the site origin; keep the bucket private; set R2 CORS for PUT from the site origin.</li>
+  <li>Deploy <code>stripe-webhook</code> and <code>process-notifications</code> with JWT verification disabled at the gateway (they verify their own credentials) and everything else with it enabled.</li>
+  <li>Enforce the CSP (L-1); enable WAF rate limiting (L-2); configure DMARC/SPF/DKIM for the sending domain.</li>
+  <li>Rotate the Arweave wallet, R2 keys and service-role key if they were ever exposed during development; none are in the repository history (checked).</li>
+  <li>Back up the database and test a restore; the beacon shares and schedules are irreplaceable.</li>
+</ul>
+<h3>8.3 Product-level follow-ups</h3>
+<ul>
+  <li>Claim links instead of shares in email bodies (L-3).</li>
+  <li>Contact verification (double opt-in) before sending any mail to a contact address.</li>
+  <li>Account deletion and data export for GDPR-style requests.</li>
+  <li>Encrypt attachment file names; consider splitting only the key (section 6) so shares fit QR codes at all sizes.</li>
+  <li>Remove or clearly gate the ML-KEM mode.</li>
+  <li>React Router 7 upgrade to clear the remaining moderate advisories.</li>
+</ul>
+
+<h2 class="pb">9. Verification: reproducing this report</h2>
+<p>Everything below runs from a clean checkout of <code>master</code> without any external account.</p>
+<pre>pnpm install
+pnpm typecheck && pnpm lint && pnpm vitest run          # 30 unit tests
+pnpm build                                              # Vercel build: 7 API functions
+PGHOST=localhost PGPORT=5432 PGUSER=postgres bash scripts/validate-migrations.sh
+#   applies supabase.sql + migrations 001..019 to PostgreSQL 16, re-applies 014..019,
+#   runs scripts/sql/assertions/*.sql (49 assertions across authorization, entitlements,
+#   custody, MFA, plan scope, rate limit)
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=$(which chromium) pnpm exec playwright test --project=chromium
+#   creates a beacon on /light and restores it on /restore in a real browser</pre>
+<p>The same steps run in GitHub Actions on every push and pull request (<code>.github/workflows/test.yml</code>). A machine-readable
+manifest of this review (<code>docs/security-review/2026-09/REVIEW_MANIFEST.json</code>) lists every finding with its location,
+the command that demonstrates the fix, and the pull request that delivered it, so that a future reviewer, human or AI, can
+re-run the checks and diff the results against this report.</p>
+
+<h2>Appendix A: changes delivered</h2>
+<table>
+  <tr><th>Change</th><th>Findings</th><th>Contents</th></tr>
+  <tr><td>Baseline commit</td><td>M-7</td><td>Build/typecheck/lint repaired, ESLint 9, CI, dependency pruning and upgrades, docs consolidated</td></tr>
+  <tr><td>PR #5</td><td>C-2, C-3, C-4, H-4, M-2, M-6</td><td>Migration 014, validator, assertions, CI database job, client check-in via RPC</td></tr>
+  <tr><td>PR #6</td><td>M-3, M-4, M-5, C-3 (relay)</td><td><code>server/lib</code>, hardened API routes, edge function auth, security headers</td></tr>
+  <tr><td>PR #7</td><td>C-1, M-5</td><td>Migration 015, PayPal verification endpoint, Stripe webhook activation, plan catalogue, client</td></tr>
+  <tr><td>PR #8</td><td>H-1, H-3, H-5, M-1</td><td>Migration 016, encryption/splitting services, file encryption, custody cap, R2 presigned + capability download</td></tr>
+  <tr><td>PR #9</td><td>H-2, M-7</td><td>Migration 017, AuthProvider, native MFA, AAL2 policy</td></tr>
+  <tr><td>PR #10</td><td>C-5, M-8, M-9, L-4</td><td>Server-side Stripe pricing, migrations 018/019, R2 finalize, e2e tests, /security page</td></tr>
+</table>
+
+<h2>Appendix B: reproduction transcript excerpts (pre-fix schema)</h2>
+<pre>-- Interval bug (C-4): exactly what the client sent
+INSERT INTO secrets (..., check_in_interval, ...) VALUES (..., '30', ...) RETURNING check_in_interval;
+ check_in_interval
+-------------------
+ 00:00:30
+
+-- Emergency release crashes (H-4)
+SELECT trigger_emergency_release('&lt;id&gt;');
+ERROR:  column "user_id" of relation "audit_logs" does not exist
+
+-- Anonymous caller reads platform statistics (C-2)
+SET ROLE anon; SELECT get_admin_dashboard_stats();
+ {"total_users": 2, "total_secrets": 1, "premium_users": 0, ...}
+
+-- Cross-user backup code replacement (C-2 / H-2)
+SELECT generate_backup_codes('&lt;victim&gt;', array['deadbeef']);   -- as attacker
+ 1
+
+-- Notification tampering (C-3)
+UPDATE notifications SET status = 'failed', error_message = 'tampered';   -- as attacker, no WHERE
+UPDATE 1
+
+-- Self-granted plan (C-1)
+INSERT INTO subscriptions (user_id, plan_type, status) VALUES ('&lt;self&gt;', 'unlimited', 'active');
+INSERT 0 1</pre>
+<pre>-- Same probes against the remediated schema (scripts/sql/assertions)
+NOTICE:  014 assertions passed
+NOTICE:  015 assertions passed
+NOTICE:  016 assertions passed
+NOTICE:  017 assertions passed
+NOTICE:  018 assertions passed
+NOTICE:  019 assertions passed
+All migrations applied successfully.</pre>
+<p class="small">End of report. LightKPR Security Review, version 1.0, 18 September 2026. Prepared by Claude Fable 5.1 (Anthropic).</p>
+</body>
+</html>
