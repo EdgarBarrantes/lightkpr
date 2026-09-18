@@ -37,7 +37,11 @@ describe('Billing', () => {
     signIn: vi.fn(),
     signUp: vi.fn(),
     signOut: vi.fn(),
-    resetPassword: vi.fn()
+    resetPassword: vi.fn(),
+    refreshMfaStatus: vi.fn(),
+    session: null,
+    mfaRequired: false,
+    mfaChecked: true
   };
 
   beforeEach(() => {
