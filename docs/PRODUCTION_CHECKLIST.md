@@ -28,7 +28,8 @@ Everything here is required unless marked optional.
    `create-portal-session`:
    ```bash
    supabase secrets set RESEND_API_KEY=... EMAIL_FROM="LightKPR <noreply@lightkpr.com>" \
-     STRIPE_SECRET_KEY=... STRIPE_WEBHOOK_SECRET=... SITE_URL=https://lightkpr.com
+     STRIPE_SECRET_KEY=... STRIPE_WEBHOOK_SECRET=... STRIPE_UNLIMITED_PRICE_ID=price_... \
+     SITE_URL=https://lightkpr.com
    supabase functions deploy send-email process-notifications stripe-webhook \
      create-payment-intent create-subscription cancel-subscription create-portal-session
    ```
@@ -49,7 +50,7 @@ Environment variables (Project Settings -> Environment Variables):
 | `VITE_SITE_URL`, `SITE_URL` | all | canonical origin; `SITE_URL` is the CORS allow-list for `/api/*` |
 | `VITE_PAYPAL_CLIENT_ID` | all | public |
 | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENVIRONMENT=live` | server | order verification |
-| `VITE_STRIPE_PUBLISHABLE_KEY`, `VITE_STRIPE_LITE_PRICE_ID`, `VITE_STRIPE_UNLIMITED_PRICE_ID` | all | optional, enables card payments |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | all | optional, enables card payments |
 | `SUPABASE_SERVICE_ROLE_KEY` | server | never `VITE_` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | server | optional, enables Cloudflare R2 |
 | `ARWEAVE_WALLET_KEY` (and optional `ARWEAVE_WALLET_KEY_TESTING`, `ARWEAVE_ENVIRONMENT`) | server | optional, enables Arweave |
@@ -72,8 +73,9 @@ Notes:
 - **Stripe:** point the webhook at the `stripe-webhook` edge function with events
   `payment_intent.succeeded`, `payment_intent.payment_failed`,
   `customer.subscription.created|updated|deleted`. The webhook activates plans.
-- Prices are defined in `src/config/plans.ts` (display) and `api/paypal-capture.ts`
-  (server verification). Keep them in sync with the Stripe prices.
+- Prices are defined in `src/config/plans.ts` (display), `api/paypal-capture.ts` (PayPal
+  verification) and `supabase/functions/_shared/plans.ts` (Stripe). The browser never
+  sends an amount or price id; the webhook refuses payments below the plan price.
 
 ## 4. Post-deploy verification
 

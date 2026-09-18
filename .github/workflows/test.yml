@@ -44,6 +44,12 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser end-to-end tests
+        run: pnpm exec playwright test --project=chromium
+
   database:
     name: Database migrations apply cleanly
     runs-on: ubuntu-latest

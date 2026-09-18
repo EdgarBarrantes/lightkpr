@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import Stripe from 'https://esm.sh/stripe@14.5.0?target=deno';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.7';
+import { minimumAmountFor, parsePlanType, SERVER_PLANS } from '../_shared/plans.ts';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
   apiVersion: '2023-10-16',
@@ -12,11 +13,8 @@ const supabaseAdmin = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 );
 
-type PlanType = 'lite' | 'unlimited';
-
-function planFromMetadata(metadata: Stripe.Metadata | null | undefined): PlanType | null {
-  const plan = metadata?.planType;
-  return plan === 'lite' || plan === 'unlimited' ? plan : null;
+function planFromMetadata(metadata: Stripe.Metadata | null | undefined) {
+  return parsePlanType(metadata?.planType);
 }
 
 /**
@@ -83,6 +81,10 @@ async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent)
   const planType = planFromMetadata(paymentIntent.metadata);
   if (!userId || !planType) {
     console.log('Payment intent without plan metadata, ignoring');
+    return;
+  }
+  if (paymentIntent.currency.toLowerCase() !== SERVER_PLANS[planType].currency || paymentIntent.amount_received < minimumAmountFor(planType)) {
+    console.error(`Payment ${paymentIntent.id} does not cover plan ${planType}; not activating`);
     return;
   }
 

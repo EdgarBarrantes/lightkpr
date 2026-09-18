@@ -42,7 +42,18 @@ export class CloudflareR2Service {
       throw new Error(`Upload to Cloudflare R2 failed with status ${put.status}`);
     }
 
-    return { key: data.key, downloadUrl: data.downloadUrl, size: bytes.byteLength, contentType };
+    // The server verifies the stored size against the plan and discards oversize objects.
+    const finalize = await fetch('/api/r2-finalize', {
+      method: 'POST',
+      headers: await this.authHeaders(),
+      body: JSON.stringify({ key: data.key }),
+    });
+    const finalized = await finalize.json().catch(() => ({}));
+    if (!finalize.ok) {
+      throw new Error(finalized.error || 'Upload could not be verified');
+    }
+
+    return { key: data.key, downloadUrl: finalized.downloadUrl ?? data.downloadUrl, size: finalized.size ?? bytes.byteLength, contentType };
   }
 
   /** Downloads bytes using the capability URL stored in the beacon (no login required). */

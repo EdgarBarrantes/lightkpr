@@ -22,21 +22,11 @@ export class StripeService {
   /**
    * Create a payment intent for one-time payments
    */
-  static async createPaymentIntent(
-    userId: string,
-    amount: number,
-    planType: 'lite' | 'unlimited',
-    currency: string = 'usd'
-  ): Promise<{ clientSecret: string; paymentIntentId: string }> {
+  static async createPaymentIntent(planType: 'lite' | 'unlimited'): Promise<{ clientSecret: string; paymentIntentId: string }> {
     try {
-      // Call our backend function to create a payment intent
+      // The edge function prices the plan server-side; the client only names it.
       const { data, error } = await supabase.functions.invoke('create-payment-intent', {
-        body: {
-          userId,
-          amount: Math.round(amount * 100), // Convert to cents
-          currency,
-          planType,
-        },
+        body: { planType },
       });
 
       if (error) throw error;
@@ -54,18 +44,10 @@ export class StripeService {
   /**
    * Create a subscription for recurring payments
    */
-  static async createSubscription(
-    userId: string,
-    priceId: string,
-    planType: 'lite' | 'unlimited'
-  ): Promise<{ clientSecret: string; subscriptionId: string }> {
+  static async createSubscription(planType: 'lite' | 'unlimited'): Promise<{ clientSecret: string; subscriptionId: string }> {
     try {
       const { data, error } = await supabase.functions.invoke('create-subscription', {
-        body: {
-          userId,
-          priceId,
-          planType,
-        },
+        body: { planType },
       });
 
       if (error) throw error;
@@ -146,15 +128,6 @@ export class StripeService {
     }
   }
 
-  /**
-   * Get Stripe price IDs for plans
-   */
-  static getPriceIds(): Record<string, string> {
-    return {
-      lite: import.meta.env.VITE_STRIPE_LITE_PRICE_ID || '',
-      unlimited: import.meta.env.VITE_STRIPE_UNLIMITED_PRICE_ID || '',
-    };
-  }
 
   /**
    * Validate Stripe configuration

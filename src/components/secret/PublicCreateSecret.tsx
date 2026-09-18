@@ -394,7 +394,7 @@ export function PublicCreateSecret() {
                     <h3 className="text-lg font-medium text-gray-900 dark:text-white">Share #{share.index + 1}</h3>
                     <div className="flex space-x-4">
                       <button
-                        onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
+                        onClick={() => copyToClipboard(share.combinedShare)}
                         className="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
                       >
                         Copy JSON
@@ -423,7 +423,7 @@ export function PublicCreateSecret() {
                           Share JSON
                         </label>
                         <button
-                          onClick={() => copyToClipboard(JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2))}
+                          onClick={() => copyToClipboard(share.combinedShare)}
                           className="text-navy-600 dark:text-navy-400 hover:text-navy-800 dark:hover:text-navy-300 text-sm font-medium"
                         >
                           Copy
@@ -431,7 +431,7 @@ export function PublicCreateSecret() {
                       </div>
                       <div className="bg-gray-50 dark:bg-gray-900 p-3 rounded-md">
                         <pre className="text-sm font-mono whitespace-pre-wrap overflow-x-auto text-gray-900 dark:text-gray-100">
-                          {JSON.stringify({ keyShare: share.keyShare, secretShare: share.secretShare }, null, 2)}
+                          {JSON.stringify(JSON.parse(share.combinedShare), null, 2)}
                         </pre>
                       </div>
                     </div>
