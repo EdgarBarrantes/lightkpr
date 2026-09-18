@@ -122,6 +122,14 @@ export function Footer() {
                   Refund Policy
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/security"
+                  className="text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
+                >
+                  Security Review
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

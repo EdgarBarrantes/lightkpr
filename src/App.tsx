@@ -32,6 +32,7 @@ import { UserManagement } from './components/admin/UserManagement';
 import { AdminUserManagement } from './components/admin/AdminUserManagement';
 import { AuditLogs } from './components/admin/AuditLogs';
 import { NotFound } from './components/NotFound';
+import { SecurityAudit } from './components/SecurityAudit';
 import { ScrollToTop } from './components/common/ScrollToTop';
 
 function App() {
@@ -117,6 +118,10 @@ function App() {
             <Route
               path="/refund-policy"
               element={<RefundPolicy />}
+            />
+            <Route
+              path="/security"
+              element={<SecurityAudit />}
             />
             <Route
               path="/checkout/:planId"

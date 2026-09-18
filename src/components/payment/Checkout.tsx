@@ -58,7 +58,9 @@ export function Checkout() {
     setLoadingStripe(true);
     setError(null);
     try {
-      const { clientSecret } = await StripeService.createPaymentIntent(user.id, plan.price, plan.id as 'lite' | 'unlimited');
+      const { clientSecret } = plan.isSubscription
+        ? await StripeService.createSubscription(plan.id as 'lite' | 'unlimited')
+        : await StripeService.createPaymentIntent(plan.id as 'lite' | 'unlimited');
       setStripeClientSecret(clientSecret);
     } catch (err) {
       setError('Failed to initialize card payment. Please try again or use PayPal.');

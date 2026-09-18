@@ -33,7 +33,8 @@ export default defineConfig({
           '/404',
           '/signin',
           '/signup',
-          '/restore'
+          '/restore',
+          '/security'
         ]
       }
     })

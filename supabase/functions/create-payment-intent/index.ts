@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import Stripe from 'https://esm.sh/stripe@14.5.0?target=deno';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.7';
+import { SERVER_PLANS, parsePlanType } from '../_shared/plans.ts';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
   apiVersion: '2023-10-16',
@@ -8,101 +9,70 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
 });
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': Deno.env.get('SITE_URL') || '',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  Vary: 'Origin',
 };
 
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+}
+
+/**
+ * Creates a PaymentIntent for a one-time plan purchase. The amount is taken from the
+ * server-side plan catalogue; the request only names the plan.
+ */
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
 
   try {
-    // Get Supabase client
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      {
-        global: {
-          headers: { Authorization: req.headers.get('Authorization')! },
-        },
-      }
-    );
-
-    // Verify user is authenticated
-    const {
-      data: { user },
-    } = await supabaseClient.auth.getUser();
-
+    const supabaseClient = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+      global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+    });
+    const { data: { user } } = await supabaseClient.auth.getUser();
     if (!user) {
-      throw new Error('User not authenticated');
+      return json({ error: 'User not authenticated' }, 401);
     }
 
-    const { userId, amount, currency, planType } = await req.json();
-
-    // Verify userId matches authenticated user
-    if (userId !== user.id) {
-      throw new Error('Unauthorized');
+    const body = await req.json().catch(() => ({}));
+    const planType = parsePlanType(body.planType);
+    if (!planType) {
+      return json({ error: 'Unknown plan' }, 400);
+    }
+    const plan = SERVER_PLANS[planType];
+    if (plan.isSubscription) {
+      return json({ error: 'This plan is a subscription; use create-subscription' }, 400);
     }
 
-    // Get or create Stripe customer
     let customerId: string;
-
-    // Check if user already has a Stripe customer ID
     const { data: subscription } = await supabaseClient
       .from('subscriptions')
       .select('stripe_customer_id')
-      .eq('user_id', userId)
+      .eq('user_id', user.id)
       .not('stripe_customer_id', 'is', null)
-      .single();
+      .limit(1)
+      .maybeSingle();
 
     if (subscription?.stripe_customer_id) {
       customerId = subscription.stripe_customer_id;
     } else {
-      // Create new Stripe customer
-      const customer = await stripe.customers.create({
-        email: user.email,
-        metadata: {
-          supabase_user_id: userId,
-        },
-      });
+      const customer = await stripe.customers.create({ email: user.email, metadata: { supabase_user_id: user.id } });
       customerId = customer.id;
     }
 
-    // Create payment intent
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: amount, // amount in cents
-      currency: currency,
+      amount: plan.amount,
+      currency: plan.currency,
       customer: customerId,
-      metadata: {
-        userId,
-        planType,
-        supabase_user_id: userId,
-      },
-      automatic_payment_methods: {
-        enabled: true,
-      },
+      metadata: { supabase_user_id: user.id, planType },
+      automatic_payment_methods: { enabled: true },
     });
 
-    return new Response(
-      JSON.stringify({
-        clientSecret: paymentIntent.client_secret,
-        paymentIntentId: paymentIntent.id,
-        customerId: customerId,
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    return json({ clientSecret: paymentIntent.client_secret, paymentIntentId: paymentIntent.id, customerId });
   } catch (error) {
     console.error('Error creating payment intent:', error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    return json({ error: 'Could not create payment' }, 400);
   }
 });

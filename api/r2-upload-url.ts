@@ -15,7 +15,8 @@ interface Body extends Record<string, unknown> {
 /**
  * Issues a short-lived presigned PUT URL so the browser uploads the (already encrypted)
  * file straight to R2. This avoids the serverless body limit and keeps R2 credentials on
- * the server. The bucket must allow CORS PUT from the site origin.
+ * the server. The bucket must allow CORS PUT from the site origin. The declared size is
+ * checked against the plan here and the real size again in r2-finalize.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (applyCors(req, res)) return;
@@ -40,13 +41,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const key = `${user.id}/${randomUUID()}/${fileName}`;
-    const command = new PutObjectCommand({
-      Bucket: getR2Bucket(),
-      Key: key,
-      ContentType: fileType,
-      ContentLength: size,
-      Metadata: { 'uploaded-by': user.id, encrypted: 'true' },
-    });
+    // Only the key and content type are signed. Extra signed headers (metadata, length)
+    // would have to be echoed exactly by the browser; the size is verified by r2-finalize.
+    const command = new PutObjectCommand({ Bucket: getR2Bucket(), Key: key, ContentType: fileType });
     const uploadUrl = await getSignedUrl(getR2Client(), command, { expiresIn: 15 * 60 });
 
     return res.status(200).json({
