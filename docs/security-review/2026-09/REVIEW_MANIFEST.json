@@ -1,0 +1,79 @@
+{
+  "$schema": "./review-manifest.schema.json",
+  "review": {
+    "title": "LightKPR Security Review",
+    "version": "1.0",
+    "date": "2026-09-18",
+    "classification": "public",
+    "reviewer": {
+      "name": "Claude Fable 5.1",
+      "vendor": "Anthropic",
+      "kind": "ai-model",
+      "session": "https://claude.ai/code/session_012cYgmpvGTuofqf2t9o53VN",
+      "commissioned_by": "LightKPR maintainer (repository owner)",
+      "conflict_of_interest": "The reviewer also authored the remediations; PR #10 is its adversarial self-review of that work."
+    },
+    "repository": "https://github.com/EdgarBarrantes/lightkpr",
+    "commit_range": { "from": "1edfa6a", "to": "master after PR #10" },
+    "artifacts": {
+      "report_html": "docs/security-review/2026-09/report.html",
+      "report_pdf": "public/security-audit-2026-09.pdf",
+      "status_page": "/security",
+      "render_script": "scripts/render-audit-pdf.mjs"
+    }
+  },
+  "scope": {
+    "included": ["src/", "api/", "server/", "supabase/functions/", "supabase.sql", "supabase/migrations/", ".github/workflows/", "vercel.json", "vite.config.ts", "package.json + lockfile (advisories only)"],
+    "excluded": ["Live Supabase/Vercel/Stripe/PayPal/Resend/R2/Arweave configuration", "Source audit of third-party packages", "Formal cryptographic analysis", "Infrastructure, DNS, email provider"]
+  },
+  "how_to_reverify": {
+    "description": "Run from a clean checkout. Every command must succeed; each finding lists the check that fails if it regresses.",
+    "commands": [
+      "pnpm install",
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm vitest run",
+      "pnpm build",
+      "PGHOST=localhost PGPORT=5432 PGUSER=postgres bash scripts/validate-migrations.sh",
+      "pnpm exec playwright install --with-deps chromium && pnpm exec playwright test --project=chromium"
+    ],
+    "expected": {
+      "unit_tests": 30,
+      "sql_assertion_files": ["014_authorization", "015_entitlements", "016_custody", "017_mfa", "018_plan_scope", "019_rate_limit"],
+      "vercel_functions": ["paypal-capture", "r2-delete", "r2-download", "r2-finalize", "r2-signed-url", "r2-upload-url", "upload-to-arweave"],
+      "prod_audit_advisories": "3 moderate (react-router 6.x, bn.js), none reachable"
+    },
+    "for_future_reviewers": [
+      "Start from this manifest: for each finding, open `locations`, re-read the code, and run `verification`.",
+      "Then look for what this review did NOT cover: live dashboard settings (docs/PRODUCTION_CHECKLIST.md), new migrations after 019, new API routes (any file under api/ must use server/lib/http.ts + auth.ts), new RLS policies (grep 'WITH CHECK (true)' and 'USING (true)').",
+      "Re-run `scripts/validate-migrations.sh` against a fresh database after adding migrations; add an assertions file per migration that touches privileges.",
+      "Check that no client code reads user_metadata for authorization: grep -rn user_metadata src.",
+      "Check that every SECURITY DEFINER function still calls owns_secret / require_self_or_admin / require_admin, and that `REVOKE EXECUTE ... FROM anon` still holds: query pg_proc with has_function_privilege('anon', oid, 'EXECUTE')."
+    ]
+  },
+  "findings": [
+    { "id": "C-1", "severity": "critical", "cwe": ["CWE-602", "CWE-285"], "title": "Self-granted paid plans from the browser", "status": "fixed", "fixed_in": ["PR #7"], "locations": ["src/lib/payment.ts", "api/paypal-capture.ts", "supabase/migrations/015_server_side_entitlements.sql", "supabase/functions/stripe-webhook/index.ts"], "verification": "scripts/sql/assertions/015_entitlements.sql; grep -rn 'user_metadata' src (display-only uses)" },
+    { "id": "C-2", "severity": "critical", "cwe": ["CWE-285", "CWE-250", "CWE-200"], "title": "Admin and back-office DB functions executable by anyone, including anonymous", "status": "fixed", "fixed_in": ["PR #5"], "locations": ["supabase/migrations/014_authorization_hardening.sql (sections 3, 6-8, 10)"], "verification": "scripts/sql/assertions/014_authorization.sql; SQL: select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where nspname='public' and has_function_privilege('anon', p.oid, 'EXECUTE') -> only trigger helpers" },
+    { "id": "C-3", "severity": "critical", "cwe": ["CWE-285", "CWE-863"], "title": "Arbitrary email queueing and tampering with all pending notifications", "status": "fixed", "fixed_in": ["PR #5", "PR #6"], "locations": ["supabase/migrations/014_authorization_hardening.sql (section 4)", "supabase/functions/send-email/index.ts", "supabase/functions/process-notifications/index.ts"], "verification": "scripts/sql/assertions/014_authorization.sql (mail to arbitrary recipient, tampered notifications, forged audit log)" },
+    { "id": "C-4", "severity": "critical", "cwe": ["CWE-704"], "title": "Check-in interval stored in seconds", "status": "fixed", "fixed_in": ["PR #5"], "locations": ["supabase/migrations/014_authorization_hardening.sql (section 1)", "src/components/secret/CreateSecret.tsx", "src/components/secret/EditSecretModal.tsx"], "verification": "scripts/sql/assertions/014_authorization.sql (check_in_interval should be 30 days; grace flow)" },
+    { "id": "C-5", "severity": "critical", "cwe": ["CWE-602", "CWE-20"], "title": "Stripe amount and price id chosen by the client", "status": "fixed", "fixed_in": ["PR #10"], "locations": ["supabase/functions/_shared/plans.ts", "supabase/functions/create-payment-intent/index.ts", "supabase/functions/create-subscription/index.ts", "supabase/functions/stripe-webhook/index.ts"], "verification": "grep -n 'amount\\|priceId' supabase/functions/create-*/index.ts -> only SERVER_PLANS / env; Stripe test-mode checkout (operator)" },
+    { "id": "H-1", "severity": "high", "cwe": ["CWE-312", "CWE-321"], "title": "Beacon encryption key stored in plaintext", "status": "fixed", "fixed_in": ["PR #8"], "locations": ["src/services/EncryptionService.ts (hashKey)", "src/components/secret/CreateSecret.tsx", "supabase/migrations/016_share_custody_and_key_hashing.sql"], "verification": "src/services/__tests__/EncryptionService.test.ts; scripts/sql/assertions/016_custody.sql (key not hashed)" },
+    { "id": "H-2", "severity": "high", "cwe": ["CWE-287", "CWE-603"], "title": "Two-factor authentication enforced only in the browser", "status": "fixed", "fixed_in": ["PR #9"], "locations": ["src/hooks/useAuth.tsx", "src/components/auth/ProtectedRoute.tsx", "src/components/auth/TwoFactorSetup.tsx", "src/components/auth/TwoFactorVerify.tsx", "supabase/migrations/017_native_mfa.sql"], "verification": "scripts/sql/assertions/017_mfa.sql" },
+    { "id": "H-3", "severity": "high", "cwe": ["CWE-1059"], "title": "Silent server custody of a full threshold of shares", "status": "mitigated", "residual": "With explicit opt-in the operator can reconstruct that beacon; recommend at-rest encryption of secret_shares.share_data with a key outside the database", "fixed_in": ["PR #8"], "locations": ["supabase/migrations/016_share_custody_and_key_hashing.sql (triggers)", "src/components/secret/ShareAssignment.tsx"], "verification": "scripts/sql/assertions/016_custody.sql" },
+    { "id": "H-4", "severity": "high", "cwe": ["CWE-754"], "title": "Emergency release and grace period crashed; migrations unapplicable", "status": "fixed", "fixed_in": ["PR #5"], "locations": ["supabase/migrations/008_add_grace_period.sql", "supabase/migrations/014_authorization_hardening.sql (section 5)"], "verification": "scripts/validate-migrations.sh; scripts/sql/assertions/014_authorization.sql (grace flow)" },
+    { "id": "H-5", "severity": "high", "cwe": ["CWE-311"], "title": "Attachments uploaded unencrypted despite claims", "status": "fixed", "fixed_in": ["PR #8"], "locations": ["src/components/secret/CreateSecret.tsx (uploadFiles)", "src/components/secret/RecoverSecret.tsx (downloadAttachment)", "src/services/CloudflareR2Service.ts", "src/services/SupabaseStorageService.ts", "api/r2-download.ts"], "verification": "src/services/__tests__/EncryptionService.test.ts (round-trips raw bytes); manual upload/restore per docs/PRODUCTION_CHECKLIST.md" },
+    { "id": "M-1", "severity": "medium", "cwe": ["CWE-1188"], "title": "ML-KEM beacons unrestorable from printed shares; overstated claims", "status": "fixed", "fixed_in": ["PR #8"], "locations": ["src/services/SecretSplittingService.ts", "src/services/PDFService.ts"], "verification": "src/services/__tests__/SecretSplittingService.test.tsx (carries ML-KEM metadata)" },
+    { "id": "M-2", "severity": "medium", "cwe": ["CWE-674"], "title": "Recursive RLS policies broke the admin panel", "status": "fixed", "fixed_in": ["PR #5"], "locations": ["supabase/migrations/014_authorization_hardening.sql (admin_users policies)"], "verification": "scripts/sql/assertions/014_authorization.sql (admin cannot list admin_users)" },
+    { "id": "M-3", "severity": "medium", "cwe": ["CWE-942"], "title": "CORS wildcard with credentials on the API", "status": "fixed", "fixed_in": ["PR #6"], "locations": ["server/lib/http.ts (applyCors)"], "verification": "code review; curl -H 'Origin: https://evil.example' -X OPTIONS <site>/api/r2-delete -> 403" },
+    { "id": "M-4", "severity": "medium", "cwe": ["CWE-693"], "title": "No HTTP security headers", "status": "mitigated", "residual": "CSP is report-only (see L-1)", "fixed_in": ["PR #6"], "locations": ["vercel.json"], "verification": "curl -I <site> shows HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, CSP-Report-Only" },
+    { "id": "M-5", "severity": "medium", "cwe": ["CWE-602"], "title": "Plan and size limits from user-editable metadata", "status": "fixed", "fixed_in": ["PR #6", "PR #7"], "locations": ["server/lib/auth.ts (getPlanForUser, PLAN_LIMITS)", "api/upload-to-arweave.ts", "api/r2-upload-url.ts", "api/r2-finalize.ts"], "verification": "grep -rn user_metadata api server -> none" },
+    { "id": "M-6", "severity": "medium", "cwe": ["CWE-284"], "title": "Storage bucket without object policies, created from the browser", "status": "fixed", "fixed_in": ["PR #5"], "locations": ["supabase/migrations/014_authorization_hardening.sql (section 9)", "src/services/SupabaseStorageService.ts"], "verification": "Supabase dashboard: storage.objects policies 'Users read/upload/delete own files' (not testable on plain PostgreSQL)" },
+    { "id": "M-7", "severity": "medium", "cwe": ["CWE-1104"], "title": "Sessions dropped on token refresh; broken build, lint and R2 routes; 61 dependency advisories", "status": "fixed", "fixed_in": ["baseline commit ade4cbe", "PR #9"], "locations": ["src/hooks/useAuth.tsx", "package.json"], "verification": "pnpm typecheck && pnpm lint && pnpm build; pnpm audit --prod -> 3 moderate" },
+    { "id": "M-8", "severity": "medium", "cwe": ["CWE-200"], "title": "Plan lookup answered for any user id", "status": "fixed", "fixed_in": ["PR #10"], "locations": ["supabase/migrations/018_plan_lookup_scope.sql"], "verification": "scripts/sql/assertions/018_plan_scope.sql" },
+    { "id": "M-9", "severity": "medium", "cwe": ["CWE-770"], "title": "Presigned R2 upload size not enforced", "status": "fixed", "fixed_in": ["PR #10"], "locations": ["api/r2-finalize.ts", "src/services/CloudflareR2Service.ts"], "verification": "code review; upload a file above the plan limit with R2 configured -> 413 and object deleted (operator)" },
+    { "id": "L-1", "severity": "low", "cwe": ["CWE-693"], "title": "Content-Security-Policy in report-only mode", "status": "open", "owner": "operator", "locations": ["vercel.json"], "verification": "curl -I <site> | grep -i content-security-policy (without -Report-Only once enforced)" },
+    { "id": "L-2", "severity": "low", "cwe": ["CWE-770"], "title": "No general request rate limiting", "status": "open", "owner": "operator", "locations": ["api/*", "Supabase Auth settings"], "verification": "Vercel WAF rule for /api/*; Supabase auth rate limits enabled" },
+    { "id": "L-3", "severity": "low", "cwe": ["CWE-319"], "title": "Shares delivered inside email bodies", "status": "open", "owner": "product", "locations": ["supabase/migrations/014_authorization_hardening.sql (create_emergency_release_notification, send_share_to_contact)"], "verification": "design follow-up: claim links" },
+    { "id": "L-4", "severity": "low", "cwe": ["CWE-770"], "title": "No cap on share delivery mail to user-supplied addresses", "status": "fixed", "fixed_in": ["PR #10"], "locations": ["supabase/migrations/019_share_delivery_rate_limit.sql"], "verification": "scripts/sql/assertions/019_rate_limit.sql" }
+  ]
+}
