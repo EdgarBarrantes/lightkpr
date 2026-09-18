@@ -9,6 +9,7 @@ import {
 
 const notificationTypeLabels: Record<NotificationType, string> = {
   check_in_reminder: 'Check-in Reminder',
+  grace_period_warning: 'Grace Period Warning',
   missed_check_in_alert: 'Missed Check-in Alert',
   emergency_release: 'Emergency Release',
   welcome_email: 'Welcome Email',
