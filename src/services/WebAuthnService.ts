@@ -81,7 +81,7 @@ export class WebAuthnService {
     userId: string,
     userName: string,
     userDisplayName: string,
-    existingCredentials: string[] = []
+    _existingCredentials: string[] = []
   ): RegistrationOptions {
     const challenge = this.bufferToBase64(this.generateChallenge());
 

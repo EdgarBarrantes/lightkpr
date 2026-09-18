@@ -39,6 +39,7 @@ export function ContactManagement() {
       fetchContacts();
       fetchContactLimit();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders depend only on `user`
   }, [user]);
 
   const fetchContacts = async () => {

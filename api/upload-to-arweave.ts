@@ -62,7 +62,7 @@ function getWallet(): any {
 
   try {
     return JSON.parse(walletKey);
-  } catch (error) {
+  } catch {
     throw new Error('Invalid ARWEAVE_WALLET_KEY format');
   }
 }

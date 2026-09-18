@@ -54,7 +54,7 @@ export function StripeCheckoutForm({
       } else {
         onSuccess();
       }
-    } catch (err) {
+    } catch {
       onError('An unexpected error occurred');
       setLoading(false);
     }

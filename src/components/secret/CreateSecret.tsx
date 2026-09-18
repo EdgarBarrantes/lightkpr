@@ -6,8 +6,6 @@ import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { PDFService } from '../../services/PDFService';
 import { EncryptionService } from '../../services/EncryptionService';
 import { ArweaveService } from '../../services/ArweaveService';
-import { SupabaseStorageService } from '../../services/SupabaseStorageService';
-import { CloudflareR2Service } from '../../services/CloudflareR2Service';
 import { SharePair, EncryptionAlgorithm } from '../../types/index';
 import { SEO } from '../common/SEO';
 
@@ -15,8 +13,6 @@ const secretSplittingService = new SecretSplittingService();
 const pdfService = new PDFService();
 const encryptionService = new EncryptionService();
 const arweaveService = new ArweaveService();
-const supabaseStorageService = new SupabaseStorageService();
-const r2Service = new CloudflareR2Service();
 
 interface StorageOption {
   id: string;
@@ -307,7 +303,7 @@ export function CreateSecret() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (error) {
+    } catch {
       setError('Failed to generate PDF. Please try again.');
     }
   };
@@ -327,7 +323,7 @@ export function CreateSecret() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (error) {
+    } catch {
       setError('Failed to generate PDF. Please try again.');
     }
   };

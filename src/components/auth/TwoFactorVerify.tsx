@@ -21,7 +21,6 @@ export function TwoFactorVerify({ userId, onSuccess, onCancel }: TwoFactorVerify
   const [totpEnabled, setTotpEnabled] = useState(false);
 
   // WebAuthn
-  const [webauthnSupported, setWebauthnSupported] = useState(false);
   const [webauthnCredentials, setWebauthnCredentials] = useState<WebAuthnCredential[]>([]);
 
   // Backup code
@@ -29,6 +28,7 @@ export function TwoFactorVerify({ userId, onSuccess, onCancel }: TwoFactorVerify
 
   useEffect(() => {
     checkAvailableMethods();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loader depends only on `userId`
   }, [userId]);
 
   const checkAvailableMethods = async () => {
@@ -45,8 +45,6 @@ export function TwoFactorVerify({ userId, onSuccess, onCancel }: TwoFactorVerify
 
       // Check WebAuthn support and credentials
       if (WebAuthnService.isSupported()) {
-        setWebauthnSupported(true);
-
         const { data: webauthnData } = await supabase
           .from('webauthn_credentials')
           .select('*')

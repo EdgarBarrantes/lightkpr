@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
 import { supabase } from '../../config/supabase';
 import { useAuth } from '../../hooks/useAuth';
@@ -32,6 +32,7 @@ export function TwoFactorSetup() {
   useEffect(() => {
     checkWebAuthnSupport();
     loadTwoFactorStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initial load only
   }, []);
 
   const checkWebAuthnSupport = () => {

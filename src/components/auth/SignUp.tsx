@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { Link } from 'react-router-dom';
 import { SEO } from '../common/SEO';
@@ -75,7 +75,7 @@ export function SignUp() {
     try {
       await signUp(email, password);
       setFormState(prev => ({ ...prev, isEmailSent: true }));
-    } catch (err) {
+    } catch {
       // Error is handled by useAuth hook
     }
   };

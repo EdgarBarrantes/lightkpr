@@ -34,6 +34,7 @@ export function UserManagement() {
 
   useEffect(() => {
     handleSearch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initial load only
   }, []);
 
   const handleSearch = async () => {

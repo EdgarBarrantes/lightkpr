@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js';
 import type {
@@ -71,6 +71,7 @@ export function Checkout() {
     if (paymentMethod === 'stripe' && !stripeClientSecret && user) {
       initializeStripePayment();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initialize once per method switch
   }, [paymentMethod, user]);
 
   const initializeStripePayment = async () => {
@@ -219,12 +220,12 @@ export function Checkout() {
                         onApprove={async (data, actions: OnApproveActions) => {
                           if (actions.order && user) {
                             try {
-                              const order = await actions.order.capture();
+                              await actions.order.capture();
 
                               // Process payment and activate subscription
                               await processPayment(user.id, {
                                 orderId: data.orderID,
-                                payerId: data.payerID,
+                                payerId: data.payerID ?? undefined,
                                 amount: plan.price,
                                 planType: plan.id as 'lite' | 'unlimited',
                                 isSubscription: plan.isSubscription,

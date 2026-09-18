@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import {
   getNotificationLogs,
@@ -35,6 +35,7 @@ export function NotificationHistory() {
     if (user) {
       fetchData();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loader depends only on `user`
   }, [user]);
 
   const fetchData = async () => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { getAuditLogs } from '../../lib/admin';
 
 interface AuditLog {
@@ -24,6 +24,7 @@ export function AuditLogs() {
 
   useEffect(() => {
     loadLogs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loader reads only `limit`
   }, [limit]);
 
   const loadLogs = async () => {

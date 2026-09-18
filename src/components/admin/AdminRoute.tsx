@@ -14,6 +14,7 @@ export function AdminRoute({ children }: AdminRouteProps) {
 
   useEffect(() => {
     checkAdminStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loader depends only on `user`
   }, [user]);
 
   const checkAdminStatus = async () => {

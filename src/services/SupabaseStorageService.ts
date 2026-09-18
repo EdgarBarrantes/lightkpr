@@ -186,7 +186,7 @@ export class SupabaseStorageService {
    * @param expiresIn - How long the signed URL should be valid (in seconds, default: 1 hour)
    * @returns The file data as a Blob
    */
-  public async downloadFile(filePath: string, expiresIn: number = 3600): Promise<Blob> {
+  public async downloadFile(filePath: string): Promise<Blob> {
     try {
       await this.ensureBucketExists();
 
@@ -303,14 +303,7 @@ export class SupabaseStorageService {
    * @param path - The path to list files from (e.g., userId/secretId/)
    * @returns Array of file metadata
    */
-  public async listFiles(path: string): Promise<Array<{
-    name: string;
-    id: string;
-    updated_at: string;
-    created_at: string;
-    last_accessed_at: string;
-    metadata: Record<string, any>;
-  }>> {
+  public async listFiles(path: string) {
     try {
       await this.ensureBucketExists();
 
@@ -342,7 +335,7 @@ export class SupabaseStorageService {
    */
   public async getUserStorageUsage(userId: string): Promise<number> {
     try {
-      const files = await this.listFiles(userId);
+      await this.listFiles(userId);
 
       // Note: Supabase Storage list doesn't return file sizes directly
       // We'll need to track this in our database

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { PDFService } from '../../services/PDFService';
@@ -11,25 +11,6 @@ const secretSplittingService = new SecretSplittingService();
 const pdfService = new PDFService();
 const encryptionService = new EncryptionService();
 
-interface StorageOption {
-  id: string;
-  name: string;
-  description: string;
-  isPaid: boolean;
-  allowMultipleUrls?: boolean;
-  requiredPlan?: string;
-}
-
-const storageOptions: StorageOption[] = [
-  {
-    id: 'self',
-    name: 'Self Storage',
-    description: 'Use your own storage solution',
-    isPaid: false,
-    allowMultipleUrls: true
-  }
-];
-
 export function PublicCreateSecret() {
   const [step, setStep] = useState<'input' | 'review'>('input');
   const [loading, setLoading] = useState(false);
@@ -40,13 +21,10 @@ export function PublicCreateSecret() {
   const [totalShares, setTotalShares] = useState(3);
   const [threshold, setThreshold] = useState(2);
   const [shares, setShares] = useState<SharePair[]>([]);
-  const [encryptionKey, setEncryptionKey] = useState<string>('');
   
   // File storage state
-  const [files, setFiles] = useState<File[]>([]);
   const [selfStorageUrls, setSelfStorageUrls] = useState<string[]>(['']);
   const [hasExternalFiles, setHasExternalFiles] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSelfStorageUrlChange = (index: number, value: string) => {
     const newUrls = [...selfStorageUrls];
@@ -99,7 +77,6 @@ export function PublicCreateSecret() {
       );
       
       setShares(sharePairs);
-      setEncryptionKey(key);
       setStep('review');
     } catch (error) {
       console.error('Light a beacon error:', error);
@@ -129,7 +106,7 @@ export function PublicCreateSecret() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (error) {
+    } catch {
       setError('Failed to generate PDF. Please try again.');
     }
   };
@@ -149,7 +126,7 @@ export function PublicCreateSecret() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (error) {
+    } catch {
       setError('Failed to generate PDF. Please try again.');
     }
   };

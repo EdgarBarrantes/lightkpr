@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../config/supabase';
 
@@ -24,6 +24,7 @@ export function NotificationSettings() {
     if (user) {
       loadPreferences();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loader depends only on `user`
   }, [user]);
 
   const loadPreferences = async () => {

@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../config/supabase';
 import { Secret } from '../../types';
-import { useAuth } from '../../hooks/useAuth';
 import { EditSecretModal } from './EditSecretModal';
 import { EmergencyReleaseModal } from './EmergencyReleaseModal';
 import { OnboardingWizard } from '../onboarding/OnboardingWizard';
@@ -101,7 +100,6 @@ function SecretDetailsModal({ secret, onClose, onRefresh }: SecretDetailsModalPr
 }
 
 export function SecretList() {
-  const { user } = useAuth();
   const { shouldShowOnboarding, isLoading: onboardingLoading, completeOnboarding } = useOnboarding();
   const [secrets, setSecrets] = useState<Secret[]>([]);
   const [loading, setLoading] = useState(true);
@@ -145,7 +143,7 @@ export function SecretList() {
 
       // Refresh the secrets list
       await fetchSecrets();
-    } catch (err) {
+    } catch {
       setError('Failed to check in');
     } finally {
       setCheckingIn(null);

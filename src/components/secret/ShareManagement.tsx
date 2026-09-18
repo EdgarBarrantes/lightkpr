@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../config/supabase';
 import type { Contact } from '../../lib/contacts';
 
@@ -33,6 +33,7 @@ export function ShareManagement({
 
   useEffect(() => {
     loadAssignments();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loader depends only on `secretId`
   }, [secretId]);
 
   const loadAssignments = async () => {

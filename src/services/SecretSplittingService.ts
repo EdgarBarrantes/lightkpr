@@ -81,7 +81,7 @@ export class SecretSplittingService {
           const parsed = JSON.parse(share);
           secretShares.push(this.base64ToArrayBuffer(parsed.secretShare));
           keyShares.push(this.base64ToArrayBuffer(parsed.keyShare));
-        } catch (error) {
+        } catch {
           throw new Error('Invalid share format');
         }
       });

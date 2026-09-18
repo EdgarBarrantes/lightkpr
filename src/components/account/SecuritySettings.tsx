@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../config/supabase';
 import { TwoFactorSetup } from '../auth/TwoFactorSetup';
 
 export function SecuritySettings() {
-  const { user } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');

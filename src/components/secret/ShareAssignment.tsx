@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { getActiveContacts, type Contact } from '../../lib/contacts';
 import { supabase } from '../../config/supabase';
@@ -37,6 +37,7 @@ export function ShareAssignment({
     if (user) {
       loadContacts();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loader depends only on `user`
   }, [user]);
 
   useEffect(() => {

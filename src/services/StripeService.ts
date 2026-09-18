@@ -84,7 +84,6 @@ export class StripeService {
    * Confirm a payment with Stripe
    */
   static async confirmPayment(
-    clientSecret: string,
     elements: StripeElements,
     returnUrl?: string
   ): Promise<{ success: boolean; error?: string }> {

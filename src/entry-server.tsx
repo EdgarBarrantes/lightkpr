@@ -1,4 +1,3 @@
-import React from 'react';
 import ReactDOMServer from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import App from './App';
@@ -14,7 +13,7 @@ const escapeHtml = (unsafe: string) => {
     .replace(/'/g, "&#039;");
 };
 
-export function render(url: string, context: any) {
+export function render(url: string, _context: unknown) {
   const meta = generateMeta({});
   const baseUrl = import.meta.env.VITE_APP_URL || 'https://lightkpr.vercel.app';
   const fullUrl = `${baseUrl}${url}`;

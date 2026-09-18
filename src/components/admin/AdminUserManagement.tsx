@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   getAdminUsers,
   createAdminUser,
@@ -14,7 +14,6 @@ export function AdminUserManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [editingAdmin, setEditingAdmin] = useState<AdminUser | null>(null);
 
   // Create modal state
   const [searchTerm, setSearchTerm] = useState('');

@@ -43,6 +43,7 @@ export function RecoverSecret() {
         setIsCameraReady(false);
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount cleanup only
   }, []);
 
   // Stop scanning when route changes
@@ -51,6 +52,7 @@ export function RecoverSecret() {
       setIsScanning(false);
       setIsCameraReady(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stop scanning on navigation only
   }, [location]);
 
   const handleShareInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -73,7 +75,7 @@ export function RecoverSecret() {
       } else {
         setError('This share has already been added.');
       }
-    } catch (error) {
+    } catch {
       setError('Invalid share format. Please enter a valid share.');
     }
   };
@@ -103,7 +105,7 @@ export function RecoverSecret() {
       } else {
         setScanError('This share has already been added.');
       }
-    } catch (error) {
+    } catch {
       setScanError('Invalid QR code format. Please try again.');
     }
   };
@@ -144,7 +146,7 @@ export function RecoverSecret() {
           const firstShare = JSON.parse(shares[0]);
           algorithm = firstShare.algorithm || 'AES-GCM';
           mlkemCiphertext = firstShare.mlkemCiphertext;
-        } catch (e) {
+        } catch {
           // If parsing fails, use defaults
           console.warn('Could not parse share metadata, using default algorithm');
         }
@@ -376,8 +378,7 @@ export function RecoverSecret() {
                 Added Shares ({shares.length}):
               </h3>
               <div className="grid gap-2">
-                {shares.map((share, index) => {
-                  const shareData: SharePair = JSON.parse(share);
+                {shares.map((_share, index) => {
                   return (
                     <div
                       key={index}
