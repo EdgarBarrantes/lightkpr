@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { useSubscription } from '../../hooks/useSubscription';
 import { getPaymentHistory, getActiveSubscription } from '../../lib/payment';
 
 interface PaymentRecord {
@@ -15,6 +16,7 @@ interface PaymentRecord {
 
 export function Billing() {
   const { user } = useAuth();
+  const { plan } = useSubscription();
   const [paymentHistory, setPaymentHistory] = useState<PaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [subscription, setSubscription] = useState<any>(null);
@@ -41,8 +43,8 @@ export function Billing() {
     fetchData();
   }, [user]);
 
-  const currentPlan = subscription?.plan_type || user?.user_metadata?.plan || 'free';
-  const nextBillingDate = subscription?.expires_at || user?.user_metadata?.nextBillingDate;
+  const currentPlan = plan;
+  const nextBillingDate = subscription?.expires_at;
 
   return (
     <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">

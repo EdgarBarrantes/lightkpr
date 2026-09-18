@@ -2,12 +2,14 @@ import React from 'react';
 import { render, screen, within, waitFor } from '@testing-library/react';
 import { Billing } from '../Billing';
 import { useAuth } from '../../../hooks/useAuth';
+import { useSubscription } from '../../../hooks/useSubscription';
 import { getPaymentHistory, getActiveSubscription } from '../../../lib/payment';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import type { User } from '@supabase/supabase-js';
 import type { AuthError } from '@supabase/supabase-js';
 
 vi.mock('../../../hooks/useAuth');
+vi.mock('../../../hooks/useSubscription');
 vi.mock('../../../lib/payment');
 vi.mock('react-router-dom', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
@@ -40,6 +42,7 @@ describe('Billing', () => {
 
   beforeEach(() => {
     vi.mocked(useAuth).mockReturnValue(mockAuthValue);
+    vi.mocked(useSubscription).mockReturnValue({ plan: 'free', isPremium: false, loading: false, refresh: vi.fn() });
     vi.mocked(getPaymentHistory).mockResolvedValue([]);
     vi.mocked(getActiveSubscription).mockResolvedValue(null);
   });
@@ -71,13 +74,14 @@ describe('Billing', () => {
     });
   });
 
-  it('handles basic plan display', () => {
+  it('displays the plan resolved by the server, not user metadata', () => {
+    vi.mocked(useSubscription).mockReturnValue({ plan: 'lite', isPremium: true, loading: false, refresh: vi.fn() });
     vi.mocked(useAuth).mockReturnValue({
       ...mockAuthValue,
       user: {
         ...mockUser,
         user_metadata: {
-          plan: 'basic'
+          plan: 'unlimited'
         }
       }
     });
@@ -85,7 +89,8 @@ describe('Billing', () => {
     render(<Billing />);
     
     const planSection = screen.getByText(/current plan/i).closest('div');
-    expect(within(planSection!).getByText(/basic plan/i)).toBeInTheDocument();
+    expect(within(planSection!).getByText(/lite plan/i)).toBeInTheDocument();
+    expect(within(planSection!).queryByText(/unlimited plan/i)).not.toBeInTheDocument();
     expect(within(planSection!).queryByText(/next billing date/i)).not.toBeInTheDocument();
   });
 
@@ -98,18 +103,24 @@ describe('Billing', () => {
     });
   });
 
-  it('handles missing user metadata gracefully', () => {
-    vi.mocked(useAuth).mockReturnValue({
-      ...mockAuthValue,
-      user: {
-        ...mockUser,
-        user_metadata: {}
-      }
-    });
-
+  it('shows the free plan and no billing date when there is no subscription', () => {
     render(<Billing />);
     
     expect(screen.getByText(/free plan/i)).toBeInTheDocument();
     expect(screen.queryByText(/next billing date/i)).not.toBeInTheDocument();
+  });
+
+  it('shows the next billing date from the active subscription', async () => {
+    vi.mocked(useSubscription).mockReturnValue({ plan: 'unlimited', isPremium: true, loading: false, refresh: vi.fn() });
+    vi.mocked(getActiveSubscription).mockResolvedValue({
+      id: 'sub-1', user_id: 'test-user-id', plan_type: 'unlimited', status: 'active',
+      expires_at: '2030-01-01T00:00:00Z', created_at: '2029-01-01T00:00:00Z'
+    });
+
+    render(<Billing />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/next billing date/i)).toBeInTheDocument();
+    });
   });
 }); 

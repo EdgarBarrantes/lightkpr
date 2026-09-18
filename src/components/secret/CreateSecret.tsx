@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../../config/supabase';
 import { useAuth } from '../../hooks/useAuth';
+import { useSubscription } from '../../hooks/useSubscription';
 import { SecretSplittingService } from '../../services/SecretSplittingService';
 import { PDFService } from '../../services/PDFService';
 import { EncryptionService } from '../../services/EncryptionService';
@@ -68,6 +69,7 @@ interface StorageSelection {
 
 export function CreateSecret() {
   const { user } = useAuth();
+  const { isPremium } = useSubscription();
   const navigate = useNavigate();
   const [step, setStep] = useState<'input' | 'review' | 'download'>('input');
   const [loading, setLoading] = useState(false);
@@ -110,7 +112,7 @@ export function CreateSecret() {
 
   const handleStorageSelect = (storageId: string) => {
     const option = storageOptions.find(opt => opt.id === storageId);
-    if (option?.isPaid && !user?.user_metadata?.isPremium) {
+    if (option?.isPaid && !isPremium) {
       setError(
         <div className="space-y-4">
           <p>This storage option requires a paid plan.</p>
