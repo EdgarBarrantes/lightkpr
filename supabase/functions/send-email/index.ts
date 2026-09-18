@@ -16,6 +16,17 @@ serve(async (req) => {
   }
 
   try {
+    // Only the notification processor (which authenticates with the service role key) may
+    // trigger delivery; the anon key must not be able to force emails out of the queue.
+    const authHeader = req.headers.get('Authorization') ?? ''
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    if (!serviceKey || authHeader !== `Bearer ${serviceKey}`) {
+      return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
+
     const { notificationId } = await req.json()
 
     if (!notificationId) {
