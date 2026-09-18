@@ -1,3 +1,12 @@
+export type EncryptionAlgorithm = 'AES-GCM' | 'ML-KEM-768' | 'ML-KEM-1024';
+
+export interface EncryptionResult {
+  encrypted: string;
+  key: string;
+  algorithm: EncryptionAlgorithm;
+  mlkemCiphertext?: string; // Only for ML-KEM algorithms
+}
+
 export interface SecretShare {
   index: number;
   share: string;
@@ -10,6 +19,8 @@ export interface SharePair {
   keyShare: string;
   combinedShare: string;
   qrCode: string;
+  algorithm?: EncryptionAlgorithm; // Track encryption algorithm used
+  mlkemCiphertext?: string; // Store ML-KEM ciphertext for quantum-resistant decryption
 }
 
 export interface PDFOptions {
@@ -33,6 +44,8 @@ export interface Secret {
   createdAt: Date;
   checkInInterval: number; // in days
   lastCheckIn: Date;
+  encryptionAlgorithm?: EncryptionAlgorithm; // Tracks which algorithm was used
+  mlkemCiphertext?: string; // Stores ML-KEM ciphertext for quantum-resistant decryption
 }
 
 export interface User {

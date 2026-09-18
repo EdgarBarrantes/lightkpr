@@ -8,7 +8,7 @@ import { EncryptionService } from '../../services/EncryptionService';
 import { ArweaveService } from '../../services/ArweaveService';
 import { SupabaseStorageService } from '../../services/SupabaseStorageService';
 import { CloudflareR2Service } from '../../services/CloudflareR2Service';
-import { SharePair } from '../../types/index';
+import { SharePair, EncryptionAlgorithm } from '../../types/index';
 import { SEO } from '../common/SEO';
 
 const secretSplittingService = new SecretSplittingService();
@@ -84,6 +84,7 @@ export function CreateSecret() {
   const [checkInInterval, setCheckInInterval] = useState(30);
   const [gracePeriodDays, setGracePeriodDays] = useState(7);
   const [shares, setShares] = useState<SharePair[]>([]);
+  const [encryptionAlgorithm, setEncryptionAlgorithm] = useState<EncryptionAlgorithm>('AES-GCM');
   
   // Updated state for file upload
   const [files, setFiles] = useState<File[]>([]);
@@ -236,9 +237,10 @@ export function CreateSecret() {
         fileURLs
       };
 
-      // Encrypt the secret
-      const { encrypted, key } = await encryptionService.encrypt(
-        JSON.stringify(secretObject)
+      // Encrypt the secret with selected algorithm
+      const { encrypted, key, algorithm, mlkemCiphertext } = await encryptionService.encrypt(
+        JSON.stringify(secretObject),
+        encryptionAlgorithm
       );
 
       // Split both the encrypted beacon and the key
@@ -248,8 +250,15 @@ export function CreateSecret() {
         totalShares,
         threshold
       );
-      
-      setShares(sharePairs);
+
+      // Add algorithm and mlkemCiphertext to each share for recovery
+      const sharePairsWithAlgorithm = sharePairs.map(share => ({
+        ...share,
+        algorithm,
+        mlkemCiphertext
+      }));
+
+      setShares(sharePairsWithAlgorithm);
 
       // Store the beacon metadata in Supabase
       const { error: dbError } = await supabase.from('secrets').insert({
@@ -262,7 +271,9 @@ export function CreateSecret() {
         grace_period_days: gracePeriodDays,
         last_check_in: new Date().toISOString(),
         storage_types: selectedStorages.map(s => s.id),
-        has_files: fileURLs.length > 0
+        has_files: fileURLs.length > 0,
+        encryption_algorithm: algorithm,
+        mlkem_ciphertext: mlkemCiphertext
       });
 
       if (dbError) throw dbError;
@@ -545,6 +556,27 @@ export function CreateSecret() {
               />
             </div>
 
+            <div>
+              <label htmlFor="encryptionAlgorithm" className="block text-sm font-medium text-gray-700">
+                Encryption Algorithm
+              </label>
+              <select
+                id="encryptionAlgorithm"
+                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                value={encryptionAlgorithm}
+                onChange={(e) => setEncryptionAlgorithm(e.target.value as EncryptionAlgorithm)}
+              >
+                <option value="AES-GCM">AES-256-GCM (Standard)</option>
+                <option value="ML-KEM-768">ML-KEM-768 (Quantum-Resistant)</option>
+                <option value="ML-KEM-1024">ML-KEM-1024 (Quantum-Resistant - High Security)</option>
+              </select>
+              <p className="mt-2 text-sm text-gray-500">
+                {encryptionAlgorithm === 'AES-GCM' && 'Standard AES-256-GCM encryption with 256-bit keys. Fast and secure for classical computers.'}
+                {encryptionAlgorithm === 'ML-KEM-768' && 'Post-quantum encryption using ML-KEM-768 (NIST FIPS 203). Resistant to quantum computer attacks. Security level equivalent to AES-192.'}
+                {encryptionAlgorithm === 'ML-KEM-1024' && 'Post-quantum encryption using ML-KEM-1024 (NIST FIPS 203). Maximum quantum resistance. Security level equivalent to AES-256.'}
+              </p>
+            </div>
+
             <div className="grid grid-cols-3 gap-4">
               <div>
                 <label htmlFor="totalShares" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -710,11 +742,26 @@ export function CreateSecret() {
                   </div>
 
                   <div className="flex justify-center">
-                    <img
-                      src={share.qrCode}
-                      alt={`QR Code for share ${share.index + 1}`}
-                      className="w-64 h-64"
-                    />
+                    {share.qrCode ? (
+                      <img
+                        src={share.qrCode}
+                        alt={`QR Code for share ${share.index + 1}`}
+                        className="w-64 h-64"
+                      />
+                    ) : (
+                      <div className="w-64 h-64 flex items-center justify-center bg-gray-100 rounded-lg border-2 border-dashed border-gray-300">
+                        <div className="text-center p-4">
+                          <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                          </svg>
+                          <p className="mt-2 text-sm text-gray-500 font-medium">QR Code Too Large</p>
+                          <p className="mt-1 text-xs text-gray-400">
+                            Quantum-resistant shares are too large for QR codes.
+                            <br />Use PDF or JSON export instead.
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-4">
