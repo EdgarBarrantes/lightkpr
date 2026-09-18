@@ -25,7 +25,7 @@ export function EditSecretModal({ secret, onClose, onSave }: EditSecretModalProp
         .from('secrets')
         .update({
           description,
-          check_in_interval: `${checkInInterval} days`,
+          check_in_interval: checkInInterval,
           grace_period_days: gracePeriodDays
         })
         .eq('id', secret.id);

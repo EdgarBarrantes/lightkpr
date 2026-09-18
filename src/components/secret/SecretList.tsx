@@ -6,6 +6,7 @@ import { EditSecretModal } from './EditSecretModal';
 import { EmergencyReleaseModal } from './EmergencyReleaseModal';
 import { OnboardingWizard } from '../onboarding/OnboardingWizard';
 import { useOnboarding } from '../../hooks/useOnboarding';
+import { ShareManagement } from './ShareManagement';
 
 interface SecretDetailsModalProps {
   secret: Secret;
@@ -35,7 +36,7 @@ function SecretDetailsModal({ secret, onClose, onRefresh }: SecretDetailsModalPr
 
   return (
     <div className="fixed inset-0 bg-gray-500 dark:bg-gray-900 bg-opacity-75 dark:bg-opacity-80 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-lg max-w-lg w-full p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-lg max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-start mb-4">
           <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">Beacon Details</h3>
           <button
@@ -72,6 +73,16 @@ function SecretDetailsModal({ secret, onClose, onRefresh }: SecretDetailsModalPr
               {secret.grace_period_days !== undefined && (
                 <p>Grace Period: {secret.grace_period_days} days</p>
               )}
+              {secret.is_revealed && (
+                <p className="font-medium text-red-600 dark:text-red-400">Released{secret.release_reason ? ` (${secret.release_reason.replace(/_/g, ' ')})` : ''}</p>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400">Shares held by LightKPR</h4>
+            <div className="mt-2">
+              <ShareManagement secretId={secret.id} secretDescription={secret.description} totalShares={secret.total_shares} threshold={secret.threshold} />
             </div>
           </div>
         </div>
@@ -86,7 +97,8 @@ function SecretDetailsModal({ secret, onClose, onRefresh }: SecretDetailsModalPr
 
           <button
             onClick={() => setShowEmergencyRelease(true)}
-            className="w-full inline-flex justify-center items-center px-4 py-2 border border-red-300 dark:border-red-600 text-sm font-medium rounded-md text-red-700 dark:text-red-400 bg-white dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+            disabled={!!secret.is_revealed}
+            className="w-full inline-flex justify-center items-center px-4 py-2 border border-red-300 dark:border-red-600 text-sm font-medium rounded-md text-red-700 dark:text-red-400 bg-white dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <svg className="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -134,10 +146,7 @@ export function SecretList() {
   const handleCheckIn = async (secretId: string) => {
     try {
       setCheckingIn(secretId);
-      const { error } = await supabase
-        .from('secrets')
-        .update({ last_check_in: new Date().toISOString() })
-        .eq('id', secretId);
+      const { error } = await supabase.rpc('check_in_secret', { p_secret_id: secretId });
 
       if (error) throw error;
 
@@ -254,9 +263,12 @@ export function SecretList() {
                     </div>
                   </div>
                   <div className="flex space-x-2">
+                    {secret.is_revealed && (
+                      <span className="inline-flex items-center px-2 py-1 text-xs font-medium rounded-md bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200">Released</span>
+                    )}
                     <button
                       onClick={() => handleCheckIn(secret.id)}
-                      disabled={checkingIn === secret.id}
+                      disabled={checkingIn === secret.id || !!secret.is_revealed}
                       className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-navy-700 dark:text-navy-300 bg-navy-100 dark:bg-navy-900 hover:bg-navy-200 dark:hover:bg-navy-800 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {checkingIn === secret.id ? 'Checking In...' : 'Check In'}

@@ -89,6 +89,8 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Update the check_missed_check_ins_and_alert function to respect grace period
+-- (005 declared this function RETURNS integer; the return type changes here, so drop it first)
+DROP FUNCTION IF EXISTS check_missed_check_ins_and_alert();
 CREATE OR REPLACE FUNCTION check_missed_check_ins_and_alert()
 RETURNS void AS $$
 DECLARE
