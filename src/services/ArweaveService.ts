@@ -34,6 +34,18 @@ export class ArweaveService {
     file: File,
     metadata?: { [key: string]: string }
   ): Promise<string> {
+    return this.uploadBytes(new Uint8Array(await file.arrayBuffer()), file.name, file.type, metadata);
+  }
+
+  /**
+   * Uploads raw (already encrypted) bytes to Arweave via the backend API.
+   */
+  public async uploadBytes(
+    bytes: Uint8Array,
+    fileName: string,
+    fileType = 'application/octet-stream',
+    metadata?: { [key: string]: string }
+  ): Promise<string> {
     try {
       // Get auth session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
@@ -42,14 +54,11 @@ export class ArweaveService {
         throw new Error('User not authenticated. Please sign in to upload files.');
       }
 
-      // Convert file to base64
-      const fileBuffer = await file.arrayBuffer();
-      const base64Data = btoa(
-        new Uint8Array(fileBuffer).reduce(
-          (data, byte) => data + String.fromCharCode(byte),
-          ''
-        )
-      );
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      const base64Data = btoa(binary);
 
       // Call backend API
       const response = await fetch('/api/upload-to-arweave', {
@@ -60,8 +69,8 @@ export class ArweaveService {
         },
         body: JSON.stringify({
           fileData: base64Data,
-          fileName: file.name,
-          fileType: file.type,
+          fileName,
+          fileType,
           metadata,
         }),
       });
