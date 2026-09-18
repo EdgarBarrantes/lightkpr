@@ -32,7 +32,11 @@ describe('StorageOptions', () => {
     signIn: vi.fn(),
     signUp: vi.fn(),
     signOut: vi.fn(),
-    resetPassword: vi.fn()
+    resetPassword: vi.fn(),
+    refreshMfaStatus: vi.fn(),
+    session: null,
+    mfaRequired: false,
+    mfaChecked: true
   };
 
   const cardFor = (name: RegExp) => screen.getByText(name).closest('div')!.parentElement!.parentElement!;
