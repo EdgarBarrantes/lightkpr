@@ -5,8 +5,8 @@
  *   1. A random 256-bit key K is generated.
  *   2. The message is padded to a size bucket (hides its exact length) and encrypted with
  *      AES-256-GCM under a key derived from K with HKDF-SHA256. With a passphrase, the
- *      derivation also takes PBKDF2-SHA256(passphrase, 600 000 rounds), so the shares alone
- *      are not enough.
+ *      derivation also takes Argon2id(passphrase, 64 MiB, 3 passes), so the shares alone are
+ *      not enough. (Passphrase shares made up to 2026-12-04 used PBKDF2-SHA256, 600 000 rounds.)
  *   3. Only K is split with Shamir's Secret Sharing: t of n shares rebuild it.
  *   4. Every share carries the header, the IV, the ciphertext, its own piece of K and a
  *      checksum. The header is authenticated by GCM, so a share from another set, a typo or
@@ -21,16 +21,22 @@
  * See docs/FORMAT.md.
  */
 import { split, combine } from 'shamir-secret-sharing';
+import { argon2id } from 'hash-wasm';
 
 export const PREFIX = 'LKPR3-';
 export const VERSION = 3;
 export const MIN_SHARES = 2;
 export const MAX_SHARES = 20;
 export const MAX_MESSAGE_BYTES = 4094;
+/** Passphrase stretching of shares made up to 2026-12-04 (no Argon2id flag). */
 export const PBKDF2_ROUNDS = 600_000;
+/** Argon2id settings (RFC 9106's second recommended option, single lane for the browser). */
+export const ARGON2 = { memorySize: 64 * 1024, iterations: 3, parallelism: 1, hashLength: 32 } as const;
 
 const FLAG_PASSPHRASE = 1;
 const FLAG_FILE = 2;
+const FLAG_ARGON2 = 4;
+const KNOWN_FLAGS = FLAG_PASSPHRASE | FLAG_FILE | FLAG_ARGON2;
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const FILE_MAGIC = new TextEncoder().encode('LKPRF');
 const FILE_INFO = new TextEncoder().encode('lightkpr v3 file key');
@@ -49,6 +55,8 @@ export interface ParsedShare {
   threshold: number;
   total: number;
   hasPassphrase: boolean;
+  /** How the passphrase is stretched, when there is one. */
+  kdf: Kdf | null;
   /** The secret is a file kept apart from the shares (a .lkpr file). */
   isFile: boolean;
   /** Hex of the set id: equal for every share of one secret. */
@@ -128,17 +136,28 @@ interface Keys {
   file: CryptoKey;
 }
 
-/** Both keys come from K (and the passphrase): one locks what is on the shares, one a separate file. */
-async function deriveKeys(k: Uint8Array, setId: Uint8Array, passphrase: string | null, salt: Uint8Array | null): Promise<Keys> {
-  let ikm = k;
-  if (passphrase !== null && salt) {
-    const pwKey = await subtle().importKey('raw', new TextEncoder().encode(passphrase.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
-    const stretched = new Uint8Array(
-      await subtle().deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: PBKDF2_ROUNDS }, pwKey, 256)
-    );
-    ikm = concat(k, stretched);
+interface Keys {
+  message: CryptoKey;
+  file: CryptoKey;
+}
+
+export type Kdf = 'argon2id' | 'pbkdf2';
+
+/** Turns the passphrase into 32 bytes that are slow to guess. Done once per opening. */
+async function stretch(passphrase: string, salt: Uint8Array, kdf: Kdf): Promise<Uint8Array> {
+  const password = new TextEncoder().encode(passphrase.normalize('NFC'));
+  if (kdf === 'argon2id') {
+    return argon2id({ password, salt, ...ARGON2, outputType: 'binary' });
   }
+  const pwKey = await subtle().importKey('raw', password, 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await subtle().deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: PBKDF2_ROUNDS }, pwKey, 256));
+}
+
+/** Both keys come from K (and the stretched passphrase): one locks what is on the shares, one a separate file. */
+async function deriveKeys(k: Uint8Array, setId: Uint8Array, stretched: Uint8Array | null): Promise<Keys> {
+  const ikm = stretched ? concat(k, stretched) : k;
   const base = await subtle().importKey('raw', ikm, 'HKDF', false, ['deriveKey']);
+  if (stretched) ikm.fill(0);
   const derive = (info: Uint8Array) =>
     subtle().deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: setId, info }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   return { message: await derive(INFO), file: await derive(FILE_INFO) };
@@ -172,11 +191,13 @@ async function build(
   const usePassphrase = typeof passphrase === 'string' && passphrase.length > 0;
   const setId = random(SET_ID_LEN);
   const salt = usePassphrase ? random(SALT_LEN) : null;
-  const flags = (usePassphrase ? FLAG_PASSPHRASE : 0) | (file ? FLAG_FILE : 0);
+  const flags = (usePassphrase ? FLAG_PASSPHRASE | FLAG_ARGON2 : 0) | (file ? FLAG_FILE : 0);
   const header = concat(new Uint8Array([VERSION, flags, threshold, total]), setId, salt ?? new Uint8Array(0));
 
   const k = random(KEY_LEN);
-  const keys = await deriveKeys(k, setId, usePassphrase ? passphrase! : null, salt);
+  const stretched = usePassphrase ? await stretch(passphrase!, salt!, 'argon2id') : null;
+  const keys = await deriveKeys(k, setId, stretched);
+  stretched?.fill(0);
   const onShares = file ? await file(keys, setId) : payload!;
   const iv = random(IV_LEN);
   const ciphertext = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: header }, keys.message, pad(onShares)));
@@ -261,8 +282,10 @@ export async function parseShare(input: string): Promise<ParsedShare> {
   }
   if (body[0] !== VERSION) throw new ShareError(`This share uses format version ${body[0]}, which this page does not know.`);
 
-  if (body[1] & ~(FLAG_PASSPHRASE | FLAG_FILE)) throw new ShareError('This share was made by a newer version of LightKPR than this page.');
+  if (body[1] & ~KNOWN_FLAGS) throw new ShareError('This share was made by a newer version of LightKPR than this page.');
   const hasPassphrase = (body[1] & FLAG_PASSPHRASE) !== 0;
+  if (!hasPassphrase && body[1] & FLAG_ARGON2) throw new ShareError('This share is malformed.');
+  const kdf: Kdf | null = hasPassphrase ? (body[1] & FLAG_ARGON2 ? 'argon2id' : 'pbkdf2') : null;
   const isFile = (body[1] & FLAG_FILE) !== 0;
   const threshold = body[2];
   const total = body[3];
@@ -282,6 +305,7 @@ export async function parseShare(input: string): Promise<ParsedShare> {
     threshold,
     total,
     hasPassphrase,
+    kdf,
     isFile,
     setId: hex(setId),
     number,
@@ -325,12 +349,12 @@ export type Unlocked =
   | { kind: 'text'; message: string }
   | { kind: 'file'; digest: Uint8Array; fileKey: CryptoKey; setId: Uint8Array };
 
-async function tryOpen(shares: ParsedShare[], passphrase: string | null): Promise<Unlocked | null> {
+async function tryOpen(shares: ParsedShare[], stretched: Uint8Array | null): Promise<Unlocked | null> {
   const first = shares[0];
   try {
     const k = await combine(shares.map((s) => s.keyShare));
     const setId = fromHex(first.setId);
-    const keys = await deriveKeys(k, setId, passphrase, first.salt);
+    const keys = await deriveKeys(k, setId, stretched ? stretched.slice() : null);
     k.fill(0);
     const plain = unpad(
       new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: first.iv, additionalData: first.header }, keys.message, first.ciphertext))
@@ -354,21 +378,34 @@ function fromHex(h: string): Uint8Array {
  * of exactly `threshold` are tried, so one bad share among extras does not block the others.
  */
 export async function unlock(shares: ParsedShare[], passphrase?: string): Promise<Unlocked> {
+  const stretched = await stretchFor(shares, passphrase);
+  try {
+    return await unlockWith(shares, stretched);
+  } finally {
+    stretched?.fill(0);
+  }
+}
+
+async function stretchFor(shares: ParsedShare[], passphrase?: string): Promise<Uint8Array | null> {
   if (shares.length === 0) throw new ShareError('Add the shares first.');
-  const { threshold, hasPassphrase } = shares[0];
+  const { threshold, hasPassphrase, salt, kdf } = shares[0];
   if (shares.length < threshold) {
     throw new ShareError(`${threshold} shares are needed; ${shares.length} added so far.`);
   }
-  if (hasPassphrase && !passphrase) throw new PassphraseNeeded();
-  const pw = hasPassphrase ? passphrase! : null;
+  if (!hasPassphrase) return null;
+  if (!passphrase) throw new PassphraseNeeded();
+  return stretch(passphrase, salt!, kdf!);
+}
 
-  const all = await tryOpen(shares, pw);
+async function unlockWith(shares: ParsedShare[], stretched: Uint8Array | null): Promise<Unlocked> {
+  const { threshold, hasPassphrase } = shares[0];
+  const all = await tryOpen(shares, stretched);
   if (all !== null) return all;
   if (shares.length > threshold) {
     let tries = 0;
     for (const group of combinations(shares, threshold)) {
       if (++tries > 500) break;
-      const result = await tryOpen(group, pw);
+      const result = await tryOpen(group, stretched);
       if (result !== null) return result;
     }
   }
@@ -433,8 +470,11 @@ export async function checkShares(texts: string[], passphrase: string | undefine
     groups.push(Array.from({ length: t }, (_, j) => parsed[(start + j) % parsed.length]));
   }
   let fileOpened = false;
+  // The slow passphrase step runs once; every group then reuses its result.
+  const stretched = await stretchFor(groups[0], passphrase);
+  try {
   for (const group of groups) {
-    const result = await unlock(group, passphrase);
+    const result = await unlockWith(group, stretched);
     if (result.kind === 'file') {
       if (!locked) throw new ShareError('These shares lock a file, but no file was given.');
       // Decrypting once proves the file; for the other groups the matching digest is enough.
@@ -442,6 +482,9 @@ export async function checkShares(texts: string[], passphrase: string | undefine
       else if (!(await sha256(locked)).every((b, i) => b === result.digest[i])) throw new ShareError('A group of shares points to a different file.');
       fileOpened = true;
     }
+  }
+  } finally {
+    stretched?.fill(0);
   }
   return groups.length;
 }

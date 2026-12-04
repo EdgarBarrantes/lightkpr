@@ -1,0 +1,20 @@
+{
+  "passphrase": "old passphrase",
+  "text": {
+    "secret": "made with PBKDF2 before Argon2id ✓",
+    "shares": [
+      "LKPR3-AwECAyh2oCJ_Q-Cx3q46t-OmrgxiMbPHDiZgHwFXLpM7PlfQjtFHNOhPMliACA9FmStWLq9qegYkr57ou1YJdwrdo424v9icpisDaQkXPtxURejU-vbGeDeOfqMFWiMPsAfLto_LkjL6pb7493P_C2gjgSem5HQI8cmVorZcIBq4ffpc-UoV4etpRVOrVXSZuVz6L9MhuhLokePfvhk",
+      "LKPR3-AwECAyh2oCJ_Q-Cx3q46t-OmrgxiMbPHDiZgHwJXLpM7PlfQjtFHNOjKC83a14ag6TxL2G9bVKFF_elLmAiicMtboKjU2x9d6x4DaQkXPtxURejU-vbGeDeOfqMFWiMPsAfLto_LkjL6pb7493P_C2gjgSem5HQI8cmVorZcIBq4ffpc-UoV4etpRVOrVXSZuVz6L9MhuhLokdcudlQ",
+      "LKPR3-AwECAyh2oCJ_Q-Cx3q46t-OmrgxiMbPHDiZgHwNXLpM7PlfQjtFHNOjjjpIcOASmsLayxDHlWyxOAExWGF6EjLEezPBQZL0npzADaQkXPtxURejU-vbGeDeOfqMFWiMPsAfLto_LkjL6pb7493P_C2gjgSem5HQI8cmVorZcIBq4ffpc-UoV4etpRVOrVXSZuVz6L9MhuhLokchA2fc"
+    ]
+  },
+  "file": {
+    "name": "old.txt",
+    "content": "file locked with PBKDF2",
+    "shares": [
+      "LKPR3-AwMCAjS1AxbcJwohZc3SgRB8Rxw8yy68wY1aKwGzxXyJbCELyE6ZSo4bYUJKf93nJO4oLVauUo3gSG54WatHmRp0u6JKvK0nCd74X1tXGxEWkNsUj-Rs6hZexyRgvTmLJhE0-Y_gVLLTpWmodH8TGioacdKcU331PfaTr-OU4pt37CF9bryBzi6QHxkKBLbXVopNpzRttOIkOcUGrxM",
+      "LKPR3-AwMCAjS1AxbcJwohZc3SgRB8Rxw8yy68wY1aKwKzxXyJbCELyE6ZSo4AiEaUfdXDNj_-1JrnKo7cMvj4BLVkx3P_lFLTP7OviGr4X1tXGxEWkNsUj-Rs6hZexyRgvTmLJhE0-Y_gVLLTpWmodH8TGioacdKcU331PfaTr-OU4pt37CF9bryBzi6QHxkKBLbXVopNpzRttOIkOXT6cPU"
+    ],
+    "locked": "TEtQUkYDNLUDFtwnCiHeaH8PXLPsO7kV-1FO5zNiRCuK3GprSPxeUVYdA_551ICeGXINT3ffjs_kTBVdlAQ-0jAasd5fKX5ACTAb4hw0QRgcIEmwHQ"
+  }
+}

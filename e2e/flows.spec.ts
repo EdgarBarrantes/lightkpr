@@ -189,6 +189,9 @@ test('the downloadable copy works from a file, under its own security policy', a
   await page.goto(`file://${file}`);
   await expect(page.getByText('Downloaded copy of LightKPR')).toBeVisible();
   await page.getByLabel('Your secret').fill('from the file');
+  await page.getByText('More options').click();
+  await page.getByPlaceholder('Passphrase', { exact: true }).fill('offline pass');
+  await page.getByLabel('Repeat the passphrase').fill('offline pass');
   await page.getByRole('button', { name: 'Make 3 shares' }).click();
   await expect(page.getByText('Checked: each share was read back')).toBeVisible();
   await expect(page.locator('li.ticket img')).toHaveCount(3);
@@ -199,6 +202,7 @@ test('the downloadable copy works from a file, under its own security policy', a
   await page.getByRole('link', { name: 'Open', exact: true }).click();
   await addShare(page, codes[1]);
   await addShare(page, codes[2]);
+  await page.getByLabel('Passphrase').fill('offline pass');
   await page.getByRole('button', { name: 'Open the secret' }).click();
   await expect(page.locator('pre')).toHaveText('from the file');
 });

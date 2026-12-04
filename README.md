@@ -14,8 +14,9 @@ The message is padded and encrypted with AES-256-GCM (Web Crypto). Only the 256-
 split with Shamir's Secret Sharing ([`shamir-secret-sharing`](https://github.com/privy-io/shamir-secret-sharing),
 audited by Cure53 and Zellic). Each share carries its piece of the key, the ciphertext and a
 checksum; the header is authenticated, so typos, damaged shares, mixed sets and forged pieces
-are caught. An optional passphrase (PBKDF2-SHA256, 600 000 rounds) means the shares alone are
-not enough. The format is specified in [docs/FORMAT.md](docs/FORMAT.md), so shares can be
+are caught. An optional passphrase (Argon2id, 64 MiB, 3 passes; PBKDF2 for passphrase shares made up to
+2026-12-04) means the shares alone are not enough. There is no public-key cryptography, so
+nothing for known quantum attacks to break. The format is specified in [docs/FORMAT.md](docs/FORMAT.md), so shares can be
 opened without this site.
 
 Files (up to 50 MB) are encrypted into a separate `.lkpr` file under a second key derived from

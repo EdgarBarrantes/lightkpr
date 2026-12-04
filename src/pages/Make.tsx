@@ -241,7 +241,8 @@ function Composer({ onMade }: { onMade: (m: Made) => void }) {
             </label>
             <p className="mt-0.5 text-sm text-slate">
               Then the shares alone are not enough: whoever opens the secret also needs this passphrase. If it is forgotten, the secret is gone
-              for good. Give it to someone separately, or leave it with your will.
+              for good. Give it to someone separately, or leave it with your will. Opening takes a moment longer: that slowness is what makes
+              guessing it expensive. Several random words make a strong one.
             </p>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               <input id="pass" type="password" className="field" placeholder="Passphrase" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} autoComplete="new-password" />
@@ -560,6 +561,7 @@ function Honest() {
     ['Losing some is fine', 'With 2 needed out of 3, any one share can be lost or destroyed.'],
     ['Tampering is caught', 'A typo, a damaged share or a share from another secret is spotted instead of giving a wrong result.'],
     ['Works without the internet', 'Once loaded, it runs offline. You can also download it as one file and keep it.'],
+    ['Safe against quantum computers', 'It uses no public-key cryptography, the kind quantum computers threaten.'],
   ];
   const bad = [
     ['Nothing happens on its own', 'There is no timer or check-in. Your people must know the shares exist and decide together when to open them.'],

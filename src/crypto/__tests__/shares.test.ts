@@ -20,6 +20,9 @@ import {
 } from '../shares';
 import { openLegacyShares, parseLegacyShare, legacyMismatch } from '../legacy';
 import fixtures from '../__fixtures__/legacy-v2.json';
+import pbkdf2Fixtures from '../__fixtures__/v3-pbkdf2.json';
+import { argon2id } from 'hash-wasm';
+import { ARGON2 } from '../shares';
 
 const parseAll = (shares: string[]) => Promise.all(shares.map(parseShare));
 
@@ -172,6 +175,47 @@ describe('checking shares right after making them', () => {
     bytes.set(createHash('sha256').update(body).digest().subarray(0, 4), bytes.length - 4);
     await expect(parseShare(PREFIX + toBase64Url(bytes))).rejects.toThrow('newer version');
   });
+});
+
+describe('passphrase stretching', () => {
+  it('Argon2id gives the same bytes as Node’s own implementation', async () => {
+    const crypto = await import('node:crypto');
+    const argon2Sync = (crypto as unknown as { argon2Sync?: (a: string, p: object) => Buffer }).argon2Sync;
+    if (!argon2Sync) return; // Node < 24.7
+    const password = new TextEncoder().encode('correct horse ✓');
+    const salt = new Uint8Array(16).map((_, i) => i * 11);
+    const ours = await argon2id({ password, salt, ...ARGON2, outputType: 'binary' });
+    const node = argon2Sync('argon2id', {
+      message: password,
+      nonce: salt,
+      parallelism: ARGON2.parallelism,
+      tagLength: ARGON2.hashLength,
+      memory: ARGON2.memorySize,
+      passes: ARGON2.iterations,
+    });
+    expect(Buffer.from(ours).toString('hex')).toBe(node.toString('hex'));
+  }, 30_000);
+
+  it('new passphrase shares use Argon2id', async () => {
+    const [s] = await createShares('x', { total: 2, threshold: 2, passphrase: 'p' });
+    expect((await parseShare(s)).kdf).toBe('argon2id');
+    const [plain] = await createShares('x', { total: 2, threshold: 2 });
+    expect((await parseShare(plain)).kdf).toBeNull();
+  }, 30_000);
+
+  it('passphrase shares made with PBKDF2 (before Argon2id) still open', async () => {
+    const f = pbkdf2Fixtures;
+    const text = await parseAll(f.text.shares);
+    expect(text[0].kdf).toBe('pbkdf2');
+    expect(await openShares([text[2], text[0]], f.passphrase)).toBe(f.text.secret);
+    await expect(openShares(text.slice(0, 2), 'wrong')).rejects.toThrow('passphrase is wrong');
+    const file = await parseAll(f.file.shares);
+    const unlocked = await unlock(file, f.passphrase);
+    if (unlocked.kind !== 'file') throw new Error('expected file');
+    const out = await openFile(unlocked, fromBase64Url(f.file.locked));
+    expect(out.name).toBe(f.file.name);
+    expect(new TextDecoder().decode(out.data)).toBe(f.file.content);
+  }, 30_000);
 });
 
 describe('legacy (v2 JSON) shares still open', () => {

@@ -134,8 +134,12 @@ export function About() {
             lightkpr.com disappears.
           </Point>
           <Point title="Works offline">Once loaded it needs no network, so you can disconnect before typing anything.</Point>
-          <Point title="Ready for quantum computers">
-            Shamir’s method cannot be broken by any amount of computing, and AES-256 keeps a large safety margin against known quantum attacks.
+          <Point title="Safe against quantum computers">
+            Quantum computers threaten public-key cryptography (RSA, elliptic curves), and LightKPR uses none. Shamir’s method cannot be broken by
+            any amount of computing, quantum or not. The best known quantum attack on AES-256 and SHA-256 leaves them about as strong as 128-bit
+            keys are today, far beyond reach. So shares made today stay safe even if large quantum computers arrive. One caveat lies outside the
+            shares: the web’s HTTPS certificates still rely on signatures a quantum computer could forge, which would let an attacker serve a
+            fake page. A downloaded copy checked against its hash avoids that.
           </Point>
         </ul>
       </Section>
@@ -192,7 +196,12 @@ export function About() {
       <Section id="details" title="Details for the technically curious">
         <ul className="list-disc space-y-2 pl-5 leading-relaxed marker:text-slate">
           <li>Encryption: AES-256-GCM through the browser’s Web Crypto API, with the share header as authenticated data.</li>
-          <li>Key derivation: HKDF-SHA256 from the split key; with a passphrase, also PBKDF2-SHA256 with 600,000 rounds and a random salt.</li>
+          <li>
+            Key derivation: HKDF-SHA256 from the split key. With a passphrase, also Argon2id (64 MiB of memory, 3 passes, random salt), which
+            makes each guess cost memory as well as time; passphrase shares made up to 4 December 2026 used PBKDF2-SHA256 with 600,000 rounds
+            and still open.
+          </li>
+          <li>No public-key cryptography anywhere, so there is nothing for a quantum computer’s known attacks (Shor’s algorithm) to break.</li>
           <li>
             Splitting: <a href="https://github.com/privy-io/shamir-secret-sharing">shamir-secret-sharing</a> over GF(256), splitting only the 32-byte
             key, so shares stay small and longer messages still fit in a QR code.
