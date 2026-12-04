@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import { SEO } from './common/SEO';
 import { keywordCategories } from '../config/seo';
@@ -237,28 +238,12 @@ export function FAQ() {
               <p className="text-gray-600 dark:text-gray-300 mb-4">
                 Find detailed technical information about how LightKPR works.
               </p>
-              <a
-                href="https://github.com/edgarbarrantes/lightkpr"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/how-it-works"
                 className="text-navy-600 dark:text-navy-400 hover:text-navy-800 dark:hover:text-navy-300 font-medium"
               >
                 View Documentation →
-              </a>
-            </div>
-            <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">Community Support</h3>
-              <p className="text-gray-600 dark:text-gray-300 mb-4">
-                Get help from the community or report issues.
-              </p>
-              <a
-                href="https://github.com/edgarbarrantes/lightkpr/issues"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-navy-600 dark:text-navy-400 hover:text-navy-800 dark:hover:text-navy-300 font-medium"
-              >
-                Visit Support →
-              </a>
+              </Link>
             </div>
           </div>
         </div>

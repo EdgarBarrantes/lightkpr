@@ -152,13 +152,6 @@ export function SecurityAudit() {
               We welcome responsible disclosure. Email <a href="mailto:security@lightkpr.com" className="text-navy-600 dark:text-navy-400 underline">security@lightkpr.com</a> with
               steps to reproduce. We respond within five business days and credit reporters in the report changelog unless they prefer to stay anonymous.
             </p>
-            <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
-              The full source code is public on{' '}
-              <a href="https://github.com/edgarbarrantes/lightkpr" className="text-navy-600 dark:text-navy-400 underline" rel="noreferrer">
-                GitHub
-              </a>
-              , including the database migrations and the automated checks that reproduce each finding.
-            </p>
           </div>
         </div>
       </div>

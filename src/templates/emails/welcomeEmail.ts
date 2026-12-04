@@ -50,7 +50,7 @@ export function generateWelcomeEmail({ userName, email }: WelcomeEmailProps): st
     <ul style="color: #4b5563; font-size: 16px; line-height: 24px; margin: 0 0 16px 20px;">
       <li><a href="https://lightkpr.com/how-it-works">How It Works</a> - Understand the technology</li>
       <li><a href="https://lightkpr.com/faq">FAQ</a> - Common questions answered</li>
-      <li><a href="https://github.com/edgarbarrantes/lightkpr">Documentation</a> - Detailed guides</li>
+      <li><a href="https://lightkpr.com/how-it-works">Documentation</a> - Detailed guides</li>
     </ul>
 
     <p>
