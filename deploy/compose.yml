@@ -1,0 +1,24 @@
+# Coolify service "site" (project lightkpr) on poseidon, https://lightkpr.com (see olympus).
+# No registry: scripts/deploy.sh builds the image on Edgar's machine, loads it into poseidon's
+# Docker over SSH and sets the tag here, so Coolify must never pull it.
+services:
+  site:
+    image: lightkpr:TAG   # set by scripts/deploy.sh to the commit
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 64m
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.routers.lightkpr-site.rule=Host(`lightkpr.com`) || Host(`www.lightkpr.com`)
+      - traefik.http.routers.lightkpr-site.entrypoints=https
+      - traefik.http.routers.lightkpr-site.tls.certresolver=letsencrypt
+      - traefik.http.routers.lightkpr-site.middlewares=lightkpr-www
+      - traefik.http.middlewares.lightkpr-www.redirectregex.regex=^https://www\.lightkpr\.com/(.*)
+      - traefik.http.middlewares.lightkpr-www.redirectregex.replacement=https://lightkpr.com/$${1}
+      - traefik.http.middlewares.lightkpr-www.redirectregex.permanent=true
+      - traefik.http.services.lightkpr-site.loadbalancer.server.port=80
+      - traefik.http.routers.lightkpr-site-http.rule=Host(`lightkpr.com`) || Host(`www.lightkpr.com`)
+      - traefik.http.routers.lightkpr-site-http.entrypoints=http
+      - traefik.http.routers.lightkpr-site-http.middlewares=redirect-to-https@file
+      - traefik.http.routers.lightkpr-site-http.service=lightkpr-site

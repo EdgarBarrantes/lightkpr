@@ -3,11 +3,14 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables');
-}
+// Without Supabase settings the site runs in its free, browser-only mode: lighting a beacon
+// without an account (/light) and restoring (/restore) work; accounts show a "not open yet" note.
+export const accountsOpen = Boolean(supabaseUrl && supabaseAnonKey);
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(
+  supabaseUrl || 'https://accounts-not-open.invalid',
+  supabaseAnonKey || 'accounts-not-open'
+);
 
 // Database types
 export type Tables = {

@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { Footer } from './Footer';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { accountsOpen } from '../../config/supabase';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -452,6 +453,15 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </nav>
+
+      {!accountsOpen && (
+        <div className="bg-amber-50 dark:bg-amber-900/30 border-b border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-100 text-sm text-center px-4 py-2">
+          The LightKPR service is not up yet: accounts, check-ins and automatic release are coming soon.
+          The free version works now:{' '}
+          <Link to="/light" className="font-medium underline">light a beacon</Link> and{' '}
+          <Link to="/restore" className="font-medium underline">restore it</Link>, all in your browser.
+        </div>
+      )}
 
       <main className="py-10 flex-grow">
         <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">{children}</div>

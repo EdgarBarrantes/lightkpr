@@ -62,7 +62,13 @@ flow and the MFA policy.
 
 ## Deployment
 
-See [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) for the ordered list of
+**Now (since 2026-12-04):** lightkpr.com runs on poseidon (see the olympus repo) as a static
+nginx image, built without Supabase settings, so it runs in its free mode: `/light` and
+`/restore` work in the browser, and accounts show a "not open yet" notice (`accountsOpen` in
+`src/config/supabase.ts`). Deploy a commit with `scripts/deploy.sh` (`Dockerfile`,
+`deploy/nginx.conf`, `deploy/compose.yml`). The `api/` functions are not served there.
+
+**With accounts (Vercel + Supabase):** See [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) for the ordered list of
 environment variables, Supabase settings (cron jobs, storage CORS, MFA), Stripe/PayPal
 webhooks and post-deploy verification. Historical planning documents from earlier
 iterations are kept in `docs/archive/` for reference only; they no longer describe the

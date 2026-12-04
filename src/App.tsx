@@ -34,6 +34,8 @@ import { AuditLogs } from './components/admin/AuditLogs';
 import { NotFound } from './components/NotFound';
 import { SecurityAudit } from './components/SecurityAudit';
 import { ScrollToTop } from './components/common/ScrollToTop';
+import { AccountsNotOpen } from './components/auth/AccountsNotOpen';
+import { accountsOpen } from './config/supabase';
 
 function App() {
   const { user } = useAuth();
@@ -57,11 +59,11 @@ function App() {
             />
             <Route
               path="/signin"
-              element={user ? <Navigate to="/beacons" replace /> : <SignIn />}
+              element={!accountsOpen ? <AccountsNotOpen /> : user ? <Navigate to="/beacons" replace /> : <SignIn />}
             />
             <Route
               path="/signup"
-              element={user ? <Navigate to="/beacons" replace /> : <SignUp />}
+              element={!accountsOpen ? <AccountsNotOpen /> : user ? <Navigate to="/beacons" replace /> : <SignUp />}
             />
             <Route
               path="/auth/confirm"
