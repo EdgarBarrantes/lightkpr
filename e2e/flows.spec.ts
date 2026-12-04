@@ -10,7 +10,8 @@ test.beforeEach(async ({ page, baseURL }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('request', (r) => {
-    if (!r.url().startsWith(baseURL!) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) outside.push(r.url());
+    const u = r.url();
+    if (!u.startsWith(baseURL!) && !u.startsWith('data:') && !u.startsWith('blob:') && !u.startsWith('file:')) outside.push(u);
   });
 });
 
@@ -29,6 +30,7 @@ async function makeShares(page: Page, secret: string, opts: { passphrase?: strin
   }
   await page.getByRole('button', { name: 'Make 3 shares' }).click();
   await expect(page.getByRole('heading', { name: 'Your 3 shares are ready' })).toBeVisible();
+  await expect(page.getByText('Checked: each share was read back')).toBeVisible();
   const codes = await page.locator('li.ticket code').allTextContents();
   expect(codes).toHaveLength(3);
   return codes;
@@ -87,7 +89,7 @@ test('the PDF downloads', async ({ page }) => {
   await makeShares(page, 'pdf please');
   await page.getByPlaceholder('Name (optional, printed on the PDF)').first().fill('Zoë 李');
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download all as one PDF' }).click();
+  await page.getByRole('button', { name: 'Download all shares as one PDF' }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe('lightkpr-all-3-shares.pdf');
   const path = await file.path();
@@ -110,8 +112,93 @@ test('pages render', async ({ page }) => {
     ['/how-it-works', 'How it works'],
     ['/light', 'Split a secret between people you trust.'],
     ['/nope', 'Nothing here'],
+    ['/terms', 'Terms and privacy'],
   ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
   }
+});
+
+test('a file: locked file plus two shares give back the same bytes; another file is refused', async ({ page }) => {
+  const { readFileSync } = await import('node:fs');
+  const original = Buffer.from(Array.from({ length: 300_000 }, (_, i) => (i * 7 + 3) & 0xff));
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'A file' }).click();
+  await page.locator('input#file').setInputFiles({ name: 'keys.bin', mimeType: 'application/octet-stream', buffer: original });
+  await page.getByRole('button', { name: 'Make 3 shares' }).click();
+  await expect(page.getByRole('heading', { name: 'First, save the locked file' })).toBeVisible();
+  const lockedDl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save the locked file' }).click();
+  const lockedPath = await (await lockedDl).path();
+  expect((await lockedDl).suggestedFilename()).toMatch(/^lightkpr-[0-9A-F]{4}-[0-9A-F]{4}\.lkpr$/);
+  const codes = await page.locator('li.ticket code').allTextContents();
+  expect(codes[0].length).toBeLessThan(260);
+
+  // An unrelated text secret's shares are a different set: its "file" check does not apply, but a
+  // locked file from another file secret is refused by set.
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'A file' }).click();
+  await page.locator('input#file').setInputFiles({ name: 'other.bin', mimeType: 'application/octet-stream', buffer: Buffer.from('other') });
+  await page.getByRole('button', { name: 'Make 3 shares' }).click();
+  const otherDl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save the locked file' }).click();
+  const otherPath = await (await otherDl).path();
+
+  await page.goto('/restore');
+  await addShare(page, codes[0]);
+  await addShare(page, codes[2]);
+  await expect(page.getByRole('button', { name: 'Add the locked file to open' })).toBeDisabled();
+  await page.getByLabel('Locked file').setInputFiles({ name: 'other.lkpr', mimeType: 'application/octet-stream', buffer: readFileSync(otherPath!) });
+  await expect(page.getByRole('alert')).toContainText('different secret');
+  await page.getByLabel('Locked file').setInputFiles({ name: 'mine.lkpr', mimeType: 'application/octet-stream', buffer: readFileSync(lockedPath!) });
+  await page.getByRole('button', { name: 'Open the secret' }).click();
+  await expect(page.getByText('keys.bin')).toBeVisible();
+  const outDl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save the file' }).click();
+  const out = await outDl;
+  expect(out.suggestedFilename()).toBe('keys.bin');
+  expect(readFileSync((await out.path())!).equals(original)).toBe(true);
+});
+
+test('works offline once loaded: make shares and a PDF with the network off', async ({ page, context }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await context.setOffline(true);
+  await expect(page.getByText('You are offline').first()).toBeVisible();
+  await page.getByLabel('Your secret').fill('made offline');
+  await page.getByRole('button', { name: 'Make 3 shares' }).click();
+  await expect(page.getByText('Checked: each share was read back')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download PDF' }).first().click();
+  expect((await download).suggestedFilename()).toMatch(/^lightkpr-share-1-of-3/);
+  await expect(page.getByText('The PDFs are now in your downloads.')).toBeVisible();
+  const codes = await page.locator('li.ticket code').allTextContents();
+  await page.getByRole('link', { name: 'Open', exact: true }).click();
+  await addShare(page, codes[0]);
+  await addShare(page, codes[1]);
+  await page.getByRole('button', { name: 'Open the secret' }).click();
+  await expect(page.locator('pre')).toHaveText('made offline');
+  await context.setOffline(false);
+});
+
+test('the downloadable copy works from a file, under its own security policy', async ({ page }) => {
+  const { resolve } = await import('node:path');
+  const { existsSync } = await import('node:fs');
+  const file = resolve('dist/lightkpr-offline.html');
+  test.skip(!existsSync(file), 'build first');
+  await page.goto(`file://${file}`);
+  await expect(page.getByText('Downloaded copy of LightKPR')).toBeVisible();
+  await page.getByLabel('Your secret').fill('from the file');
+  await page.getByRole('button', { name: 'Make 3 shares' }).click();
+  await expect(page.getByText('Checked: each share was read back')).toBeVisible();
+  await expect(page.locator('li.ticket img')).toHaveCount(3);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download PDF' }).first().click();
+  await download;
+  const codes = await page.locator('li.ticket code').allTextContents();
+  await page.getByRole('link', { name: 'Open', exact: true }).click();
+  await addShare(page, codes[1]);
+  await addShare(page, codes[2]);
+  await page.getByRole('button', { name: 'Open the secret' }).click();
+  await expect(page.locator('pre')).toHaveText('from the file');
 });

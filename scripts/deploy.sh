@@ -15,7 +15,7 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 TAG=$(git rev-parse --short=12 HEAD)
 
-docker build -t "lightkpr:$TAG" .
+docker build --build-arg COMMIT="$TAG" -t "lightkpr:$TAG" .
 echo "Copying the image to poseidon..."
 docker save "lightkpr:$TAG" | gzip -1 | ssh poseidon 'gunzip | sudo docker load'
 

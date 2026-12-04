@@ -1,7 +1,12 @@
 import QRCode from 'qrcode';
+import { SITE, STANDALONE } from './env';
 
 /** The link a share's QR code holds: the restore page with the share after '#', which never leaves the browser. */
-export const restoreLink = (share: string) => `${window.location.origin}/restore#${share}`;
+export const restoreLink = (share: string) => {
+  // The downloaded copy runs from a file, which has no address to link back to.
+  const origin = STANDALONE || !window.location.origin.startsWith('http') ? SITE : window.location.origin;
+  return `${origin}/restore#${share}`;
+};
 
 /** Data URL of a QR code for the share, or null when it is too long to scan reliably. */
 export async function shareQr(share: string): Promise<string | null> {

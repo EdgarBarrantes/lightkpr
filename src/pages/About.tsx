@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTitle } from '../lib/useTitle';
-
-const REPO = 'https://github.com/EdgarBarrantes/lightkpr';
+import { COMMIT, OFFLINE_SHA256, REPO, STANDALONE, siteUrl } from '../lib/env';
 
 function Point({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -59,9 +58,61 @@ export function About() {
           ))}
         </ol>
         <p className="mt-6 leading-relaxed">
+          Before the shares are shown, the page reads each one back and opens the secret with it, so a share that would not work is never handed
+          out.
+        </p>
+        <p className="mt-4 leading-relaxed">
           Opening reverses it: the shares rebuild the key, the key unlocks the message, and the lock checks that nothing was changed. A typo, a damaged
           share, a share from a different secret or a deliberately altered one is caught and named, instead of giving you a wrong message.
         </p>
+      </Section>
+
+      <Section id="files" title="Splitting a file">
+        <p className="leading-relaxed">
+          A file is too big to put on paper, so it is handled differently. The file is encrypted (with a key made from the same random key) into
+          a separate <span className="font-mono">.lkpr</span> file, and the shares only hold that key and a fingerprint of the locked file. The
+          shares stay short, and the locked file can be kept anywhere: cloud storage, a USB stick, a copy with each share holder. On its own it
+          is unreadable.
+        </p>
+        <p className="mt-4 leading-relaxed">
+          The catch: to open it, people need enough shares <em>and</em> one copy of the locked file. If every copy of the file is lost, the
+          secret is lost. Its size is not hidden, and its name is kept inside the encryption. Files up to 50 MB; on phones, large files may be
+          too much for the browser.
+        </p>
+      </Section>
+
+      <Section id="offline" title="Using it offline">
+        <p className="leading-relaxed">
+          Once the page has loaded, everything it needs is in memory: it keeps working with the network turned off. Disconnecting before you type
+          the secret is the most careful way to use it, because then nothing can be sent, not even by mistake. It does not protect against
+          malware already on the device.
+        </p>
+        {!STANDALONE ? (
+          <>
+            <p className="mt-4 leading-relaxed">
+              You can also keep LightKPR as a single file and open it in a browser on any computer, even one that never goes online. It is the
+              same code as this site, built from version <span className="font-mono">{COMMIT}</span>, and its own security rules forbid it from
+              contacting any server. QR codes it makes still point to lightkpr.com; pasting the share code works everywhere. Camera scanning
+              may not work when it is opened from a file.
+            </p>
+            <p className="mt-4">
+              <a href="/lightkpr-offline.html" download="lightkpr-offline.html" className="btn-primary">
+                Download LightKPR (one HTML file)
+              </a>
+            </p>
+            {OFFLINE_SHA256 && (
+              <p className="mt-3 break-all text-sm text-slate">
+                SHA-256: <span className="font-mono">{OFFLINE_SHA256}</span>. This lets you check that a copy you got from someone else is the
+                same as this one. It does not prove the code is good; the code itself is <a href={REPO}>public</a> for that.
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="mt-4 leading-relaxed">
+            This is the downloaded copy, version <span className="font-mono">{COMMIT}</span>. The latest version is at{' '}
+            <a href={siteUrl('/')}>lightkpr.com</a>.
+          </p>
+        )}
       </Section>
 
       <Section id="good" title="What it is good at">
@@ -79,9 +130,10 @@ export function About() {
             Every share has a checksum, and the lock itself detects any change. Extra shares are used to route around a bad one.
           </Point>
           <Point title="It does not depend on this website">
-            The code is open source and the share format is documented, so the shares can be opened with a copy of the code even if lightkpr.com
-            disappears.
+            The code is open source, the share format is documented, and you can download the whole tool as one file. Shares can be opened even if
+            lightkpr.com disappears.
           </Point>
+          <Point title="Works offline">Once loaded it needs no network, so you can disconnect before typing anything.</Point>
           <Point title="Ready for quantum computers">
             Shamir’s method cannot be broken by any amount of computing, and AES-256 keeps a large safety margin against known quantum attacks.
           </Point>
@@ -103,14 +155,19 @@ export function About() {
           </Point>
           <Point title="You trust this page and your device while you use it">
             Malware, a rogue browser extension or a tampered copy of this page could see the secret as you type it. This page is not allowed to
-            contact any other server (its security policy forbids it, and your browser enforces that), the code is public, and you can run your own
-            copy. Still, use a device you trust.
+            contact any other server (its security policy forbids it, and your browser enforces that), the code is public, and you can keep your
+            own copy. Still, use a device you trust, ideally offline.
           </Point>
           <Point title="Whoever opens it sees it">
             The person who combines the shares sees the secret on their screen, and so does anything watching their device.
           </Point>
-          <Point title="Text only, and not too long">
-            Up to about 4,000 characters, and about 1,000 if you want QR codes. For files, encrypt the file and split its password here.
+          <Point title="Size limits">
+            Text up to about 4,000 characters, and about 1,000 if you want QR codes. Files up to 50 MB, and those need the locked file kept safe as
+            well as the shares.
+          </Point>
+          <Point title="Downloads and clipboards remember">
+            Downloaded PDFs stay in your downloads folder and copied codes can stay in clipboard history. Delete them once the shares are handed
+            out, or several shares end up together on one device.
           </Point>
           <Point title="People and paper are fragile">
             Shares get thrown away, forgotten or misunderstood. Tell each person what they hold, and keep the paper somewhere dry and safe.
@@ -124,10 +181,11 @@ export function About() {
 
       <Section id="privacy" title="Privacy">
         <p className="leading-relaxed">
-          No cookies, no analytics, no accounts. The page makes no requests to other servers: fonts and the QR reader are served from here. What you
-          type and the shares it makes never leave your browser. The QR codes hold a link with the share after a <code className="font-mono">#</code>,
-          the part of an address browsers never send to a server. The server that delivers the page sees ordinary visit logs (address and page),
-          like any website, and nothing else.
+          No cookies, no analytics, no accounts, and nothing stored on your device. The page makes no requests to other servers: fonts and the QR
+          reader are served from here. What you type, the files you choose and the shares never leave your browser. The QR codes hold a link
+          with the share after a <code className="font-mono">#</code>, the part of an address browsers never send to a server. The site is
+          delivered through Cloudflare, which sees your IP address like any network carrying web traffic; our server keeps no visit logs. The
+          details are in <Link to="/terms#privacy">terms and privacy</Link>.
         </p>
       </Section>
 
@@ -141,6 +199,10 @@ export function About() {
           </li>
           <li>Padding to 64, 128, 256 … 4096 bytes. Each share carries a set id, its number, the threshold and a SHA-256 checksum.</li>
           <li>
+            Files: AES-256-GCM under a second HKDF key (info “lightkpr v3 file key”); the shares carry the SHA-256 of the locked file, so the wrong
+            file is refused before decrypting.
+          </li>
+          <li>
             Share format: <a href={`${REPO}/blob/master/docs/FORMAT.md`}>docs/FORMAT.md</a>. Code: <a href={REPO}>github.com/EdgarBarrantes/lightkpr</a>.
           </li>
         </ul>
@@ -151,7 +213,8 @@ export function About() {
           LightKPR started as a dead man’s switch service with accounts, check-ins and automatic release. That service never launched; this free
           tool is what remains of it. Shares made with the earlier version (they begin with <code className="font-mono">{'{"secretShare"'}</code>)
           still open on the <Link to="/restore">Open</Link> page. Its code is kept under the{' '}
-          <a href={`${REPO}/tree/product-v1`}>product-v1</a> tag, with its <a href="/security-audit-2026-09.pdf">2026-09 security review</a> (PDF).
+          <a href={`${REPO}/tree/product-v1`}>product-v1</a> tag, with its <a href={siteUrl('/security-audit-2026-09.pdf')}>2026-09 security review</a> (PDF), which covers that earlier
+          version, not this one.
           That version offered a “quantum-resistant” ML-KEM option; it added nothing to this design, so new shares do not use it.
         </p>
       </Section>

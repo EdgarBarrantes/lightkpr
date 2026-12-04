@@ -5,7 +5,12 @@ import {
   PREFIX,
   PassphraseNeeded,
   ShareError,
+  checkShares,
+  createFileShares,
   createShares,
+  lockedFileSetId,
+  openFile,
+  unlock,
   extractShareText,
   fromBase64Url,
   mismatch,
@@ -98,6 +103,74 @@ describe('v3 shares', () => {
   it('base64url round-trips', () => {
     const bytes = new Uint8Array(300).map((_, i) => (i * 37) & 0xff);
     expect(fromBase64Url(toBase64Url(bytes))).toEqual(bytes);
+  });
+});
+
+describe('file mode', () => {
+  const data = new Uint8Array(70_000).map((_, i) => (i * 31 + 7) & 0xff);
+  const file = { name: 'wallet backup ✓.json', type: 'application/json', data };
+
+  it('locks a file apart from small shares; the shares and the file together give it back', async () => {
+    const { shares, locked } = await createFileShares(file, { total: 3, threshold: 2 });
+    expect(shares[0].length).toBeLessThan(260);
+    const parsed = await parseAll(shares);
+    expect(parsed[0].isFile).toBe(true);
+    expect(lockedFileSetId(locked)).toBe(parsed[0].setId);
+    const unlocked = await unlock([parsed[2], parsed[0]]);
+    expect(unlocked.kind).toBe('file');
+    if (unlocked.kind !== 'file') return;
+    const out = await openFile(unlocked, locked);
+    expect(out.name).toBe(file.name);
+    expect(out.type).toBe(file.type);
+    expect(out.data).toEqual(data);
+    await expect(openShares(parsed.slice(0, 2))).rejects.toThrow('.lkpr file');
+  });
+
+  it('refuses another file, or a changed one', async () => {
+    const a = await createFileShares(file, { total: 2, threshold: 2 });
+    const b = await createFileShares(file, { total: 2, threshold: 2 });
+    const unlocked = await unlock(await parseAll(a.shares));
+    if (unlocked.kind !== 'file') throw new Error('expected file');
+    await expect(openFile(unlocked, b.locked)).rejects.toThrow('not the file');
+    const changed = a.locked.slice();
+    changed[changed.length - 1] ^= 1;
+    await expect(openFile(unlocked, changed)).rejects.toThrow('not the file');
+    expect(lockedFileSetId(new TextEncoder().encode('hello world, not a file at all'))).toBeNull();
+  });
+
+  it('works with a passphrase', async () => {
+    const { shares, locked } = await createFileShares(file, { total: 2, threshold: 2, passphrase: 'pw' });
+    expect(await checkShares(shares, 'pw', locked)).toBe(1);
+    await expect(checkShares(shares, 'nope', locked)).rejects.toThrow('passphrase is wrong');
+  }, 30_000);
+
+  it('refuses empty files', async () => {
+    await expect(createFileShares({ ...file, data: new Uint8Array(0) }, { total: 2, threshold: 2 })).rejects.toThrow('empty');
+  });
+});
+
+describe('checking shares right after making them', () => {
+  it('opens with groups that cover every share', async () => {
+    const shares = await createShares('check me', { total: 5, threshold: 2 });
+    expect(await checkShares(shares, undefined)).toBe(3);
+    const links = shares.map((s) => `https://lightkpr.com/restore#${s}`);
+    expect(await checkShares(links, undefined)).toBe(3);
+  });
+
+  it('fails when a share does not belong', async () => {
+    const shares = await createShares('check me', { total: 3, threshold: 2 });
+    const [other] = await createShares('other', { total: 3, threshold: 2 });
+    await expect(checkShares([...shares.slice(0, 2), other], undefined)).rejects.toThrow('different secret');
+  });
+
+  it('unknown flags from a newer version are refused clearly', async () => {
+    const [s] = await createShares('x', { total: 2, threshold: 2 });
+    const bytes = fromBase64Url(s.slice(PREFIX.length));
+    bytes[1] |= 0x80;
+    const { createHash } = await import('node:crypto');
+    const body = bytes.slice(0, -4);
+    bytes.set(createHash('sha256').update(body).digest().subarray(0, 4), bytes.length - 4);
+    await expect(parseShare(PREFIX + toBase64Url(bytes))).rejects.toThrow('newer version');
   });
 });
 

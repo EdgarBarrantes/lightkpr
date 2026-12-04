@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { BarcodeDetector, prepareZXingModule } from 'barcode-detector/ponyfill';
-import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
-
-// The QR decoder is served from this site, never from a CDN: the page makes no outside requests.
-prepareZXingModule({
-  overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? wasmUrl : prefix + path) },
-});
+import { BarcodeDetector } from 'barcode-detector/ponyfill';
+import '../lib/zxing';
 
 interface Props {
   onCode: (text: string) => void;

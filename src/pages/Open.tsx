@@ -1,17 +1,32 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PassphraseNeeded, ShareError, extractAllShareTexts, mismatch, openShares, parseShare, type ParsedShare } from '../crypto/shares';
+import {
+  PassphraseNeeded,
+  ShareError,
+  extractAllShareTexts,
+  lockedFileSetId,
+  mismatch,
+  openFile,
+  parseShare,
+  unlock,
+  type ParsedShare,
+  type SecretFile,
+} from '../crypto/shares';
 import { legacyMismatch, openLegacyShares, parseLegacyShare, type LegacyShare } from '../crypto/legacy';
 import { People } from '../components/People';
 import { SetPattern } from '../components/SetPattern';
 import { useTitle } from '../lib/useTitle';
+import { saveFile } from '../lib/download';
+import { formatSize, safeFileName } from '../lib/format';
+import { setCode } from '../lib/pattern';
 
 const Scanner = lazy(() => import('../components/Scanner'));
 
 type Added = { kind: 'v3'; share: ParsedShare } | { kind: 'legacy'; share: LegacyShare };
 
 interface Opened {
-  message: string;
+  message?: string;
+  file?: SecretFile;
   fileURLs: string[];
 }
 
@@ -25,6 +40,7 @@ export function Open() {
   const [opening, setOpening] = useState(false);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [copied, setCopied] = useState(false);
+  const [locked, setLocked] = useState<{ name: string; bytes: Uint8Array } | null>(null);
   const addedRef = useRef<Added[]>([]);
   addedRef.current = added;
 
@@ -105,13 +121,32 @@ export function Open() {
   const first = v3[0];
   const needed = first ? first.threshold : 2;
   const enough = added.length >= needed;
+  const needsFile = !!first?.isFile;
+
+  const pickLocked = async (f: File | undefined) => {
+    if (!f) return;
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const set = lockedFileSetId(bytes);
+    if (!set) return setNotice({ tone: 'error', text: `${f.name} is not a LightKPR locked file.` });
+    if (first && set !== first.setId) {
+      return setNotice({ tone: 'error', text: `${f.name} belongs to a different secret (set ${setCode(set)}) than these shares (set ${setCode(first.setId)}).` });
+    }
+    setLocked({ name: f.name, bytes });
+    setOpened(null);
+    setNotice({ tone: 'ok', text: 'Locked file added.' });
+  };
 
   const open = async () => {
     setOpening(true);
     setNotice(null);
     try {
       if (legacy.length > 0) setOpened(await openLegacyShares(legacy));
-      else setOpened({ message: await openShares(v3, passphrase || undefined), fileURLs: [] });
+      else {
+        const result = await unlock(v3, passphrase || undefined);
+        if (result.kind === 'text') setOpened({ message: result.message, fileURLs: [] });
+        else if (!locked) setNotice({ tone: 'error', text: 'These shares lock a file. Add the locked .lkpr file to open it.' });
+        else setOpened({ file: await openFile(result, locked.bytes), fileURLs: [] });
+      }
     } catch (err) {
       setNotice({ tone: 'error', text: err instanceof PassphraseNeeded || err instanceof Error ? err.message : 'The secret did not open.' });
     } finally {
@@ -120,7 +155,7 @@ export function Open() {
   };
 
   const copy = async () => {
-    if (!opened) return;
+    if (!opened?.message) return;
     await navigator.clipboard.writeText(opened.message);
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
@@ -131,7 +166,7 @@ export function Open() {
       <h1 className="text-[2.4rem] font-extrabold leading-[1.05] sm:text-5xl">Open a secret</h1>
       <p className="mt-4 max-w-prose text-lg leading-relaxed text-slate">
         Add the shares you have: scan their QR codes, or paste the share codes. When enough are here, the secret opens on this screen. Nothing
-        you add is sent anywhere.
+        you add is sent anywhere, and this works offline.
       </p>
 
       <div className="mt-8 rounded-3xl border border-fog bg-card p-6 sm:p-8">
@@ -217,6 +252,30 @@ export function Open() {
             </>
           )}
 
+          {needsFile && (
+            <div className="mt-5">
+              <label htmlFor="locked" className="font-semibold">
+                Locked file
+              </label>
+              <p className="text-sm text-slate">
+                These shares are the key to a file, saved as a <span className="font-mono">.lkpr</span> file when the shares were made. It stays on
+                this device.
+              </p>
+              <input
+                id="locked"
+                type="file"
+                accept=".lkpr,application/octet-stream"
+                className="mt-2 block w-full text-sm file:mr-3 file:rounded-full file:border file:border-fog file:bg-card file:px-4 file:py-2 file:font-semibold file:text-ink"
+                onChange={(e) => void pickLocked(e.target.files?.[0])}
+              />
+              {locked && (
+                <p className="mt-1 text-sm text-sea">
+                  {locked.name} ({formatSize(locked.bytes.length)}) belongs to these shares.
+                </p>
+              )}
+            </div>
+          )}
+
           {first?.hasPassphrase && (
             <div className="mt-5">
               <label htmlFor="pass" className="font-semibold">
@@ -230,10 +289,16 @@ export function Open() {
           <button
             type="button"
             className="btn-primary mt-6 w-full py-3.5 text-lg"
-            disabled={!enough || opening || (first?.hasPassphrase && !passphrase)}
+            disabled={!enough || opening || (first?.hasPassphrase && !passphrase) || (needsFile && !locked)}
             onClick={open}
           >
-            {opening ? 'Opening…' : enough ? 'Open the secret' : `Add ${needed - added.length} more to open`}
+            {opening
+              ? 'Opening…'
+              : !enough
+                ? `Add ${needed - added.length} more to open`
+                : needsFile && !locked
+                  ? 'Add the locked file to open'
+                  : 'Open the secret'}
           </button>
         </div>
       </div>
@@ -245,17 +310,39 @@ export function Open() {
               The secret
             </h2>
             <div className="flex gap-2">
-              <button type="button" className="btn rounded-full bg-lamp px-4 py-2 text-[#14233A]" onClick={copy}>
-                {copied ? 'Copied' : 'Copy'}
-              </button>
+              {opened.message !== undefined && (
+                <button type="button" className="btn rounded-full bg-lamp px-4 py-2 text-[#14233A]" onClick={copy}>
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+              )}
               <button type="button" className="btn rounded-full bg-white/10 px-4 py-2 text-[#F5F7F6] hover:bg-white/20" onClick={() => setOpened(null)}>
                 Hide
               </button>
             </div>
           </div>
-          <pre className="mt-5 whitespace-pre-wrap break-words rounded-2xl bg-white/[0.06] p-5 font-sans text-lg leading-relaxed">
-            {opened.message}
-          </pre>
+          {opened.message !== undefined && (
+            <pre className="mt-5 whitespace-pre-wrap break-words rounded-2xl bg-white/[0.06] p-5 font-sans text-lg leading-relaxed">
+              {opened.message}
+            </pre>
+          )}
+          {opened.file && (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white/[0.06] p-5">
+              <div className="min-w-0">
+                <p className="break-all text-lg font-semibold">{safeFileName(opened.file.name)}</p>
+                <p className="text-sm text-white/70">{formatSize(opened.file.data.length)}</p>
+              </div>
+              <button
+                type="button"
+                className="btn rounded-full bg-lamp px-5 py-2.5 text-[#14233A]"
+                onClick={() => saveFile(opened.file!.data, safeFileName(opened.file!.name), 'application/octet-stream')}
+              >
+                Save the file
+              </button>
+              <p className="w-full text-sm text-white/70">
+                The file is exactly what was locked, but LightKPR cannot tell whether it is safe. Open it only if you trust whoever made the shares.
+              </p>
+            </div>
+          )}
           {opened.fileURLs.length > 0 && (
             <div className="mt-5">
               <h3 className="text-lg font-semibold">Linked files</h3>
@@ -271,7 +358,11 @@ export function Open() {
               </ul>
             </div>
           )}
-          <p className="mt-5 text-sm text-white/70">Anyone who can see this screen can read it. Hide it, or close the tab, when you are done.</p>
+          <p className="mt-5 text-sm text-white/70">
+            {opened.file
+              ? 'Once saved, the file sits unencrypted on this device. Delete it when you no longer need it there.'
+              : 'Anyone who can see this screen can read it. Hide it, or close the tab, when you are done.'}
+          </p>
         </section>
       )}
 

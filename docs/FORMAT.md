@@ -17,7 +17,7 @@ Whitespace inside a share (line breaks from printing) is ignored. A QR code hold
 | Field | Size | Notes |
 |---|---|---|
 | version | 1 | `3` |
-| flags | 1 | bit 0: a passphrase is needed |
+| flags | 1 | bit 0: a passphrase is needed; bit 1: file mode (see below). Other bits must be 0 |
 | threshold | 1 | shares needed, 2..total |
 | total | 1 | shares made, 2..20 |
 | setId | 8 | random; equal on every share of one secret |
@@ -44,6 +44,28 @@ Whitespace inside a share (line breaks from printing) is ignored. A QR code hold
    extras.
 6. The plaintext is padded: the first 2 bytes are the message length L (big-endian), then L
    bytes of UTF-8 text, then zeros up to 64, 128, 256, 512, 1024, 2048 or 4096 bytes.
+
+## File mode
+
+When flag bit 1 is set, the secret is a file kept apart from the shares, in a `.lkpr` file. The
+shares' plaintext (step 6) is then exactly 32 bytes: the SHA-256 of the whole `.lkpr` file.
+
+| Field | Size | Notes |
+|---|---|---|
+| magic | 5 | ASCII `LKPRF` |
+| version | 1 | `3` |
+| setId | 8 | same as on the shares |
+| iv | 12 | AES-GCM nonce |
+| ciphertext | rest | AES-256-GCM including the 16-byte tag |
+
+1. Open the shares as above, giving the digest D. Check `SHA-256(file) == D`.
+2. File key: `HKDF-SHA256(ikm, salt = setId, info = "lightkpr v3 file key", 32 bytes)`, with the
+   same input key material as step 3.
+3. Decrypt with nonce `iv` and additional data = the first 14 bytes (magic, version, setId).
+4. Plaintext: name length (2 bytes, big-endian), file name (UTF-8), type length (1 byte), media
+   type (UTF-8), then the file's bytes.
+
+The file's size is not hidden. Files are limited to 50 MB by the site.
 
 ## Older shares
 

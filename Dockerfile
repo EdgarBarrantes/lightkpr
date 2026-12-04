@@ -6,7 +6,9 @@ RUN corepack enable && corepack prepare pnpm@10.20.0 --activate
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm exec vite build
+# The commit is shown in the downloadable copy; its build is reproducible from the same commit.
+ARG COMMIT=dev
+RUN VITE_COMMIT=$COMMIT pnpm build
 
 FROM nginx:1.29-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
