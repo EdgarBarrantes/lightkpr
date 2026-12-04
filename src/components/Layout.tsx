@@ -1,0 +1,52 @@
+import { Link, NavLink, Outlet } from 'react-router-dom';
+
+const nav = ({ isActive }: { isActive: boolean }) =>
+  `whitespace-nowrap no-underline rounded-full px-2.5 py-1.5 sm:px-3 ${isActive ? 'bg-ink/[0.07] text-ink' : 'text-slate hover:text-ink'}`;
+
+function Lamp() {
+  return (
+    <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
+      <path d="M16 3l3 3v3h-6V6z" fill="rgb(var(--ink))" />
+      <rect x="12" y="9" width="8" height="5" rx="1" fill="rgb(var(--lamp))" />
+      <path d="M12.5 14h7l2 15h-11z" fill="rgb(var(--ink))" />
+      <path d="M11.8 19h8.4M11.2 24h9.6" stroke="rgb(var(--paper))" strokeWidth="1.6" />
+      <path d="M21 11.5l9-3v6zM11 11.5l-9-3v6z" fill="rgb(var(--lamp))" opacity="0.55" />
+    </svg>
+  );
+}
+
+export function Layout() {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-card focus:px-3 focus:py-2">
+        Skip to content
+      </a>
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-5">
+        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold text-ink no-underline">
+          <Lamp />
+          LightKPR
+        </Link>
+        <nav className="flex items-center gap-0.5 text-sm sm:gap-1 sm:text-[0.95rem]">
+          <NavLink to="/" end className={nav}>
+            Split
+          </NavLink>
+          <NavLink to="/restore" className={nav}>
+            Open
+          </NavLink>
+          <NavLink to="/how-it-works" className={nav}>
+            How it works
+          </NavLink>
+        </nav>
+      </header>
+      <main id="main" className="flex-1">
+        <Outlet />
+      </main>
+      <footer className="mx-auto mt-20 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-fog px-5 py-8 text-sm text-slate">
+        <p>Everything happens in your browser. No accounts, no tracking, nothing sent anywhere.</p>
+        <p>
+          Free and open source (MIT) on <a href="https://github.com/EdgarBarrantes/lightkpr">GitHub</a>
+        </p>
+      </footer>
+    </div>
+  );
+}

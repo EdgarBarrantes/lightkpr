@@ -4,68 +4,30 @@ on:
   push:
     branches: [master]
   pull_request:
-    branches: [master]
 
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
-    env:
-      # Placeholders: the build only needs the variables to exist.
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://example.supabase.co' }}
-      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'ci-placeholder' }}
-      VITE_PAYPAL_CLIENT_ID: ${{ secrets.VITE_PAYPAL_CLIENT_ID || 'ci-placeholder' }}
-
     steps:
       - uses: actions/checkout@v4
-
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 10
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: 22
           cache: pnpm
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
       - name: Type check
         run: pnpm typecheck
-
       - name: Lint
         run: pnpm lint
-
       - name: Unit tests
         run: pnpm vitest run
-
-      - name: Build
-        run: pnpm build
-
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
-
       - name: Browser end-to-end tests
-        run: pnpm exec playwright test --project=chromium
-
-  database:
-    name: Database migrations apply cleanly
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
-    steps:
-      - uses: actions/checkout@v4
-      - name: Apply schema and migrations against a stub Supabase database
-        env:
-          PGPASSWORD: postgres
-        run: |
-          sudo apt-get install -y -q postgresql-client >/dev/null
-          bash scripts/validate-migrations.sh
+        run: pnpm exec playwright test

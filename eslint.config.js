@@ -12,8 +12,6 @@ export default tseslint.config(
       'coverage',
       'playwright-report',
       'test-results',
-      // Deno edge functions use URL imports and Deno globals; they are linted by `deno lint`.
-      'supabase/functions',
     ],
   },
   {
@@ -29,7 +27,7 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true, allowExportNames: ['useAuth', 'useTheme'] }],
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',

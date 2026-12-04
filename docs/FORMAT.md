@@ -1,0 +1,52 @@
+# LightKPR share format, version 3
+
+This document is enough to open LightKPR shares without lightkpr.com. The reference
+implementation is `src/crypto/shares.ts`.
+
+## Share text
+
+```
+LKPR3-<base64url, no padding>
+```
+
+Whitespace inside a share (line breaks from printing) is ignored. A QR code holds a link,
+`https://lightkpr.com/restore#LKPR3-…`; the share is everything after `#`.
+
+## Bytes
+
+| Field | Size | Notes |
+|---|---|---|
+| version | 1 | `3` |
+| flags | 1 | bit 0: a passphrase is needed |
+| threshold | 1 | shares needed, 2..total |
+| total | 1 | shares made, 2..20 |
+| setId | 8 | random; equal on every share of one secret |
+| salt | 16 | only when the passphrase flag is set |
+| number | 1 | 1..total, as printed on the share |
+| iv | 12 | AES-GCM nonce; equal on every share of one secret |
+| keyShare | 33 | Shamir share of the 32-byte key K (32 bytes + x coordinate last) |
+| ciphertext | ≥ 80 | AES-256-GCM output including the 16-byte tag; equal on every share |
+| checksum | 4 | first 4 bytes of SHA-256 over every preceding byte |
+
+`header` = version through salt (everything before `number`).
+
+## Opening
+
+1. Check each share's checksum. Keep shares with equal `setId`, `header`, `iv` and
+   `ciphertext`; drop duplicates by `number`.
+2. Combine `threshold` or more `keyShare`s into K with Shamir's Secret Sharing over GF(2^8)
+   (polynomial x⁸ + x⁴ + x³ + x + 1, as in `shamir-secret-sharing` by Privy and HashiCorp Vault).
+3. Input key material: `K`, or with a passphrase
+   `K || PBKDF2-HMAC-SHA256(NFC(passphrase), salt, 600000 iterations, 32 bytes)`.
+4. Message key: `HKDF-SHA256(ikm, salt = setId, info = "lightkpr v3 message key", 32 bytes)`.
+5. Decrypt `ciphertext` with AES-256-GCM, nonce `iv`, additional data `header`. Failure means
+   a wrong passphrase or an altered share; try other groups of `threshold` shares if you have
+   extras.
+6. The plaintext is padded: the first 2 bytes are the message length L (big-endian), then L
+   bytes of UTF-8 text, then zeros up to 64, 128, 256, 512, 1024, 2048 or 4096 bytes.
+
+## Older shares
+
+Shares made before December 2026 are JSON (`{"v":2,"secretShare":…,"keyShare":…,
+"algorithm":…}`). `src/crypto/legacy.ts` reads them; the code that made them is at the
+`product-v1` tag.

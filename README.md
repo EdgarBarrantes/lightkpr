@@ -1,84 +1,48 @@
 # LightKPR
 
-A dead man's switch for sensitive information. A user encrypts a "beacon" in the browser,
-splits it into shares with Shamir's Secret Sharing, hands the shares to trusted people, and
-checks in on a schedule. If the check-ins stop, the shares LightKPR holds are emailed to the
-designated contacts after a grace period. Anyone holding enough shares can restore the beacon
-on the public restore page without an account.
+Split a secret between people you trust. Write a password, a recovery phrase or a letter;
+LightKPR turns it into shares (printable PDFs with QR codes, or text). One share on its own
+reveals nothing; any chosen number of them together open it. Everything happens in the
+browser: no accounts, no server, no requests to anywhere else.
+
+Live at **https://lightkpr.com**. What it is good at and where it falls short:
+[/how-it-works](https://lightkpr.com/how-it-works).
 
 ## How it works
 
-1. **Encrypt in the browser.** The beacon text (plus a key for any attached files) is
-   encrypted with AES-256-GCM using the Web Crypto API. Optionally a hybrid ML-KEM
-   (FIPS 203) + AES scheme can be selected.
-2. **Split.** The ciphertext and the key are each split into `n` shares of which `t` are
-   needed (`shamir-secret-sharing`). Every share carries the metadata needed to restore
-   without the server (algorithm, ML-KEM ciphertext).
-3. **Distribute.** Shares are downloaded as PDFs/QR codes. The owner may also assign shares
-   to contacts; those shares are stored by LightKPR and emailed to the contact. By default
-   LightKPR refuses to hold `t` or more shares of a beacon, so it can never reconstruct
-   it; the owner can explicitly opt in to full server custody.
-4. **Check in.** The owner checks in every `check_in_interval` days. Missing a check-in
-   triggers warnings to the owner and contacts; when the grace period ends the stored
-   shares are released. The owner can also trigger an emergency release manually.
-5. **Restore.** Contacts combine shares on `/restore`. Attached files are downloaded from
-   the storage backend and decrypted locally with the file key found inside the beacon.
+The message is padded and encrypted with AES-256-GCM (Web Crypto). Only the 256-bit key is
+split with Shamir's Secret Sharing ([`shamir-secret-sharing`](https://github.com/privy-io/shamir-secret-sharing),
+audited by Cure53 and Zellic). Each share carries its piece of the key, the ciphertext and a
+checksum; the header is authenticated, so typos, damaged shares, mixed sets and forged pieces
+are caught. An optional passphrase (PBKDF2-SHA256, 600 000 rounds) means the shares alone are
+not enough. The format is specified in [docs/FORMAT.md](docs/FORMAT.md), so shares can be
+opened without this site.
 
-The server stores only: beacon metadata (description, share counts, schedule), a SHA-256
-digest of the beacon key, the shares the owner chose to assign, and encrypted file blobs.
-
-## Stack
-
-- React 18 + TypeScript + Vite, Tailwind CSS
-- Supabase: Postgres (RLS), Auth (with native TOTP MFA), Storage, Edge Functions
-- Vercel: static hosting plus serverless functions in `api/` (file uploads, PayPal verification)
-- Storage backends: Supabase Storage, Cloudflare R2, Arweave, or user supplied links
-- Payments: PayPal (server-verified) and Stripe (webhook-activated)
-- Email: Resend through the `send-email` / `process-notifications` edge functions
+The page is served with an enforced Content-Security-Policy that forbids connections to any
+other server; fonts and the QR decoder are self-hosted.
 
 ## Development
 
 ```bash
 pnpm install
-cp .env.example .env      # fill in VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
 pnpm dev
+pnpm typecheck && pnpm lint && pnpm vitest run   # unit tests, including old-format shares
+pnpm exec playwright test                         # browser tests against the production build
+E2E_BASE_URL=http://127.0.0.1:8089 pnpm exec playwright test   # against the nginx image (real headers)
 ```
-
-Checks run in CI and should pass locally before pushing:
-
-```bash
-pnpm typecheck            # app, vite config and api/ functions
-pnpm lint
-pnpm vitest run
-pnpm build
-bash scripts/validate-migrations.sh   # needs a local PostgreSQL 16 (PGHOST/PGPORT/PGUSER)
-```
-
-`scripts/validate-migrations.sh` applies `supabase.sql` and every file in
-`supabase/migrations/` to a fresh database with a stub `auth` schema, re-applies the
-hardening migration to prove it is idempotent, and runs behavioural assertions
-(`scripts/sql/assertions.sql`) covering authorization, the custody cap, the grace period
-flow and the MFA policy.
 
 ## Deployment
 
-**Now (since 2026-12-04):** lightkpr.com runs on poseidon (see the olympus repo) as a static
-nginx image, built without Supabase settings, so it runs in its free mode: `/light` and
-`/restore` work in the browser, and accounts show a "not open yet" notice (`accountsOpen` in
-`src/config/supabase.ts`). Deploy a commit with `scripts/deploy.sh` (`Dockerfile`,
-`deploy/nginx.conf`, `deploy/compose.yml`). The `api/` functions are not served there.
+A static nginx image (`Dockerfile`, `deploy/nginx.conf`) on poseidon, deployed with
+`scripts/deploy.sh` (builds locally, loads it over SSH, restarts the Coolify service).
 
-**With accounts (Vercel + Supabase):** See [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) for the ordered list of
-environment variables, Supabase settings (cron jobs, storage CORS, MFA), Stripe/PayPal
-webhooks and post-deploy verification. Historical planning documents from earlier
-iterations are kept in `docs/archive/` for reference only; they no longer describe the
-current code.
+## History
 
-## Security
-
-An independent-style security review of this codebase, including the issues found and
-how they were remediated, is published at `/security` on the site and as a PDF in
-`public/security-audit-2026-09.pdf`. Report vulnerabilities to security@lightkpr.com.
+LightKPR began as a dead man's switch service (accounts, check-ins, automatic release by
+email, payments). It never launched; this free tool is what remains. That code is kept at the
+[`product-v1`](https://github.com/EdgarBarrantes/lightkpr/tree/product-v1) tag, and its
+2026-09 security review is in `public/security-audit-2026-09.pdf`. Shares made with it still
+open.
 
 ## License
 
