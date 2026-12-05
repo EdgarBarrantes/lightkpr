@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { REPO } from '../lib/env';
 import { useTitle } from '../lib/useTitle';
 
-const UPDATED = '2026-12-04';
+const UPDATED = '2026-12-05';
 
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -25,7 +25,8 @@ export function Terms() {
       <Block id="what" title="What LightKPR is">
         <p>
           LightKPR is free, open-source software, run as a personal project by Edgar Barrantes. It is a tool that runs in your browser, not a
-          service: there is no account, nothing is stored for you, and nobody can recover a secret for you. The code is published under the{' '}
+          service: there is no account, nothing is stored for you, and nobody can recover a secret for you. The same terms cover Break Glass, at breakglass.lightkpr.com, which is the same code with a page for teams. The code is
+          published under the{' '}
           <a href={`${REPO}/blob/master/LICENSE`}>MIT licence</a>.
         </p>
       </Block>

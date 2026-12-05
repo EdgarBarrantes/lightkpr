@@ -489,13 +489,19 @@ export async function checkShares(texts: string[], passphrase: string | undefine
   return groups.length;
 }
 
-/** Every share code in a pasted block of text (people may paste several at once). */
-export function extractAllShareTexts(input: string): string[] {
+/** Prefix of a share locked with a security key (crypto/keyshare.ts). */
+export const KEY_PREFIX = 'LKPRK3-';
+
+/** Every code with `prefix` in a pasted block of text; a code ends where the next one starts. */
+export function extractCodes(input: string, prefix: string): string[] {
   const compact = input.replace(/\s+/g, '');
   return compact
-    .split(PREFIX)
-    .slice(1)
-    .map((part) => /^[A-Za-z0-9_-]+/.exec(part)?.[0])
+    .split(/(?=LKPRK3-|LKPR3-)/)
+    .filter((part) => part.startsWith(prefix))
+    .map((part) => /^[A-Za-z0-9_-]+/.exec(part.slice(prefix.length))?.[0])
     .filter((body): body is string => !!body)
-    .map((body) => PREFIX + body);
+    .map((body) => prefix + body);
 }
+
+/** Every share code in a pasted block of text (people may paste several at once). */
+export const extractAllShareTexts = (input: string) => extractCodes(input, PREFIX);

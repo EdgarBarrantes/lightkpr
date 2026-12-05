@@ -173,6 +173,8 @@ test('works offline once loaded: make shares and a PDF with the network off', as
   expect((await download).suggestedFilename()).toMatch(/^lightkpr-share-1-of-3/);
   await expect(page.getByText('The PDFs are now in your downloads.')).toBeVisible();
   const codes = await page.locator('li.ticket code').allTextContents();
+  // Only one share was saved, so leaving asks first.
+  page.once('dialog', (d) => void d.accept());
   await page.getByRole('link', { name: 'Open', exact: true }).click();
   await addShare(page, codes[0]);
   await addShare(page, codes[1]);
@@ -199,6 +201,8 @@ test('the downloadable copy works from a file, under its own security policy', a
   await page.getByRole('button', { name: 'Download PDF' }).first().click();
   await download;
   const codes = await page.locator('li.ticket code').allTextContents();
+  // Only one share was saved, so leaving asks first.
+  page.once('dialog', (d) => void d.accept());
   await page.getByRole('link', { name: 'Open', exact: true }).click();
   await addShare(page, codes[1]);
   await addShare(page, codes[2]);

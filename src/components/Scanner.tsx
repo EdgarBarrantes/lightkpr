@@ -39,7 +39,7 @@ export default function Scanner({ onCode, onClose }: Props) {
     };
 
     navigator.mediaDevices
-      ?.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+      ?.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
       .then((s) => {
         if (stopped) return s.getTracks().forEach((t) => t.stop());
         stream = s;
@@ -70,6 +70,7 @@ export default function Scanner({ onCode, onClose }: Props) {
           {!ready && <p className="absolute inset-0 flex items-center justify-center">Starting the camera…</p>}
         </div>
       )}
+      {!error && <p className="px-4 py-2 text-sm">Hold the paper close, so the code fills most of the frame. If it does not read, type or paste the code.</p>}
       <div className="flex items-center justify-between gap-3 px-4 py-3 text-sm text-white/80">
         <span>Hold a share's QR code inside the frame. The video never leaves this device.</span>
         <button type="button" className="btn rounded-full bg-white/10 px-4 py-1.5 text-[#F5F7F6] hover:bg-white/20" onClick={onClose}>

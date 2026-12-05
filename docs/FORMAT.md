@@ -70,6 +70,42 @@ shares' plaintext (step 6) is then exactly 32 bytes: the SHA-256 of the whole `.
 
 The file's size is not hidden. Files are limited to 50 MB by the site.
 
+## Key shares
+
+A share can be locked with a security key (a YubiKey or other FIDO2 key). Its text starts with
+`LKPRK3-`, then base64url of:
+
+| Field | Size | Notes |
+|---|---|---|
+| version | 1 | `3` |
+| setId | 8 | same as the share inside |
+| number, threshold, total | 3 | same as the share inside |
+| rpIdLength, rpId | 1 + n | the WebAuthn relying party, `lightkpr.com` |
+| credentialIdLength, credentialId | 2 + n | big-endian length; the credential on the key |
+| prfSalt | 32 | random |
+| iv | 12 | AES-GCM nonce |
+| ciphertext | rest | AES-256-GCM of the inner share's bytes (the base64url after `LKPR3-`, decoded), with tag |
+| checksum | 4 | first 4 bytes of SHA-256 over every preceding byte |
+
+1. Ask the key for the WebAuthn PRF output: `navigator.credentials.get` with `rpId`,
+   `allowCredentials = [credentialId]`, `userVerification = "required"` and
+   `extensions.prf.eval.first = prfSalt`. Without a browser, any CTAP2 client can do the same:
+   the PRF output is the key's hmac-secret output for this credential, with user verification
+   (PIN), for the salt `SHA-256("WebAuthn PRF" || 0x00 || prfSalt)`, using the share's `rpId`
+   (`lightkpr.com` for shares made on the website). The credential is requested as not discoverable
+   (usually not stored on the key), so the client must pass `credentialId` in the allow list.
+2. Key: `HKDF-SHA256(PRF output, salt = setId, info = "lightkpr v3 security key", 32 bytes)`.
+3. Decrypt `ciphertext` with nonce `iv` and additional data = every byte before `iv`. The result,
+   base64url-encoded with `LKPR3-` in front, is an ordinary share.
+
+User verification is always required because CTAP2.1 keys return a different hmac-secret with and
+without it.
+
+Every `*.lightkpr.com` address uses the relying party `lightkpr.com`, so a share locked on
+breakglass.lightkpr.com also opens on lightkpr.com. Browsers let any subdomain claim its parent,
+so no subdomain may ever host third-party content. The page only shows key shares whose `rpId`
+is a plain host name, and names no site other than lightkpr.com.
+
 ## Older shares
 
 Shares made before December 2026 are JSON (`{"v":2,"secretShare":…,"keyShare":…,

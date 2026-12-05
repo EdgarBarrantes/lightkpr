@@ -115,6 +115,36 @@ export function About() {
         )}
       </Section>
 
+      <Section id="security-keys" title="A security key as a holder">
+        <p className="leading-relaxed">
+          After making shares, you can lock any of them with a security key, such as a YubiKey. That share then opens only with that key, its paper
+          and the key&rsquo;s PIN. So the key counts as one of the holders: with &ldquo;any 2 of Mum, Alex and my YubiKey&rdquo;, whoever has the
+          key and its PIN can open the secret with either of them, and Mum and Alex can open it together. Nobody can with the key alone.
+        </p>
+        <p className="mt-4 leading-relaxed">
+          How: the key computes a value from a secret that never leaves it (the WebAuthn PRF extension, known on the key as hmac-secret), and that
+          value encrypts the share. The locked share is kept on paper or as a code like any other, and only the one key it was locked with can open
+          it. Each locked share needs its own key: while the shares are on screen, LightKPR refuses to lock two of them with the same key. Put a label on each key saying which share it opens.
+        </p>
+        <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed marker:text-slate">
+          <li>
+            Whoever opens it needs the key, its paper and the PIN. If the key has no PIN yet, the browser asks you to choose one: make sure someone
+            will know it. Too many wrong PINs reset the key, and a lost, broken or reset key is a lost share. Count it like a person who might lose
+            their paper.
+          </li>
+          <li>
+            It works on lightkpr.com in a recent Chrome or Edge on a computer (other browsers may work too), not in the downloaded copy, because
+            browsers do not allow security keys in a file. If lightkpr.com disappears, the share can still be opened with the key, but only by
+            someone comfortable with computers writing a short program from the method in the <a href={`${REPO}/blob/master/docs/FORMAT.md#key-shares`}>format description</a>.
+          </li>
+          <li>The key must support the PRF extension: most YubiKey 5 keys and other FIDO2 keys with hmac-secret do.</li>
+          <li>
+            LightKPR asks for a separate security key, and refuses passkeys on a phone, computer or password manager when the browser reports them as
+            such: those can be synced to an online account. It cannot prove what kind of key was used.
+          </li>
+        </ul>
+      </Section>
+
       <Section id="good" title="What it is good at">
         <ul className="space-y-5">
           <Point title="Nothing to trust but paper and people">
@@ -200,6 +230,10 @@ export function About() {
             Key derivation: HKDF-SHA256 from the split key. With a passphrase, also Argon2id (64 MiB of memory, 3 passes, random salt), which
             makes each guess cost memory as well as time; passphrase shares made up to 4 December 2026 used PBKDF2-SHA256 with 600,000 rounds
             and still open.
+          </li>
+          <li>
+            Key shares: the share&rsquo;s bytes under AES-256-GCM, with a key from HKDF-SHA256 over the security key&rsquo;s PRF output (32 random
+            bytes of salt, user verification always required).
           </li>
           <li>No public-key cryptography anywhere, so there is nothing for a quantum computer’s known attacks (Shor’s algorithm) to break.</li>
           <li>

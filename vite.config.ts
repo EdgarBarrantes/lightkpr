@@ -20,12 +20,28 @@ function offlineCopy(): Plugin {
   };
 }
 
+/** breakglass.<host> serves the Break Glass page (nginx does the same in production, deploy/nginx.conf). */
+function breakglassHost(): Plugin {
+  const rewrite = (req: { headers: { host?: string }; url?: string }, _res: unknown, next: () => void) => {
+    const path = (req.url ?? '/').split('?')[0];
+    if (req.headers.host?.startsWith('breakglass.') && !/\.[a-z0-9]+$/i.test(path) && !path.startsWith('/@') && !path.startsWith('/src/') && !path.startsWith('/node_modules/')) {
+      req.url = '/breakglass.html';
+    }
+    next();
+  };
+  return {
+    name: 'lightkpr-breakglass-host',
+    configureServer: (server) => void server.middlewares.use(rewrite),
+    configurePreviewServer: (server) => void server.middlewares.use(rewrite),
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const standalone = mode === 'standalone';
   const offlineSha =
     !standalone && existsSync(OFFLINE) ? createHash('sha256').update(readFileSync(OFFLINE)).digest('hex') : '';
   return {
-    plugins: [react(), ...(standalone ? [] : [offlineCopy()])],
+    plugins: [react(), ...(standalone ? [] : [offlineCopy(), breakglassHost()])],
     define: { __OFFLINE_SHA256__: JSON.stringify(offlineSha) },
     build: standalone
       ? {
@@ -40,6 +56,11 @@ export default defineConfig(({ mode }) => {
           copyPublicDir: false,
           rollupOptions: { output: { inlineDynamicImports: true } },
         }
-      : { sourcemap: false, assetsInlineLimit: 0, chunkSizeWarningLimit: 1600 },
+      : {
+          sourcemap: false,
+          assetsInlineLimit: 0,
+          chunkSizeWarningLimit: 1600,
+          rollupOptions: { input: { main: 'index.html', breakglass: 'breakglass.html' } },
+        },
   };
 });

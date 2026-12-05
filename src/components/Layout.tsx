@@ -63,6 +63,7 @@ export function Layout() {
       <footer className="mx-auto mt-20 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-fog px-5 py-8 text-sm text-slate">
         <p>Everything happens in your browser. No accounts, no tracking, nothing sent anywhere.</p>
         <p className="flex flex-wrap gap-x-4">
+          {!STANDALONE && <a href="https://breakglass.lightkpr.com/">For teams: Break Glass</a>}
           <Link to="/terms">Terms and privacy</Link>
           <span>
             Free and open source (MIT) on <a href={REPO}>GitHub</a>
