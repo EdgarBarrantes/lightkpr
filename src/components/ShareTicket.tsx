@@ -30,7 +30,7 @@ export function ShareTicket({ setId, total, index, share, qr, keyLocked, holder,
   };
   return (
     <li
-      className="ticket deal flex flex-col p-5 pl-7"
+      className="ticket deal flex flex-col p-6"
       style={{ animationDelay: `${delay}ms` }}
       onCopy={() => {
         // Only copying the whole share code counts as saving it, not a fragment or the holder's name.
@@ -39,9 +39,9 @@ export function ShareTicket({ setId, total, index, share, qr, keyLocked, holder,
       }}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-2xl font-extrabold">
+        <h3 className="text-[1.75rem] font-light leading-none">
           Share {index + 1}
-          <span className="font-semibold text-slate"> of {total}</span>
+          <span className="text-xl text-slate"> of {total}</span>
         </h3>
         <SetPattern setId={setId} showCode={false} />
       </div>
@@ -66,10 +66,10 @@ export function ShareTicket({ setId, total, index, share, qr, keyLocked, holder,
       <div className="mt-4 flex flex-1 flex-wrap items-center gap-4">
         {qr ? (
           <button type="button" className="print:hidden shrink-0" onClick={() => setBig((b) => !b)} aria-label={big ? 'Show the QR code small' : 'Show the QR code larger, to scan from the screen'}>
-            <img src={qr} alt={`QR code for share ${index + 1}`} className={`rounded-lg border border-fog bg-white p-1 ${big ? 'w-[min(80vw,420px)]' : 'h-28 w-28'}`} />
+            <img src={qr} alt={`QR code for share ${index + 1}`} className={`border border-fog bg-white p-1 ${big ? 'w-[min(80vw,420px)]' : 'h-28 w-28'}`} />
           </button>
         ) : (
-          <span className="flex h-28 w-28 items-center justify-center rounded-lg border border-dashed border-fog p-2 text-center text-xs text-slate">
+          <span className="flex h-28 w-28 items-center justify-center border border-dashed border-fog p-2 text-center text-xs text-slate">
             Text only: too long for a QR code
           </span>
         )}
@@ -84,7 +84,7 @@ export function ShareTicket({ setId, total, index, share, qr, keyLocked, holder,
         </button>
       </div>
       {onLock && (
-        <button type="button" className="mt-2 flex min-h-[44px] items-center justify-center gap-2 rounded-full px-3 py-2 text-sm text-sea hover:bg-sea/10" onClick={onLock}>
+        <button type="button" className="mt-2 flex min-h-[44px] items-center justify-center gap-2 px-3 py-2 text-sm text-sea underline decoration-sea/40 underline-offset-[3px] hover:decoration-sea" onClick={onLock}>
           <KeyIcon /> Lock this share with a security key
         </button>
       )}
@@ -95,8 +95,8 @@ export function ShareTicket({ setId, total, index, share, qr, keyLocked, holder,
 
 export function KeyIcon() {
   return (
-    <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-      <rect x="6" y="2" width="8" height="11" rx="2" />
+    <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
+      <rect x="6" y="2" width="8" height="11" />
       <path d="M8.5 13v3.5a1.5 1.5 0 003 0V13" />
       <circle cx="10" cy="6.5" r="1.3" fill="currentColor" stroke="none" />
     </svg>
@@ -109,7 +109,7 @@ export function KeyLockStatus({ waiting, note, error, onStop, kit = false }: { w
   return (
     <div aria-live="polite">
       {waiting && (
-        <div role="status" className="mt-3 rounded-xl bg-sea/10 px-3 py-3 text-sm text-sea">
+        <div role="status" className="info mt-3 text-sm">
           <p>
             Follow your browser: insert the security key, enter its PIN and touch it. It asks twice: once to register the key, once to lock this
             share{kit ? ' of the kit' : ''}. If the key has no PIN yet, the browser asks you to choose one: remember it, because it will be needed to open
@@ -121,11 +121,11 @@ export function KeyLockStatus({ waiting, note, error, onStop, kit = false }: { w
         </div>
       )}
       {error && (
-        <p role="alert" className="mt-3 rounded-xl bg-alert/10 px-3 py-2 text-sm text-alert">
+        <p role="alert" className="warn mt-3 text-sm">
           {error}
         </p>
       )}
-      {note && <p className="mt-3 rounded-xl bg-lamp/20 px-3 py-2 text-sm">{note}</p>}
+      {note && <p className="note mt-3 text-sm">{note}</p>}
     </div>
   );
 }

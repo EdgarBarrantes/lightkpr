@@ -5,7 +5,7 @@ import { COMMIT, OFFLINE_SHA256, REPO, STANDALONE, siteUrl } from '../lib/env';
 function Point({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <li>
-      <h4 className="font-sans text-[1.05rem] font-bold">{title}</h4>
+      <h4 className="font-sans text-[1.05rem] font-semibold">{title}</h4>
       <p className="mt-1 leading-relaxed text-slate">{children}</p>
     </li>
   );
@@ -14,7 +14,7 @@ function Point({ title, children }: { title: string; children: React.ReactNode }
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="mt-16">
-      <h2 id={id} className="text-3xl font-extrabold">
+      <h2 id={id} className="border-t border-fog pt-6 text-[2rem] font-light">
         {title}
       </h2>
       <div className="mt-5">{children}</div>
@@ -26,7 +26,7 @@ export function About() {
   useTitle('How it works');
   return (
     <article className="mx-auto max-w-3xl px-5 pt-6 lg:pt-14">
-      <h1 className="text-[2.4rem] font-extrabold leading-[1.05] sm:text-5xl">How it works</h1>
+      <h1 className="text-[2.5rem] font-light sm:text-[3.4rem]">How it works</h1>
       <p className="mt-5 max-w-prose text-xl leading-relaxed text-slate">
         LightKPR locks your secret and spreads the key among several people, so that no one of them can open it, but enough of them together can.
       </p>
@@ -49,9 +49,9 @@ export function About() {
             ],
           ].map(([title, text], i) => (
             <li key={title} className="grid grid-cols-[2.5rem_1fr] gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-lamp font-display text-lg font-extrabold text-[#14233A]">{i + 1}</span>
+              <span className="pt-px font-display text-[1.6rem] font-light leading-none text-lamp">{i + 1}</span>
               <div>
-                <p className="font-bold">{title}</p>
+                <p className="font-semibold">{title}</p>
                 <p className="mt-0.5 leading-relaxed text-slate">{text}</p>
               </div>
             </li>

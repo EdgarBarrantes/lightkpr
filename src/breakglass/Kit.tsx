@@ -171,20 +171,20 @@ function Maker({ onMade }: { onMade: (m: Made) => void }) {
         : null;
 
   return (
-    <form onSubmit={make} translate="no" className="space-y-8 rounded-3xl border border-fog bg-card p-6 shadow-[0_24px_60px_-40px_rgb(var(--ink)/0.5)] sm:p-8">
+    <form onSubmit={make} translate="no" className="panel space-y-9 p-6 sm:p-9">
       <Field label="Team or company">
         <input className="field" value={team} maxLength={80} placeholder="For example: Acme Labs" onChange={(e) => setTeam(e.target.value)} />
       </Field>
 
       <fieldset>
-        <legend className="font-display text-lg font-semibold">What goes in the kit</legend>
+        <legend className="font-display text-xl font-medium">What goes in the kit</legend>
         <p className="text-sm text-slate">
           The accounts that would lock you out of everything: cloud root, domain registrar, code hosting, the password manager&rsquo;s admin.
           The details are encrypted. The names are printed on the procedure for the whole team, so write a name only, not the login.
         </p>
         <ol className="mt-3 space-y-4">
           {items.map((item, i) => (
-            <li key={i} className="rounded-2xl bg-paper p-4">
+            <li key={i} className="border border-fog bg-paper p-4">
               <div className="flex items-center gap-2">
                 <input
                   className="field py-2 font-semibold"
@@ -197,7 +197,7 @@ function Maker({ onMade }: { onMade: (m: Made) => void }) {
                 {items.length > 1 && (
                   <button
                     type="button"
-                    className="h-11 w-11 shrink-0 rounded-full text-slate hover:bg-fog hover:text-ink"
+                    className="h-11 w-11 shrink-0 text-slate hover:bg-fog hover:text-ink"
                     aria-label={`Remove item ${i + 1}`}
                     onClick={() => setItems((it) => it.filter((_, j) => j !== i))}
                   >
@@ -240,7 +240,7 @@ function Maker({ onMade }: { onMade: (m: Made) => void }) {
       </fieldset>
 
       <fieldset>
-        <legend className="font-display text-lg font-semibold">Who holds a share</legend>
+        <legend className="font-display text-xl font-medium">Who holds a share</legend>
         <p className="text-sm text-slate">
           Cofounders, a lead engineer, an advisor: people who will not all be on the same plane. A phone or Signal number helps them find each
           other at 3 a.m.; it is printed on every kit.
@@ -248,7 +248,7 @@ function Maker({ onMade }: { onMade: (m: Made) => void }) {
         <div className="mt-3 space-y-4">
           <Stepper label="Holders" value={total} min={MIN_SHARES} max={MAX_SHARES} onChange={setHolderCount} />
           <Stepper label="Needed to open it" value={threshold} min={MIN_SHARES} max={total} onChange={setThreshold} />
-          <div className="flex items-center gap-4 rounded-2xl bg-paper px-4 py-3">
+          <div className="flex items-center gap-4 border-y border-fog py-3">
             <People total={total} threshold={threshold} />
             <p className="text-sm leading-snug">
               Any {threshold} of {total} open it. No single person can.{' '}
@@ -277,7 +277,7 @@ function Maker({ onMade }: { onMade: (m: Made) => void }) {
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="font-display text-lg font-semibold">The rules, printed in every kit</legend>
+        <legend className="font-display text-xl font-medium">The rules, printed in every kit</legend>
         <Field label="When to break the glass">
           <textarea className="field [field-sizing:content]" rows={rows(when)} value={when} maxLength={500} onChange={(e) => setWhen(e.target.value)} />
         </Field>
@@ -305,7 +305,7 @@ function Maker({ onMade }: { onMade: (m: Made) => void }) {
       </fieldset>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-alert/10 px-4 py-3 text-alert">
+        <p role="alert" className="warn">
           {error}
         </p>
       )}
@@ -408,7 +408,7 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
     <section aria-labelledby="ready" className="mx-auto max-w-6xl px-5 pt-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 id="ready" className="text-4xl font-extrabold sm:text-5xl">
+          <h1 id="ready" className="text-4xl font-light sm:text-5xl">
             {made.kit.team}: {total} kits ready
           </h1>
           <p className="mt-3 max-w-prose text-lg text-slate">
@@ -423,12 +423,12 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-4 rounded-xl bg-alert/10 px-4 py-3 text-alert">
+        <p role="alert" className="warn mt-4">
           {error}
         </p>
       )}
       {stale.length > 0 && (
-        <p role="status" className="mt-4 rounded-xl bg-lamp/20 px-4 py-3">
+        <p role="status" className="note mt-4">
           The list of holders changed after {stale.join(', ')} {stale.length > 1 ? 'were' : 'was'} downloaded. Download{' '}
           {stale.length > 1 ? 'them' : 'it'} again so every paper shows the same list, and delete the old file{stale.length > 1 ? 's' : ''}.
         </p>
@@ -470,7 +470,7 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
           />
         ))}
       </ul>
-      <div className="mt-6 flex flex-wrap items-start gap-x-8 gap-y-4 rounded-3xl border border-fog bg-card p-6">
+      <div className="mt-8 flex flex-wrap items-start gap-x-8 gap-y-4 border-y border-fog py-6">
         <div className="min-w-[14rem] flex-1">
           <button type="button" className="btn-quiet" onClick={() => void downloadProcedure()}>
             Download the procedure for the team
@@ -484,15 +484,15 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
           <p className="mt-2 text-sm text-slate">A calendar file to send to the holders, with a reminder two weeks before. It contains no share.</p>
         </div>
       </div>
-      <div className="night mt-10 rounded-3xl px-6 py-7 sm:px-8">
-        <h2 className="text-2xl font-extrabold">Before you close this tab</h2>
+      <div className="night mt-10 px-6 py-7 sm:px-8">
+        <h2 className="text-[1.75rem] font-light">Before you close this tab</h2>
         <ul className="mt-4 grid gap-3 text-[1.02rem] sm:grid-cols-2">
           <li>Give each holder their own kit, in person or on paper. Never send all of them through the same channel.</li>
           <li>Delete the downloaded PDFs once printed or handed over, and clear copied codes from your clipboard history.</li>
           <li>When a credential in the kit changes, or a holder leaves, the kit is out of date: make a new one.</li>
           {keyLocked.some(Boolean) && <li>A key-locked share needs its key, its paper and the key&rsquo;s PIN. Keep all three where they will be found.</li>}
           <li>
-            Try it now: <Link to="/restore" target="_blank" className="text-[#F4B942]">open the kit</Link> with {made.threshold} of the shares.
+            Try it now: <Link to="/restore" target="_blank" className="text-[#C9A55C]">open the kit</Link> with {made.threshold} of the shares.
           </li>
           <li>Closing this tab erases everything here. Nothing was sent anywhere, so nothing can be recovered.</li>
         </ul>
@@ -503,10 +503,10 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
 
 function Honest() {
   return (
-    <section aria-labelledby="limits" className="mx-auto mt-20 max-w-6xl px-5">
-      <h2 id="limits" className="text-3xl font-extrabold">What it is, and what it is not</h2>
-      <div className="mt-6 grid gap-8 md:grid-cols-2">
-        <ul className="space-y-4">
+    <section aria-labelledby="limits" className="mx-auto mt-28 max-w-6xl px-5">
+      <h2 id="limits" className="text-3xl font-light sm:text-[2.6rem] sm:leading-tight">What it is, and what it is not</h2>
+      <div className="mt-10 grid gap-x-14 gap-y-4 md:grid-cols-2">
+        <ul className="space-y-4 [&>li]:border-t [&>li]:border-fog [&>li]:pt-4">
           <li>
             <strong>No single person can open it.</strong> <span className="text-slate">Not a founder who leaves, not a stolen laptop.</span>
           </li>
@@ -521,7 +521,7 @@ function Honest() {
             </span>
           </li>
         </ul>
-        <ul className="space-y-4">
+        <ul className="space-y-4 [&>li]:border-t [&>li]:border-fog [&>li]:pt-4">
           <li>
             <strong>No audit log.</strong>{' '}
             <span className="text-slate">Enough holders can open it without telling anyone. The procedure asks them to; nothing enforces it.</span>
@@ -550,12 +550,12 @@ export function Kit() {
     <div>
       <section className="mx-auto grid max-w-6xl items-start gap-10 px-5 pt-6 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:pt-14">
         <div className="lg:sticky lg:top-10">
-          <h1 className="text-[2.6rem] font-extrabold leading-[1.02] sm:text-6xl">The emergency access to your company, split between people.</h1>
+          <h1 className="text-[2.7rem] font-light sm:text-[3.9rem]">The emergency access to your company, split between people.</h1>
           <p className="mt-6 max-w-prose text-xl leading-relaxed text-slate">
             Root logins and recovery codes usually live in one founder&rsquo;s head or one shared vault. Break Glass turns them into printed kits for
             a few trusted people: any two of three, say, can open them together; nobody can alone.
           </p>
-          <ol className="mt-6 max-w-prose list-decimal space-y-1.5 pl-5 text-slate marker:font-semibold marker:text-ink">
+          <ol className="mt-6 max-w-prose list-decimal space-y-1.5 pl-5 text-slate marker:font-display marker:text-ink">
             <li>List the accounts and their credentials.</li>
             <li>Choose the holders and how many are needed.</li>
             <li>Print a kit for each: their share, and the procedure for when and how to open it.</li>

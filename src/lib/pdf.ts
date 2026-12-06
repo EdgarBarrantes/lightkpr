@@ -41,7 +41,7 @@ export const hexColor = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, pa
 export const INK = hexColor('#14233A');
 export const SLATE = hexColor('#526374');
 export const SEA = hexColor('#1F5C63');
-export const LAMP = hexColor('#F4B942');
+export const LAMP = hexColor('#8C6A2E');
 export const FOG = hexColor('#DCE3E1');
 
 export const W = 595.28;

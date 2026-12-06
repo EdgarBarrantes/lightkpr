@@ -197,12 +197,12 @@ function Composer({ onMade }: { onMade: (m: Made) => void }) {
   };
 
   return (
-    <form onSubmit={make} translate="no" className="rounded-3xl border border-fog bg-card p-6 shadow-[0_24px_60px_-40px_rgb(var(--ink)/0.5)] sm:p-8">
+    <form onSubmit={make} translate="no" className="panel p-6 sm:p-9">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label htmlFor={mode === 'text' ? 'secret' : 'file'} className="font-display text-lg font-semibold">
+        <label htmlFor={mode === 'text' ? 'secret' : 'file'} className="font-display text-xl font-medium">
           Your secret
         </label>
-        <div role="radiogroup" aria-label="What to split" className="flex rounded-full bg-paper p-1 text-sm">
+        <div role="radiogroup" aria-label="What to split" className="flex border border-ink/25 text-sm">
           {(['text', 'file'] as const).map((m) => (
             <button
               key={m}
@@ -213,7 +213,7 @@ function Composer({ onMade }: { onMade: (m: Made) => void }) {
                 setMode(m);
                 setError(null);
               }}
-              className={`rounded-full px-3.5 py-1 font-semibold ${mode === m ? 'bg-card text-ink shadow-sm' : 'text-slate hover:text-ink'}`}
+              className={`px-3.5 py-1 font-medium ${mode === m ? 'bg-ink text-paper' : 'text-slate hover:text-ink'}`}
             >
               {m === 'text' ? 'Text' : 'A file'}
             </button>
@@ -259,7 +259,7 @@ function Composer({ onMade }: { onMade: (m: Made) => void }) {
                   : 'Stays in this tab. Nothing is sent anywhere.'}
           </p>
           {blanks > 0 && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-lamp/20 px-3 py-2 text-sm">
+            <div className="note mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
               <span id="secret-blanks" role="status">
                 {plural(blanks, 'blank', 'blanks')} from the template still to fill in, such as {todo[0]}.
               </span>
@@ -282,7 +282,7 @@ function Composer({ onMade }: { onMade: (m: Made) => void }) {
       ) : (
         <>
           <label
-            className="mt-2 flex min-h-[150px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-fog bg-paper px-4 py-6 text-center hover:border-sea"
+            className="mt-2 flex min-h-[150px] cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-slate/50 bg-paper px-4 py-6 text-center hover:border-ink"
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
@@ -313,7 +313,7 @@ function Composer({ onMade }: { onMade: (m: Made) => void }) {
       <div className="mt-6 space-y-4 border-t border-fog pt-6">
         <Stepper label="Shares to make" value={total} min={MIN_SHARES} max={MAX_SHARES} onChange={changeTotal} />
         <Stepper label="Needed to open it" value={threshold} min={MIN_SHARES} max={total} onChange={setThreshold} />
-        <div className="flex items-center gap-4 rounded-2xl bg-paper px-4 py-3">
+        <div className="flex items-center gap-4 border-y border-fog py-3">
           <People total={total} threshold={threshold} />
           <p className="text-sm leading-snug text-ink">
             Any {threshold} of {total} people together can open it.{' '}
@@ -373,12 +373,12 @@ function Composer({ onMade }: { onMade: (m: Made) => void }) {
       </details>
 
       {error && (
-        <p role="alert" className="mt-5 rounded-xl bg-alert/10 px-4 py-3 text-alert">
+        <p role="alert" className="warn mt-5">
           {error}
         </p>
       )}
       {mode === 'text' && warned && (
-        <div role="alert" className="mt-5 rounded-xl bg-lamp/20 px-4 py-3">
+        <div role="alert" className="note mt-5">
           <p>
             {plural(blanks, 'blank', 'blanks')} from the template, such as {todo[0]}, {blanks === 1 ? 'is' : 'are'} still in your text. Whoever opens
             the shares will read {blanks === 1 ? 'it' : 'them'} exactly as written.
@@ -403,7 +403,7 @@ function Composer({ onMade }: { onMade: (m: Made) => void }) {
 /** Help with what to write: starting points, and what makes a good one. */
 function Guide({ open, onToggle, onPick }: { open: boolean; onToggle: (open: boolean) => void; onPick: (t: Template) => void }) {
   return (
-    <details className="mt-3 rounded-xl bg-paper px-4 py-3" open={open} onToggle={(e) => onToggle(e.currentTarget.open)}>
+    <details className="mt-3 border-t border-fog py-3" open={open} onToggle={(e) => onToggle(e.currentTarget.open)}>
       <summary className="cursor-pointer font-semibold text-sea">Not sure what to write?</summary>
       <div className="mt-3 space-y-3 text-sm leading-relaxed">
         <p className="text-slate">
@@ -452,8 +452,8 @@ interface CardText {
 
 function CardFields({ value, onChange }: { value: CardText; onChange: (v: CardText) => void }) {
   return (
-    <div className="mt-8 rounded-3xl border border-fog bg-card p-6">
-      <h3 className="text-2xl font-extrabold">What the cards tell your people</h3>
+    <div className="panel mt-10 p-6 sm:p-8">
+      <h3 className="text-2xl font-normal">What the cards tell your people</h3>
       <p className="mt-1 max-w-prose text-slate">
         Each PDF explains what the share is and how to open it. Add a few words so the person holding it knows whose it is and when to use it.
         This is printed, not encrypted. Fill it in before downloading: PDFs already saved do not change. Names come from &ldquo;Who gets it?&rdquo;
@@ -599,7 +599,7 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
     <section aria-labelledby="ready" className="mx-auto max-w-6xl px-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="ready" className="text-4xl font-extrabold sm:text-5xl">
+          <h2 id="ready" className="text-4xl font-light sm:text-5xl">
             Your {made.total} shares are ready
           </h2>
           <p className="mt-3 max-w-prose text-lg text-slate">
@@ -622,15 +622,15 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-4 rounded-xl bg-alert/10 px-4 py-3 text-alert">
+        <p role="alert" className="warn mt-4">
           {error}
         </p>
       )}
 
       {made.locked && (
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl border-2 border-lamp bg-card p-6">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border border-fog border-l-2 border-l-lamp bg-card p-6">
           <div className="max-w-prose">
-            <h3 className="text-2xl font-extrabold">First, save the locked file</h3>
+            <h3 className="text-2xl font-normal">First, save the locked file</h3>
             <p className="mt-1 text-slate">
               <span className="font-mono text-sm text-ink">{made.lockedName}</span> ({formatSize(made.locked.length)}) is your file, encrypted.
               The shares are its key: without the file they open nothing, and without enough shares the file is unreadable. Keep copies in more
@@ -654,7 +654,7 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
         </p>
       )}
 
-      <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
         {shares.map((share, i) => (
           <ShareTicket
             key={i}
@@ -685,7 +685,7 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
         ))}
       </ul>
 
-      <div className="mt-6 flex flex-wrap items-start gap-x-8 gap-y-4 rounded-3xl border border-fog bg-card p-6">
+      <div className="mt-8 flex flex-wrap items-start gap-x-8 gap-y-4 border-y border-fog py-6">
         <div className="min-w-[14rem] flex-1">
           <button type="button" className="btn-quiet" disabled={keys.locking !== null} onClick={() => download(shares.map((_, i) => i))}>
             Download all shares as one PDF
@@ -711,14 +711,14 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
       </div>
 
       {downloadedPdf && (
-        <p role="status" className="mt-4 rounded-xl bg-lamp/20 px-4 py-3">
+        <p role="status" className="note mt-4">
           <strong>The PDFs are now in your downloads.</strong> Once they are printed or handed over, delete them and empty the bin. Several shares
           left together on one device defeat the point of splitting.
         </p>
       )}
 
-      <div className="night mt-10 rounded-3xl px-6 py-7 sm:px-8">
-        <h3 className="text-2xl font-extrabold">Before you close this tab</h3>
+      <div className="night mt-10 px-6 py-7 sm:px-8">
+        <h3 className="text-2xl font-normal">Before you close this tab</h3>
         <ul className="mt-4 grid gap-3 text-[1.02rem] sm:grid-cols-2">
           <li>Give each person one share. Keep them apart, and do not keep a full set yourself.</li>
           <li>Tell them what it is, and when it should be opened. The card helps, but say it in person too.</li>
@@ -731,7 +731,7 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
           )}
           <li>Delete any downloaded PDFs once printed. If you copied share codes, clear your clipboard history too.</li>
           <li>
-            Want to see it work? <Link to="/restore" target="_blank" className="text-[#F4B942]">Open the secret</Link> with {made.threshold} of the
+            Want to see it work? <Link to="/restore" target="_blank" className="text-[#C9A55C]">Open the secret</Link> with {made.threshold} of the
             shares.
           </li>
           <li>Closing this tab erases everything here. LightKPR keeps no copy, so it cannot recover anything for you.</li>
@@ -744,8 +744,7 @@ function Results({ made, onReset }: { made: Made; onReset: () => void }) {
 function Tick() {
   return (
     <svg viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true">
-      <circle cx="10" cy="10" r="9" fill="currentColor" opacity="0.15" />
-      <path d="M6 10.5l2.7 2.7L14.5 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4.5 10.5l3.5 3.5L15.5 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
     </svg>
   );
 }
@@ -763,12 +762,12 @@ function SafeUse() {
         'Close this tab, then reconnect.',
       ];
   return (
-    <aside aria-labelledby={id} className="mt-8 rounded-2xl border border-fog p-5">
+    <aside aria-labelledby={id} className="mt-10 border-t border-fog pt-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={id} className="font-sans text-base font-bold">
+        <h2 id={id} className="font-sans text-base font-semibold">
           The careful way to use it
         </h2>
-        <span className={`rounded-full px-2.5 py-0.5 text-sm ${online ? 'bg-fog/70 text-slate' : 'bg-sea/15 font-semibold text-sea'}`}>
+        <span className={`border px-2 py-0.5 text-xs ${online ? 'border-fog text-slate' : 'border-sea/50 font-medium text-sea'}`}>
           {online ? 'You are online' : 'You are offline'}
         </span>
       </div>
@@ -807,28 +806,28 @@ function Honest() {
     ['A locked file must survive too', 'When you split a file, the shares are only its key. Keep copies of the locked file.'],
   ];
   const Item = ({ title, text }: { title: string; text: string }) => (
-    <li>
-      <h4 className="font-sans text-[1.05rem] font-bold">{title}</h4>
+    <li className="border-t border-fog pt-4">
+      <h4 className="font-sans text-[1.02rem] font-semibold">{title}</h4>
       <p className="mt-0.5 text-slate">{text}</p>
     </li>
   );
   return (
-    <section aria-labelledby="honest" className="mx-auto mt-24 max-w-6xl px-5">
-      <h2 id="honest" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
+    <section aria-labelledby="honest" className="mx-auto mt-28 max-w-6xl px-5">
+      <h2 id="honest" className="max-w-2xl text-3xl font-light sm:text-[2.6rem] sm:leading-tight">
         What it does well, and where it falls short
       </h2>
-      <div className="mt-8 grid gap-10 md:grid-cols-2">
+      <div className="mt-10 grid gap-x-14 gap-y-12 md:grid-cols-2">
         <div>
-          <h3 className="flex items-center gap-2 text-xl font-semibold">
-            <span className="h-3 w-3 rounded-full bg-lamp" aria-hidden="true" /> Good at
+          <h3 className="flex items-center gap-3 text-2xl font-normal">
+            <span className="h-2.5 w-2.5 bg-lamp" aria-hidden="true" /> Good at
           </h3>
-          <ul className="mt-4 space-y-5">{good.map(([t, x]) => <Item key={t} title={t} text={x} />)}</ul>
+          <ul className="mt-5 space-y-4">{good.map(([t, x]) => <Item key={t} title={t} text={x} />)}</ul>
         </div>
         <div>
-          <h3 className="flex items-center gap-2 text-xl font-semibold">
-            <span className="h-3 w-3 rounded-full border-2 border-slate" aria-hidden="true" /> Falls short
+          <h3 className="flex items-center gap-3 text-2xl font-normal">
+            <span className="h-2.5 w-2.5 border border-slate" aria-hidden="true" /> Falls short
           </h3>
-          <ul className="mt-4 space-y-5">{bad.map(([t, x]) => <Item key={t} title={t} text={x} />)}</ul>
+          <ul className="mt-5 space-y-4">{bad.map(([t, x]) => <Item key={t} title={t} text={x} />)}</ul>
         </div>
       </div>
       <p className="mt-10">
@@ -861,7 +860,7 @@ export function Make() {
     <div key={key}>
       <section className="mx-auto grid max-w-6xl items-start gap-10 px-5 pt-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pt-14">
         <div className="lg:sticky lg:top-10">
-          <h1 className="text-[2.6rem] font-extrabold leading-[1.02] sm:text-6xl">Split a secret between people you trust.</h1>
+          <h1 className="text-[2.7rem] font-light sm:text-[4.1rem]">Split a secret between people you trust.</h1>
           <p className="mt-6 max-w-prose text-xl leading-relaxed text-slate">
             Write a password, a recovery phrase or a letter. LightKPR turns it into shares for the people you choose. One share on its own reveals
             nothing; enough of them together open it.

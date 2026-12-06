@@ -7,7 +7,7 @@ const UPDATED = '2026-12-05';
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="mt-12">
-      <h2 id={id} className="text-2xl font-extrabold">
+      <h2 id={id} className="border-t border-fog pt-6 text-[1.7rem] font-light">
         {title}
       </h2>
       <div className="mt-3 space-y-3 leading-relaxed">{children}</div>
@@ -19,7 +19,7 @@ export function Terms() {
   useTitle('Terms and privacy');
   return (
     <article className="mx-auto max-w-3xl px-5 pt-6 lg:pt-14">
-      <h1 className="text-[2.4rem] font-extrabold leading-[1.05] sm:text-5xl">Terms and privacy</h1>
+      <h1 className="text-[2.5rem] font-light sm:text-[3.4rem]">Terms and privacy</h1>
       <p className="mt-4 text-slate">Last changed {UPDATED}. Written to be read, in plain language.</p>
 
       <Block id="what" title="What LightKPR is">

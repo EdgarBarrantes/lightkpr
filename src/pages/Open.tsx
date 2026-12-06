@@ -271,15 +271,15 @@ export function Open() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 pt-6 lg:pt-14">
-      <h1 className="text-[2.4rem] font-extrabold leading-[1.05] sm:text-5xl">{BREAKGLASS ? 'Open a break-glass kit' : 'Open a secret'}</h1>
+      <h1 className="text-[2.5rem] font-light sm:text-[3.4rem]">{BREAKGLASS ? 'Open a break-glass kit' : 'Open a secret'}</h1>
       <p className="mt-4 max-w-prose text-lg leading-relaxed text-slate">
         Add the shares you have: scan their QR codes, or paste the share codes. When enough are here, the {BREAKGLASS ? 'kit' : 'secret'} opens on this screen. Nothing
         you add is sent anywhere, and this works offline.
       </p>
 
-      <div className="mt-8 rounded-3xl border border-fog bg-card p-6 sm:p-8">
+      <div className="panel mt-10 p-6 sm:p-9">
         <form onSubmit={submitPaste}>
-          <label htmlFor="paste" className="font-display text-lg font-semibold">
+          <label htmlFor="paste" className="font-display text-xl font-medium">
             Share code
           </label>
           <textarea
@@ -313,7 +313,7 @@ export function Open() {
           </Suspense>
         )}
         {notice && (
-          <p role={notice.tone === 'error' ? 'alert' : 'status'} className={`mt-4 rounded-xl px-4 py-3 ${notice.tone === 'error' ? 'bg-alert/10 text-alert' : 'bg-sea/10 text-sea'}`}>
+          <p role={notice.tone === 'error' ? 'alert' : 'status'} className={`mt-4 ${notice.tone === 'error' ? 'warn' : 'info'}`}>
             {notice.text}
           </p>
         )}
@@ -347,13 +347,13 @@ export function Open() {
               </div>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {added.map((a, i) => (
-                  <li key={a.share.text} className="flex items-center gap-1 rounded-full bg-paper py-1 pl-3 pr-1 text-sm">
+                  <li key={a.share.text} className="flex items-center gap-1 border border-fog bg-paper py-1 pl-3 pr-1 text-sm">
                     {a.kind === 'legacy' ? `Older share ${i + 1}` : `Share ${a.share.number}${a.kind === 'key' ? ' (locked with a security key)' : ''}`}
                     <button
                       type="button"
                       disabled={a.kind === 'key' && unlocking === a.share.number}
                       onClick={() => remove(i)}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-slate hover:bg-fog hover:text-ink"
+                      className="flex h-6 w-6 items-center justify-center text-slate hover:bg-fog hover:text-ink"
                       aria-label={`Remove ${a.kind === 'legacy' ? 'this share' : `share ${a.share.number}`}`}
                     >
                       ×
@@ -362,7 +362,7 @@ export function Open() {
                 ))}
               </ul>
               {keys.map((k) => (
-                <div key={k.text} className="mt-4 rounded-2xl border border-sea/40 bg-sea/5 p-4">
+                <div key={k.text} className="mt-4 border border-fog border-l-2 border-l-sea p-4">
                   <p>
                     <strong>Share {k.number} is locked with a security key.</strong>{' '}
                     {opensHere(k.rpId) ? (
@@ -392,14 +392,14 @@ export function Open() {
                     </div>
                   )}
                   {keyError?.number === k.number && (
-                    <p role="alert" className="mt-3 rounded-xl bg-alert/10 px-3 py-2 text-sm text-alert">
+                    <p role="alert" className="warn mt-3 text-sm">
                       {keyError.text}
                     </p>
                   )}
                 </div>
               ))}
               {lone && set && (
-                <div className="mt-4 rounded-2xl bg-paper px-4 py-3">
+                <div className="note mt-4">
                   <p>
                     <strong>Just checking your own share?</strong> The code is intact: {keys.length ? 'key-locked share' : 'share'} {set.number} of{' '}
                     {set.total}, set {setCode(set.setId)}. One share alone opens nothing, so you are done: keep the paper safe and close this tab.
@@ -428,7 +428,7 @@ export function Open() {
                 id="locked"
                 type="file"
                 accept=".lkpr,application/octet-stream"
-                className="mt-2 block w-full text-sm file:mr-3 file:rounded-full file:border file:border-fog file:bg-card file:px-4 file:py-2 file:font-semibold file:text-ink"
+                className="mt-2 block w-full text-sm file:mr-3 file:border file:border-fog file:bg-card file:px-4 file:py-2 file:font-medium file:text-ink"
                 onChange={(e) => void pickLocked(e.target.files?.[0])}
               />
               {locked && (
@@ -477,27 +477,27 @@ export function Open() {
       {opened && (
         <section
           aria-labelledby="secret-heading"
-          className="night deal mt-8 rounded-3xl p-6 sm:p-8"
+          className="night deal mt-8 p-6 sm:p-8"
           ref={(el) => el?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="secret-heading" className="text-2xl font-extrabold">
+            <h2 id="secret-heading" className="text-[1.75rem] font-light">
               {BREAKGLASS ? 'The kit' : 'The secret'}
             </h2>
             <div className="flex gap-2">
               {opened.message !== undefined && (
-                <button type="button" className="btn rounded-full bg-lamp px-4 py-2 text-[#14233A]" onClick={copy}>
+                <button type="button" className="btn-night px-4 py-2" onClick={copy}>
                   {copied ? 'Copied' : 'Copy'}
                 </button>
               )}
-              <button type="button" className="btn rounded-full bg-white/10 px-4 py-2 text-[#F5F7F6] hover:bg-white/20" onClick={() => setOpened(null)}>
+              <button type="button" className="btn-night-quiet px-4 py-2" onClick={() => setOpened(null)}>
                 Hide
               </button>
             </div>
           </div>
           {opened.message !== undefined && (
             <pre
-              className={`mt-5 rounded-2xl bg-white/[0.06] p-5 leading-relaxed ${
+              className={`mt-5 border border-white/15 bg-white/[0.04] p-5 leading-relaxed ${
                 BREAKGLASS ? 'whitespace-pre-wrap font-mono text-base [overflow-wrap:anywhere]' : 'whitespace-pre-wrap break-words font-sans text-lg'
               }`}
             >
@@ -505,14 +505,14 @@ export function Open() {
             </pre>
           )}
           {opened.file && (
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white/[0.06] p-5">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border border-white/15 bg-white/[0.04] p-5">
               <div className="min-w-0">
                 <p className="break-all text-lg font-semibold">{safeFileName(opened.file.name)}</p>
                 <p className="text-sm text-white/70">{formatSize(opened.file.data.length)}</p>
               </div>
               <button
                 type="button"
-                className="btn rounded-full bg-lamp px-5 py-2.5 text-[#14233A]"
+                className="btn-night px-5 py-2.5"
                 onClick={() => saveFile(opened.file!.data, safeFileName(opened.file!.name), 'application/octet-stream')}
               >
                 Save the file
@@ -529,7 +529,7 @@ export function Open() {
               <ul className="mt-2 space-y-1">
                 {opened.fileURLs.map((u) => (
                   <li key={u}>
-                    <a href={u} target="_blank" rel="noopener noreferrer" className="break-all text-[#F4B942]">
+                    <a href={u} target="_blank" rel="noopener noreferrer" className="break-all text-[#C9A55C]">
                       {u}
                     </a>
                   </li>

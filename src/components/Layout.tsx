@@ -4,7 +4,7 @@ import { COMMIT, REPO, STANDALONE } from '../lib/env';
 import { useOnline } from '../lib/useOnline';
 
 const nav = ({ isActive }: { isActive: boolean }) =>
-  `whitespace-nowrap no-underline rounded-full px-2.5 py-1.5 sm:px-3 ${isActive ? 'bg-ink/[0.07] text-ink' : 'text-slate hover:text-ink'}`;
+  `whitespace-nowrap no-underline border-b py-1 ${isActive ? 'border-lamp text-ink' : 'border-transparent text-slate hover:text-ink'}`;
 
 function Lamp() {
   return (
@@ -27,7 +27,7 @@ export function Layout() {
   }, [pathname, hash]);
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-card focus:px-3 focus:py-2">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-card focus:px-3 focus:py-2">
         Skip to content
       </a>
       {STANDALONE && (
@@ -35,14 +35,14 @@ export function Layout() {
           Downloaded copy of LightKPR (version {COMMIT}), running from a file on this device. It cannot contact any server.
         </p>
       )}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-5">
-        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold text-ink no-underline">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 border-b border-fog py-5 sm:px-5">
+        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-[1.3rem] font-medium sm:text-[1.45rem] tracking-[-0.01em] text-ink no-underline">
           <Lamp />
           LightKPR
         </Link>
-        <nav className="flex items-center gap-0.5 text-sm sm:gap-1 sm:text-[0.95rem]">
+        <nav className="flex items-center gap-3.5 text-sm sm:gap-7 sm:text-[0.95rem]">
           {!online && (
-            <span className="mr-1 hidden rounded-full bg-sea/15 px-2.5 py-1 font-semibold text-sea sm:inline" title="Nothing can be sent while you are disconnected">
+            <span className="mr-1 hidden border border-sea/50 px-2 py-0.5 text-xs font-medium text-sea sm:inline" title="Nothing can be sent while you are disconnected">
               Offline
             </span>
           )}
@@ -60,7 +60,7 @@ export function Layout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <footer className="mx-auto mt-20 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-fog px-5 py-8 text-sm text-slate">
+      <footer className="mx-auto mt-24 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-fog px-5 py-8 text-sm text-slate">
         <p>Everything happens in your browser. No accounts, no tracking, nothing sent anywhere.</p>
         <p className="flex flex-wrap gap-x-4">
           {!STANDALONE && <a href="https://breakglass.lightkpr.com/">For teams: Break Glass</a>}

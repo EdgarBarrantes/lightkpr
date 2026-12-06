@@ -1,71 +1,101 @@
-@import '@fontsource/bricolage-grotesque/latin-600.css';
-@import '@fontsource/bricolage-grotesque/latin-800.css';
-@import '@fontsource/atkinson-hyperlegible/latin-400.css';
-@import '@fontsource/atkinson-hyperlegible/latin-700.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
 @import '@fontsource/ibm-plex-mono/latin-400.css';
+
+/* Source Serif 4 with optical sizes: finer hairlines at heading sizes. Latin only, to keep the single-file copy small. */
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * A register, not an app: cool archival paper, navy ink, one brass accent used for rules and the
+ * primary mark. Square corners throughout; structure comes from rules and spacing, not cards.
+ */
 :root {
-  --paper: 245 247 246;
-  --card: 255 255 255;
-  --ink: 20 35 58;
-  --slate: 82 99 116;
-  --sea: 31 92 99;
-  --lamp: 244 185 66;
-  --fog: 220 227 225;
-  --alert: 163 58 47;
+  --paper: 240 241 239;
+  --card: 250 250 249;
+  --ink: 17 29 50;
+  --slate: 84 94 108;
+  --sea: 28 72 82;
+  --lamp: 140 106 46;
+  --fog: 210 214 216;
+  --alert: 142 47 37;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: 14 25 41;
-    --card: 22 36 56;
-    --ink: 232 238 240;
-    --slate: 160 176 190;
-    --sea: 120 190 196;
-    --lamp: 244 185 66;
-    --fog: 44 62 84;
-    --alert: 240 128 112;
+    --paper: 12 19 33;
+    --card: 17 26 43;
+    --ink: 229 232 237;
+    --slate: 150 161 176;
+    --sea: 143 188 196;
+    --lamp: 201 165 92;
+    --fog: 41 53 74;
+    --alert: 226 138 122;
     color-scheme: dark;
   }
 }
 
 @layer base {
-  html { @apply bg-paper text-ink font-sans antialiased; font-size: 17px; }
+  html { @apply bg-paper text-ink font-sans antialiased; font-size: 17px; font-feature-settings: 'kern', 'liga'; }
   body { @apply min-h-screen; }
-  h1, h2, h3 { @apply font-display text-ink; letter-spacing: -0.02em; }
-  a { @apply text-sea underline decoration-1 underline-offset-2; }
-  a:hover { @apply decoration-2; }
-  :focus-visible { outline: 3px solid rgb(var(--lamp)); outline-offset: 2px; border-radius: 4px; }
-  ::selection { background: rgb(var(--lamp) / 0.45); }
+  h1, h2, h3, legend { @apply font-display text-ink; font-optical-sizing: auto; letter-spacing: -0.012em; }
+  h1 { letter-spacing: -0.022em; line-height: 1.06; }
+  a { @apply text-sea underline decoration-1 underline-offset-[3px]; text-decoration-color: rgb(var(--sea) / 0.45); }
+  a:hover { text-decoration-color: currentColor; }
+  :focus-visible { outline: 2px solid rgb(var(--lamp)); outline-offset: 2px; }
+  ::selection { background: rgb(var(--lamp) / 0.3); }
+  /* Native controls follow the square language too. */
+  input, textarea, select, button, summary { border-radius: 0; }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-bold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 border px-5 py-2.5 font-medium tracking-[0.01em] no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-40;
   }
-  .btn-primary { @apply btn bg-lamp text-[#14233A] hover:bg-[#f7c766]; }
-  .btn-quiet { @apply btn border border-fog bg-card text-ink hover:border-sea; }
-  /* Night panel: dark navy in both themes (outlined in dark mode so it still reads as a panel). */
-  .night { background: #14233a; color: #f5f7f6; }
-  @media (prefers-color-scheme: dark) { .night { background: #0a1424; box-shadow: inset 0 0 0 1px rgb(var(--fog)); } }
-  .night h2, .night h3 { color: #f5f7f6; }
+  .btn-primary { @apply btn border-ink bg-ink text-paper hover:bg-ink/85 disabled:hover:bg-ink; }
+  /* In the dark the light ink would glare: the primary action turns brass. */
+  @media (prefers-color-scheme: dark) { .btn-primary { @apply border-lamp bg-lamp text-paper hover:bg-lamp/85 disabled:hover:bg-lamp; } }
+  .btn-quiet { @apply btn border-ink/25 bg-transparent text-ink hover:border-ink; }
+  /* Buttons on the night panel. */
+  .btn-night { @apply btn border-[#C9A55C] bg-[#C9A55C] text-[#0C1321] hover:bg-[#D6B776]; }
+  .btn-night-quiet { @apply btn border-white/25 bg-transparent text-[#E5E8ED] hover:border-white/60; }
+  /* Night panel: deep navy in both themes, with a brass rule on top. */
+  .night { background: #111d32; color: #e5e8ed; border-top: 2px solid #c9a55c; }
+  @media (prefers-color-scheme: dark) { .night { background: #08101d; box-shadow: inset 0 0 0 1px rgb(var(--fog)); } }
+  .night h2, .night h3 { color: #f2f3f5; }
   .field {
-    @apply w-full rounded-xl border border-fog bg-card px-4 py-3 text-ink placeholder:text-slate/70 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/30;
+    @apply w-full border border-fog bg-card px-4 py-3 text-ink placeholder:text-slate/70 focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink;
   }
-  /* A share ticket: perforated left edge, punched with the page colour. */
+  /* A document panel: hairline frame, ink rule along the top. */
+  .panel { @apply border border-fog bg-card; border-top: 2px solid rgb(var(--ink)); }
+  /* Plain notes and warnings: a rule on the left, no tinted bubble. */
+  .note { @apply border-l-2 border-lamp bg-lamp/[0.07] px-4 py-3; }
+  .warn { @apply border-l-2 border-alert bg-alert/[0.06] px-4 py-3 text-alert; }
+  .info { @apply border-l-2 border-sea bg-sea/[0.06] px-4 py-3 text-sea; }
+  /* Small uppercase-free label used above groups. */
+  .kicker { @apply font-display text-xl font-medium; }
+  /* A share: framed like a certificate, a double rule with the set pattern as its seal. */
   .ticket {
-    @apply relative rounded-2xl bg-card;
-    box-shadow: 0 1px 0 rgb(var(--fog)), 0 12px 32px -18px rgb(var(--ink) / 0.35);
-    -webkit-mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 100% 100% no-repeat;
-            mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 100% 100% no-repeat;
+    @apply relative bg-card;
+    border: 1px solid rgb(var(--ink) / 0.55);
+    outline: 1px solid rgb(var(--fog));
+    outline-offset: 3px;
+    margin: 4px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .deal { animation: deal 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  @keyframes deal { from { opacity: 0; transform: translateY(18px) rotate(-1.5deg); } }
+  .deal { animation: deal 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes deal { from { opacity: 0; transform: translateY(8px); } }
 }

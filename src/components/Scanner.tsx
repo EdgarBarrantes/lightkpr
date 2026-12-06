@@ -60,20 +60,20 @@ export default function Scanner({ onCode, onClose }: Props) {
   }, []);
 
   return (
-    <div className="night mt-4 overflow-hidden rounded-2xl">
+    <div className="night mt-4 overflow-hidden">
       {error ? (
         <p className="p-5">{error}</p>
       ) : (
         <div className="relative aspect-[4/3] w-full">
           <video ref={video} className="h-full w-full object-cover" muted playsInline />
-          <div className="pointer-events-none absolute inset-[18%] rounded-2xl border-2 border-lamp/80" aria-hidden="true" />
+          <div className="pointer-events-none absolute inset-[18%] border border-[#C9A55C]" aria-hidden="true" />
           {!ready && <p className="absolute inset-0 flex items-center justify-center">Starting the camera…</p>}
         </div>
       )}
       {!error && <p className="px-4 py-2 text-sm">Hold the paper close, so the code fills most of the frame. If it does not read, type or paste the code.</p>}
       <div className="flex items-center justify-between gap-3 px-4 py-3 text-sm text-white/80">
         <span>Hold a share's QR code inside the frame. The video never leaves this device.</span>
-        <button type="button" className="btn rounded-full bg-white/10 px-4 py-1.5 text-[#F5F7F6] hover:bg-white/20" onClick={onClose}>
+        <button type="button" className="btn-night-quiet px-4 py-1.5" onClick={onClose}>
           Close camera
         </button>
       </div>
