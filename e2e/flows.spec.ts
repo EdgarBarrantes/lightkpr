@@ -116,6 +116,8 @@ test('pages render', async ({ page }) => {
   ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+    // Let the offline preload (QR decoder) finish: leaving mid-download logs an aborted-fetch error.
+    await page.waitForLoadState('networkidle');
   }
 });
 

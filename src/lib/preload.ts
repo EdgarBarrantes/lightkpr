@@ -10,7 +10,13 @@ export function preloadForOffline() {
     void import('./zxing').then((m) => m.warmUp()).catch(() => {});
     void import('mlkem').catch(() => {});
     // Fonts load when text first uses them; the share codes' font only appears with the shares.
-    for (const face of ['400 1em "IBM Plex Mono"', '600 1em "Bricolage Grotesque"', '800 1em "Bricolage Grotesque"', '700 1em "Atkinson Hyperlegible"']) {
+    for (const face of [
+      '400 1em "IBM Plex Mono"',
+      '400 1em "IBM Plex Sans"',
+      '500 1em "IBM Plex Sans"',
+      '600 1em "IBM Plex Sans"',
+      '300 1em "Source Serif 4 Variable"',
+    ]) {
       void document.fonts?.load(face).catch(() => {});
     }
   };
