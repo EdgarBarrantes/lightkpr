@@ -1,3 +1,4 @@
+import { OfflineDownload } from '../components/OfflineDownload';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -545,6 +546,7 @@ export function Open() {
         </section>
       )}
 
+      <OfflineDownload className="mt-10 border-t border-fog pt-6" />
       <p className="mt-10 text-slate">
         {BREAKGLASS ? (
           <>

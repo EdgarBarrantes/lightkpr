@@ -1,3 +1,4 @@
+import { OfflineDownload } from '../components/OfflineDownload';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -18,7 +19,7 @@ import { Stepper } from '../components/Stepper';
 import { KeyLockStatus, ShareTicket } from '../components/ShareTicket';
 import { saveFile } from '../lib/download';
 import { forPdf, formatSize } from '../lib/format';
-import { SITE, STANDALONE, siteUrl } from '../lib/env';
+import { SITE, STANDALONE } from '../lib/env';
 import { nextYear, reminderIcs } from '../lib/ics';
 import { securityKeyAvailable } from '../lib/securitykey';
 import { useKeyLock } from '../lib/useKeyLock';
@@ -777,14 +778,9 @@ function SafeUse() {
         ))}
       </ol>
       <p className="mt-3 text-sm text-slate">
-        Offline, nothing can be sent even by mistake. It does not protect against malware already on the device, so use one you trust.{' '}
-        {!STANDALONE && (
-          <>
-            You can also <a href={siteUrl('/how-it-works#offline')}>download LightKPR as a single file</a> and use it on a computer that never goes
-            online.
-          </>
-        )}
+        Offline, nothing can be sent even by mistake. It does not protect against malware already on the device, so use one you trust.
       </p>
+      <OfflineDownload className="mt-5" />
     </aside>
   );
 }

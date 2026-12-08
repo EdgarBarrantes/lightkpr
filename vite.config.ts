@@ -38,11 +38,11 @@ function breakglassHost(): Plugin {
 
 export default defineConfig(({ mode }) => {
   const standalone = mode === 'standalone';
-  const offlineSha =
-    !standalone && existsSync(OFFLINE) ? createHash('sha256').update(readFileSync(OFFLINE)).digest('hex') : '';
+  const offline = !standalone && existsSync(OFFLINE) ? readFileSync(OFFLINE) : null;
+  const offlineSha = offline ? createHash('sha256').update(offline).digest('hex') : '';
   return {
     plugins: [react(), ...(standalone ? [] : [offlineCopy(), breakglassHost()])],
-    define: { __OFFLINE_SHA256__: JSON.stringify(offlineSha) },
+    define: { __OFFLINE_SHA256__: JSON.stringify(offlineSha), __OFFLINE_BYTES__: JSON.stringify(offline?.length ?? 0) },
     build: standalone
       ? {
           // One file: every script, style, font and the QR decoder inlined (scripts/inline-standalone.mjs).

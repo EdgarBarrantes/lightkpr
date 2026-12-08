@@ -1,3 +1,4 @@
+import { OfflineDownload } from '../components/OfflineDownload';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MAX_SHARES, MIN_SHARES, ShareError, checkShares, createShares, messageBytes, parseShare } from '../crypto/shares';
@@ -565,6 +566,7 @@ export function Kit() {
             Everything happens in this browser tab and nothing is sent anywhere. Once the page has loaded you can disconnect from the internet before
             typing credentials; making and printing the kits still works.
           </p>
+          <OfflineDownload className="mt-6" />
         </div>
         <Maker onMade={setMade} />
       </section>

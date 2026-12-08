@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { COMMIT, KOFI, REPO, STANDALONE } from '../lib/env';
 import { useOnline } from '../lib/useOnline';
+import { OfflineLink } from './OfflineDownload';
 
 const nav = ({ isActive }: { isActive: boolean }) =>
   `whitespace-nowrap no-underline border-b py-1 ${isActive ? 'border-lamp text-ink' : 'border-transparent text-slate hover:text-ink'}`;
@@ -63,6 +64,7 @@ export function Layout() {
       <footer className="mx-auto mt-24 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-fog px-5 py-8 text-sm text-slate">
         <p>Everything happens in your browser. No accounts, no tracking, nothing sent anywhere.</p>
         <p className="flex flex-wrap gap-x-4">
+          <OfflineLink />
           <a href={KOFI}>Keep the light on</a>
           {!STANDALONE && <a href="https://breakglass.lightkpr.com/">For teams: Break Glass</a>}
           <Link to="/terms">Terms and privacy</Link>

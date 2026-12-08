@@ -4,6 +4,7 @@ import { Open } from '../pages/Open';
 import { NotFound } from '../pages/NotFound';
 import { KOFI, REPO, SITE } from '../lib/env';
 import { useOnline } from '../lib/useOnline';
+import { OfflineLink } from '../components/OfflineDownload';
 
 const nav = ({ isActive }: { isActive: boolean }) =>
   `whitespace-nowrap no-underline border-b py-1 ${isActive ? 'border-lamp text-ink' : 'border-transparent text-slate hover:text-ink'}`;
@@ -50,6 +51,7 @@ function Layout() {
           Built on <a href={SITE}>LightKPR</a>: the same shares and the same code. <a href={`${SITE}/how-it-works`}>How it works</a>.
         </p>
         <p className="flex flex-wrap gap-x-4">
+          <OfflineLink />
           <a href={KOFI}>Support its upkeep</a>
           <a href={`${SITE}/terms`}>Terms and privacy</a>
           <span>

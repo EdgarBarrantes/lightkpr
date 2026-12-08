@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTitle } from '../lib/useTitle';
-import { COMMIT, KOFI, OFFLINE_SHA256, REPO, STANDALONE, siteUrl } from '../lib/env';
+import { COMMIT, KOFI, OFFLINE_BYTES, OFFLINE_SHA256, OFFLINE_URL, REPO, STANDALONE, siteUrl } from '../lib/env';
 
 function Point({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -96,8 +96,8 @@ export function About() {
               may not work when it is opened from a file.
             </p>
             <p className="mt-4">
-              <a href="/lightkpr-offline.html" download="lightkpr-offline.html" className="btn-primary">
-                Download LightKPR (one HTML file)
+              <a href={OFFLINE_URL} download="lightkpr-offline.html" className="btn-primary">
+                Download LightKPR for offline use (one HTML file{OFFLINE_BYTES ? `, ${(OFFLINE_BYTES / 1024 / 1024).toFixed(1)} MB` : ''})
               </a>
             </p>
             {OFFLINE_SHA256 && (
