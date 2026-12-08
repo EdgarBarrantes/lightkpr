@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTitle } from '../lib/useTitle';
-import { COMMIT, OFFLINE_SHA256, REPO, STANDALONE, siteUrl } from '../lib/env';
+import { COMMIT, KOFI, OFFLINE_SHA256, REPO, STANDALONE, siteUrl } from '../lib/env';
 
 function Point({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -261,6 +261,10 @@ export function About() {
           That version offered a “quantum-resistant” ML-KEM option; it added nothing to this design, so new shares do not use it.
         </p>
       </Section>
+
+      <p className="mt-16 border-t border-fog pt-6 leading-relaxed text-slate">
+        LightKPR is free and stays free. If it helped you, you can <a href={KOFI}>keep the light on</a> with a tip on Ko-fi.
+      </p>
     </article>
   );
 }

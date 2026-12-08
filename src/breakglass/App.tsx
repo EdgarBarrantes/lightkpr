@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet, Route, RouterProvider, createBrowserRouter, crea
 import { Kit } from './Kit';
 import { Open } from '../pages/Open';
 import { NotFound } from '../pages/NotFound';
-import { REPO, SITE } from '../lib/env';
+import { KOFI, REPO, SITE } from '../lib/env';
 import { useOnline } from '../lib/useOnline';
 
 const nav = ({ isActive }: { isActive: boolean }) =>
@@ -50,6 +50,7 @@ function Layout() {
           Built on <a href={SITE}>LightKPR</a>: the same shares and the same code. <a href={`${SITE}/how-it-works`}>How it works</a>.
         </p>
         <p className="flex flex-wrap gap-x-4">
+          <a href={KOFI}>Support its upkeep</a>
           <a href={`${SITE}/terms`}>Terms and privacy</a>
           <span>
             Free and open source (MIT) on <a href={REPO}>GitHub</a>

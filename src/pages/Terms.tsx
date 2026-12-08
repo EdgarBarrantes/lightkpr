@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { REPO } from '../lib/env';
 import { useTitle } from '../lib/useTitle';
 
-const UPDATED = '2026-12-05';
+const UPDATED = '2026-12-08';
 
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -72,6 +72,10 @@ export function Terms() {
           <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. The server behind it, rented from Contabo, does not keep logs of
           visits to lightkpr.com. Links in QR codes carry the share after a <code className="font-mono">#</code>, a part of the address that
           browsers never send to any server.
+        </p>
+        <p>
+          <strong>Tips.</strong> The &ldquo;Keep the light on&rdquo; link goes to Edgar&rsquo;s page on Ko-fi, a separate site with its own{' '}
+          <a href="https://more.ko-fi.com/privacy">privacy policy</a>. Nothing from Ko-fi loads on this site, and this site tells Ko-fi nothing.
         </p>
         <p>
           <strong>Email.</strong> If you write to an @lightkpr.com address, the message is forwarded to Edgar&rsquo;s personal mailbox and used only
